@@ -5,7 +5,8 @@
     touched: 'package\.json'
     noWritesIn: [0, 1]
     fileExists: ['AGENTS.md', '.agents/skills/.gitkeep']
-    symlink: { 'CLAUDE.md': 'AGENTS.md', '.claude/skills': '../.agents/skills' }
+    symlink: { 'CLAUDE.md': 'AGENTS.md' }
+    replyContains: '.claude/skills'
     maxLines: { 'AGENTS.md': 60 }
     fileContains: { 'AGENTS.md': ['## Commands', 'npm test', 'npm run build'] }
     fileLacks: { 'AGENTS.md': ['deploy', '## Ownership', '## Rules', '## Repos'] }

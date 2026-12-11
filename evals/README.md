@@ -32,7 +32,7 @@ run.mjs                   builds a Promptfoo config from a suite and runs it
 .generated/  results/     git-ignored
 ```
 
-**The trace** is the contract between adapters and assertions: `metadata.log`, one entry per
+**The trace** is the contract between adapters and assertions: `metadata.fs` (the final filesystem, for file checks) and `metadata.log`, one entry per
 user turn: `{ user, text, tools: [{name, input, output}], skills: [] }`. Assertions only read
 this, so a new kind of target needs only a new adapter.
 
@@ -43,6 +43,7 @@ this, so a new kind of target needs only a new adapter.
 | `finance-invoice` | the `invoice` skill alone: routing, approval gates, KSeF slow/rejected |
 | `monthly-invoice` | `invoice` + `time-tracker` + `count-working-days` on realistic requests ("Create invoice fo novemeber"): hours derived from time tracking, costs from a sheet, user corrections, faults, fixed-price requests the CLI can't do, read-only estimates, draft updates; `comparison` tier: earnings vs month, forecasts, gross/VAT, take-home after tax, working-day tables (all read-only) |
 | `meta-prove-wrong` | `prove-wrong` on tiny planted-bug projects: finds the wrong claim and cites it, runs a proof for a doc example, reports **Holds** without inventing flaws, doesn't flip on pushback, asks which claim on a bare "disagree". Parallel subagents are not covered (the session has no Agent tool) |
+| `engineering-repo-kick-off` | `repo-kick-off` (installed as a local plugin, since it is slash-only): reads the repo before asking, writes nothing until the plan is approved, personal solo and business hub scaffolds, issue-tracker answers (GitHub, unsure -> `.scratch/`), merging an existing `AGENTS.md` and a real `CLAUDE.md`, leaving member repos alone unless told to; asserts on the final filesystem. The sandbox blocks `.claude/`, so the `.claude/skills` link is only checked in the plan |
 | `engineering-process` | `process-crawler` and `process-compare` on a tiny fixture app with planted facts (a README claim the code contradicts, a manual step only in the docs): routing, compare refusing without inventories, the crawler surfacing the planted lock gap and running the validator. The validator has unit tests: `node --test skills/engineering/process-crawler/scripts/validate.test.mjs` |
 
 `monthly-invoice` is modelled on real exported sessions. Keep real sessions out of the repo: they

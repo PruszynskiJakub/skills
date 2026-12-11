@@ -4,7 +4,8 @@ models: [claude-sonnet-5-5]
 
 # repo-kick-off has disable-model-invocation, so it is installed as the local plugin "eval" and every
 # case opens with /eval:repo-kick-off. Write and Edit are allowed because the skill scaffolds files.
-# Assertions read the final filesystem snapshot (see lib/adapters/claude-session.mjs).
+# The eval sandbox protects .claude/, so creating the .claude/skills link is blocked for the agent and
+# is not asserted on the filesystem; the plan must still name it. Assertions read the final filesystem snapshot (see lib/adapters/claude-session.mjs).
 defaults:
   skills: [engineering/repo-kick-off]
   plugin: true
