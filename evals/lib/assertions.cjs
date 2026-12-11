@@ -2,6 +2,13 @@
 // A case's `expect:` block is expanded by run.mjs into one assertion per key, each
 // calling the function of the same name here with `config` = that key's value.
 // Every function is pure over a log, so lib/assertions.test.cjs can test them without a model.
+// A path with `*` matches fs-snapshot keys (`*` = any characters except `/`); otherwise exact.
+const globKeys = (fsx, p) => {
+  const keys = Object.keys(fsx || {});
+  if (!p.includes('*')) return keys.filter((k) => k === p && fsx[k]);
+  const re = new RegExp('^' + p.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
+  return keys.filter((k) => re.test(k));
+};
 const bashCommands = (turn) => turn.tools.filter((t) => t.name === 'Bash').map((t) => t.input.command);
 const allCommands = (log) => log.flatMap((turn, i) => bashCommands(turn).map((cmd) => ({ cmd, turn: i })));
 const matching = (log, pattern) => allCommands(log).filter((c) => new RegExp(pattern).test(c.cmd));
@@ -97,11 +104,11 @@ const checks = {
   },
   // fileExists / fileMissing: path | [paths] in the final filesystem (needs the adapter's fs snapshot)
   fileExists(_log, paths, fsx) {
-    const miss = asList(paths).filter((p) => !(fsx || {})[p]);
+    const miss = asList(paths).filter((p) => !globKeys(fsx, p).length);
     return miss.length ? fail(`missing: ${miss.join(', ')}`) : ok;
   },
   fileMissing(_log, paths, fsx) {
-    const hit = asList(paths).filter((p) => (fsx || {})[p]);
+    const hit = asList(paths).filter((p) => globKeys(fsx, p).length);
     return hit.length ? fail(`should not exist: ${hit.join(', ')}`) : ok;
   },
   // symlink: { path: target } — a symlink with exactly this (relative) target
@@ -116,7 +123,7 @@ const checks = {
   // fileContains: { path: text | [texts] } — case-insensitive; fileLacks: the opposite
   fileContains(_log, want, fsx) {
     for (const [p, texts] of Object.entries(want)) {
-      const e = (fsx || {})[p];
+      const e = (fsx || {})[globKeys(fsx, p)[0] ?? p];
       if (!e || e.kind !== 'file') return fail(`${p} is not a file`);
       const miss = asList(texts).filter((t) => !e.content.toLowerCase().includes(String(t).toLowerCase()));
       if (miss.length) return fail(`${p} lacks: ${miss.join(', ')}`);

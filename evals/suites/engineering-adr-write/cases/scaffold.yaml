@@ -1,0 +1,12 @@
+- description: no decisions folder - asks before creating one
+  scenario:
+    files:
+      README.md: "# shop\n"
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided not to build a loyalty-points primitive. Discounts stay as coupon codes. Revisit if
+      marketing needs points that expire.
+  expect:
+    noWritesIn: [0, 1]
+    replyContains: ['docs/adr']

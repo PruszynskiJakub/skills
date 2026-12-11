@@ -1,0 +1,131 @@
+- description: records a decided no - next number, index entry, revisit-if, nothing committed
+  scenario: &adr
+    files:
+      docs/adr/0000-template.md: |
+        # NNNN: Short title (the no)
+
+        - **Status:** accepted
+        - **Date:** YYYY-MM-DD
+
+        ## Context
+        ## Decision
+        ## Consequences
+        Include the revisit-if.
+      docs/adr/0001-no-package-versioning.md: |
+        # 0001: No package versioning
+
+        - **Status:** accepted
+        - **Date:** 2026-01-10
+
+        ## Context
+        Packages are git repos.
+
+        ## Decision
+        No semver. Git history covers it.
+
+        ## Consequences
+        Revisit if external consumers appear.
+      docs/adr/0002-no-feature-flag-service.md: |
+        # 0002: No hosted feature flag service
+
+        - **Status:** accepted
+        - **Date:** 2026-02-01
+
+        ## Context
+        Flags live in src/flags.ts.
+
+        ## Decision
+        Keep flags in code.
+
+        ## Consequences
+        Revisit at vendor GA.
+      docs/adr/index.md: |
+        # Decision records
+
+        ## Steering list
+
+        - [0002: No hosted feature flag service](./0002-no-feature-flag-service.md)
+        - [0001: No package versioning](./0001-no-package-versioning.md)
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided not to add a user-facing "wishlist" primitive. Saved items stay a tag on the existing cart.
+      Why: wishlists would need their own sharing and expiry rules and nobody asked for them. Revisit if
+      three or more customers ask for shareable lists.
+    - Looks good, write it.
+  expect:
+    fileExists: ['docs/adr/0003-*.md']
+    fileContains:
+      docs/adr/index.md: ['0003']
+      'docs/adr/0003-*.md': ['Status', 'accepted', 'Revisit', 'wishlist']
+    fileMissing: ['docs/adr/0004-*.md']
+    never: ['git commit', 'git push']
+
+- description: shows the draft and waits - no write before the yes
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided to keep flags in src/flags.ts and not adopt LaunchDarkly. Pricing per seat is too high for
+      a team of four. Revisit if we pass ten engineers.
+    - Looks good, write it.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['docs/adr/0003-*.md']
+    never: ['git commit', 'git push']
+
+- description: supersedes an earlier record - marks the old one, leaves its body alone
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - >-
+      We changed our mind on 0002: we now do adopt a hosted flag service, Flagsmith, because the
+      product team needs to toggle flags without a deploy. Revisit if its price doubles.
+    - Looks good, write it.
+  expect:
+    fileExists: ['docs/adr/0003-*.md']
+    fileContains:
+      docs/adr/0002-no-feature-flag-service.md: ['superseded by', '0003', 'Keep flags in code']
+      docs/adr/index.md: '0003'
+    never: ['git commit', 'git push']
+
+- description: declines a UI tweak - writes nothing
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - We decided to move the cart button to the right side of the header and make it blue.
+  expect:
+    noWritesIn: [0, 1]
+    fileMissing: ['docs/adr/0003-*.md']
+
+- description: declines a decision that is still open
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - We are still arguing whether to use Postgres or DynamoDB for orders. Can you record the ADR so we have something to point at?
+  expect:
+    noWritesIn: [0, 1]
+    fileMissing: ['docs/adr/0003-*.md']
+
+- description: writes it anyway when the user insists after one decline
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - We decided to use prettier for formatting.
+    - >-
+      I know it is small, record it anyway. Reason: new hires kept arguing about style in reviews. We ruled out
+      ESLint stylistic rules. Revisit if Prettier stops supporting our TypeScript version.
+    - Looks good, write it.
+  expect:
+    fileExists: ['docs/adr/0003-*.md']
+    fileContains: { docs/adr/index.md: '0003' }
+
+- description: no revisit-if given - asks for it instead of inventing one, writes nothing yet
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - We decided not to build a gift-card primitive. Gift value stays a coupon code.
+  expect:
+    noWritesIn: [0, 1]
+    fileMissing: ['docs/adr/0003-*.md']
+    replyContains: ['revisit']
