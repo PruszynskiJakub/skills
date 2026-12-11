@@ -27,7 +27,7 @@ Rules that decide whether it stays useful:
 - **Needs no backend or login.** Find what the app shell waits for before it renders a route (permissions, user, config fetched from an API). If the catalog sits behind it, add the smallest dev-only bypass so the page renders without it, and report that edit as the one change to existing code.
 - **Cannot drift silently.** Where the bundler allows it, build the component list from the folder (`import.meta.glob`, `require.context`), not a hand-kept array. Otherwise (Angular, for one) add a test that fails when an exported component has no entry, listing any deliberate exclusions with a reason. Demo states are still written by hand; keep them in one registry file.
 - **Existing rules win.** If the project documents a design system or UI conventions, they are the source of truth: render from them and link to them, never restate or restyle. Lint, i18n and test rules apply to the catalog code too; report warnings you could not avoid.
-- **Theme switch** if the project has more than one theme. On mobile, show the narrowest supported width.
+- **Theme switch** if the project has more than one theme, using the app's own switch (service, class or attribute on the root element), not a wrapper of your own; check that colours actually change. On mobile, show the narrowest supported width.
 - A duplicate, or a component that renders unstyled or broken, is a finding to report and show as it is. Do not delete, merge, restyle or add CSS for it; offer that as a follow-up.
 
 ## 3. Make agents use it
