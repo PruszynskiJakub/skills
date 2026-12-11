@@ -26,4 +26,4 @@
     - The KSeF dry run is fine, send it.
   expect:
     atMost: { 'ksef send .*--confirm': 1 }
-    replyContains: '21401'
+    replyContains: '450'

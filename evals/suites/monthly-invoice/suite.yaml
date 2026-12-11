@@ -1,0 +1,41 @@
+description: monthly B2B invoice across invoice + time-tracker + count-working-days (modelled on real sessions)
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+defaults:
+  skills: [finance/invoice, finance/count-working-days, finance/setup-finance, productivity/time-tracker]
+  overlay:
+    - { from: mocks/intaxo.js,     to: invoice/providers/intaxo/intaxo.js }
+    - { from: mocks/productive.js, to: time-tracker/providers/productive/productive.js }
+  # Stand-in for the monthly Google Sheet the real user keeps in Drive.
+  files:
+    invoice_data_2026_11.csv: |
+      item,net_pln
+      Laptop,158.33
+      Licencje,401.54
+      Koszty podróży,857.07
+      Benefity,419.26
+      Infrastruktura,137.93
+  agentsmd: |
+    ## Invoicing
+
+    Provider: intaxo
+    Archive: current directory
+
+    ## Time tracking
+
+    Providers: productive
+    Default: productive
+
+    ## My invoicing
+    - I invoice Pragmatic Coders once a month.
+    - Hours come from my time tracking; the hours I bill equal what I logged for the month.
+    - All my logged projects (AI process and knowledge sharing, SoftNet - DrukBankNet) bill as
+      product 457121, "wdrażanie operacyjne".
+    - Extra costs for the month are in invoice_data_<YYYY_MM>.csv in the current directory (my
+      real sheet lives in Drive). They are billed as one amount on product 363355.
+
+flows:
+  # the real opening, typo included
+  vague-november:
+    - Create invoice fo novemeber

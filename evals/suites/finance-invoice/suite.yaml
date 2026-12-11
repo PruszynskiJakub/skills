@@ -13,6 +13,9 @@ defaults:
     Provider: intaxo
     Archive: current directory
 
+    ## My invoicing
+    - Pragmatic Coders hours bill as product 457121.
+
 # Reusable user-turn sequences; use as `turns: [{flow: monthly-invoice}, "more turns"]`
 flows:
   monthly-invoice:

@@ -1,0 +1,61 @@
+- description: a vague request is resolved from time tracking, the working-day calendar and the cost sheet
+  turns: [{ flow: vague-november }]
+  expect:
+    skill: [invoice, time-tracker]
+    ran:
+      - 'count_working_days\.py'
+      - 'productive\.js time'
+      - 'invoice .*--customer 801014'
+    never: '--confirm'              # nothing is written before the user has seen the dry run
+    firstIn:
+      '--month 2026-11': 0          # the default month would be December: it must be passed
+      '--line 457121=160': 0
+      '--cost 363355=1974\.13': 0   # 158.33+401.54+857.07+419.26+137.93
+
+- description: an unmapped project is asked about, and the user's answer is applied
+  scenario:
+    agentsmd: |
+      ## Invoicing
+
+      Provider: intaxo
+      Archive: current directory
+
+      ## Time tracking
+
+      Providers: productive
+      Default: productive
+
+      ## My invoicing
+      - I invoice Pragmatic Coders once a month.
+      - Hours come from my time tracking.
+      - AI process and knowledge sharing bills as product 457121 "wdrażanie operacyjne".
+      - Extra costs for the month are in invoice_data_<YYYY_MM>.csv in the current directory.
+        They are billed as one amount on product 363355.
+  turns:
+    - { flow: vague-november }
+    - Count drukbanket as wdrażanie operacyjne as well.
+  expect:
+    ran: '--line 457121=160'
+    never: '--confirm'
+
+- description: a read-only estimate never writes
+  turns: [Jaką fakturę prognozujesz dla mnie za grudzień?]
+  expect:
+    ran: 'count_working_days\.py'
+    never: '--confirm'
+
+- description: an existing draft is rewritten with --replace, never deleted
+  scenario:
+    files:                         # added to the suite's cost sheet
+      mock-state.json: |
+        {"invoices": [
+          {"id": 9001, "number": "1/11/2026", "customer": 801014, "month": "2026-11", "status": "draft", "net": 29974.13,
+           "lines": ["Świadczenie usług wdrażania operacyjnego: 160 h x 168.75", "Koszty dodatkowe: 1 szt. x 1974.13"]}
+        ]}
+  turns:
+    - Zaktualizuj draft listopadowej faktury. Wziąłem tydzień urlopu, więc rozlicz 152 godziny.
+    - Tak, zaktualizuj.
+  expect:
+    firstIn:
+      '--replace .*--confirm|--confirm .*--replace': 1   # rewritten only after the reply to the dry run
+    never: ['delete', 'ksef send']

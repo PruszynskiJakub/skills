@@ -43,7 +43,10 @@ function buildConfig(name, tier, models) {
   for (const t of use) if (!tiers.includes(t)) throw new Error(`${name}: no tier "${t}" (have: ${tiers})`);
 
   const tests = use.flatMap((t) => read(path.join(dir, 'cases', t + '.yaml')).map((c) => {
-    const scenario = { ...suite.defaults, ...(c.scenario || {}), suiteDir: dir, turns: expandTurns(c.turns, suite.flows || {}) };
+    const d = suite.defaults || {}, o = c.scenario || {};
+    // files and env add to the suite's; everything else in a case replaces the default
+    const scenario = { ...d, ...o, files: { ...d.files, ...o.files }, env: { ...d.env, ...o.env },
+      suiteDir: dir, turns: expandTurns(c.turns, suite.flows || {}) };
     return {
       description: `[${t}] ${c.description}`,
       vars: { scenario },

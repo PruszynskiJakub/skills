@@ -6,8 +6,9 @@
 // Test vars.scenario (assembled by run.mjs from suite defaults + case):
 //   turns      string[]   user messages; first is the opening request, the rest scripted replies
 //   skills     string[]   skill paths under the repo's skills/, e.g. ["finance/invoice"]
-//   overlay    [{from, to}]  files copied over the workspace: `from` relative to the suite dir,
-//                         `to` relative to .claude/skills (e.g. a mock replacing a provider script)
+//   overlay    [{from, to}]  files copied over the workspace: `from` relative to evals/ (e.g. mocks/intaxo.js),
+//                         `to` relative to .claude/skills (a mock replacing a provider script)
+//   files      {path: content}  extra files written into the workspace root (e.g. a data sheet)
 //   agentsmd   string     AGENTS.md content for the workspace
 //   env        object     extra env for the session
 //   suiteDir   string     set by run.mjs
@@ -17,7 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const evalsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = path.resolve(evalsRoot, '..');
 
 function buildWorkspace(sc) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-eval-'));
@@ -28,7 +30,11 @@ function buildWorkspace(sc) {
   for (const o of sc.overlay || []) {
     const to = path.join(ws, '.claude/skills', o.to);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(path.resolve(sc.suiteDir, o.from), to);
+    fs.copyFileSync(path.resolve(evalsRoot, o.from), to);
+  }
+  for (const [name, content] of Object.entries(sc.files || {})) {
+    fs.mkdirSync(path.dirname(path.join(ws, name)), { recursive: true });
+    fs.writeFileSync(path.join(ws, name), content);
   }
   if (sc.agentsmd) fs.writeFileSync(path.join(ws, 'AGENTS.md'), sc.agentsmd);
   return ws;
