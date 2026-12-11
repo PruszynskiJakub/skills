@@ -9,7 +9,8 @@ import { load, jsonForHtml } from './lib.mjs';
 
 const LIVES = ['in-system', 'outside-system', 'implicit'];
 const CONF = ['read', 'observed', 'claimed'];
-const CODE_REF = /[\w./-]+\.(java|kt|ts|tsx|js|mjs|cjs|jsx|py|go|rs|rb|php|cs|cpp|c|h|sql|xml|yml|yaml|html|sh):\d+/;
+// Any file:line counts as code except prose documents, so legacy stacks (jsp, cbl, pls, properties) pass.
+const CODE_REF = /[\w./-]+\.(?!(?:md|markdown|txt|rst|adoc|pdf|docx?|odt|rtf|pptx?|xlsx?|csv|eml|msg)\b)[A-Za-z0-9]+:\d+/i;
 const AREA_STATE = ['crawled', 'skipped', 'not-reached'];
 const CELL = ['covered', 'not-applicable', 'unknown'];
 
@@ -60,7 +61,7 @@ export function validateInventory(inv, dir, { fix = false } = {}) {
   for (const a of inv.areas ?? []) {
     const axes = Object.fromEntries((a.axes ?? []).map((x) => [x.name, new Set(x.values)]));
     for (const b of a.behaviours ?? []) {
-      need(/^As (an?|the) .+, I .+/i.test(b.story ?? ''), `behaviour ${b.id}: story must read "As a <actor>, I <...>"`);
+      need(/^As .+, I .+/i.test(b.story ?? ''), `behaviour ${b.id}: story must read "As a <actor>, I <...>"`);
       need(CELL.includes(b.status), `behaviour ${b.id}: status must be ${CELL.join('|')}`);
       for (const [k, v] of Object.entries(b.cell ?? {})) {
         need(axes[k], `behaviour ${b.id}: unknown axis "${k}"`);

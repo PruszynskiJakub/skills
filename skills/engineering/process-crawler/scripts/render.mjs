@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { load, esc, jsonForHtml } from './lib.mjs';
-import { validateInventory } from './validate.mjs';
+import { validateInventory, validateReport } from './validate.mjs';
 
 const CSS = `
 :root{--bg:#f6f5f2;--fg:#1d1b19;--mut:#6b665f;--line:#e2dfd9;--card:#fff;--soft:#faf9f7;
@@ -175,8 +175,12 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const opt = (n) => rest[rest.indexOf(n) + 1];
   const out = opt('-o');
   if (!out) { console.error('usage: render.mjs inventory|report <file> [--baseline f --target f] -o out.html'); process.exit(2); }
-  const html = kind === 'inventory' ? inventoryPage(load(file), path.dirname(path.resolve(file)))
-    : reportPage(load(file), load(opt('--baseline')), load(opt('--target')));
+  const data = load(file), dir = path.dirname(path.resolve(file));
+  const base = kind === 'report' && load(opt('--baseline')), tgt = kind === 'report' && load(opt('--target'));
+  // Never render data that fails validation; unbacked "observed" rules are downgraded on the page, not refused.
+  const { errors } = kind === 'inventory' ? validateInventory(structuredClone(data), dir, { fix: true }) : validateReport(data, base, tgt);
+  if (errors.length) { for (const e of errors) console.error('ERROR  ' + e); console.error(`not rendered: run validate.mjs ${kind} and fix the data`); process.exit(1); }
+  const html = kind === 'inventory' ? inventoryPage(data, dir) : reportPage(data, base, tgt);
   fs.writeFileSync(out, html);
   console.log('wrote', out);
 }

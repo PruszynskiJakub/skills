@@ -34,6 +34,12 @@ test('read or observed needs a code reference; docs alone are only claimed', () 
   assert.equal(validateInventory(inv([{ confidence: 'read', evidence: ['ADR 0012'] }]), dir).errors.length, 1);
   assert.deepEqual(validateInventory(inv([{ confidence: 'claimed', livesIn: 'outside-system', evidence: ['ADR 0012'] }]), dir).errors, []);
 });
+test('any source file counts as code, a doc with a line number does not', () => {
+  for (const e of ['web/order.jsp:12', 'conf/app.properties:3', 'App.scala:4', 'job.cbl:100', 'Form.vb:30'])
+    assert.deepEqual(validateInventory(inv([{ confidence: 'read', evidence: [e] }]), dir).errors, [], e);
+  for (const e of ['docs/MANUAL.md:4', 'notes.txt:2', 'spec.pdf:3', 'adr/0011.adoc:9'])
+    assert.equal(validateInventory(inv([{ confidence: 'read', evidence: [e] }]), dir).errors.length, 1, e);
+});
 test('a claimed rule cannot support mirror or deviate', () => {
   const b = inv([{ confidence: 'claimed', livesIn: 'outside-system', evidence: ['manual'] }]);
   const r = validateReport({ items: [item({ verdict: 'mirror' })] }, b, tgt);
@@ -59,6 +65,21 @@ test('alignment rows must name real steps and items', () => {
   const r = validateReport({ items: [item({})], alignment: [{ areaId: 'a', baseline: 's1', target: 'zz', itemId: 'I1' }] }, base, tgt);
   assert.equal(r.errors.length, 1);
   assert.deepEqual(validateReport({ items: [item({})], alignment: [{ areaId: 'a', baseline: 's1', target: 's2', itemId: 'I1' }] }, base, tgt).errors, []);
+});
+test('a plural or bare actor is fine: "As branch staff, I ..."', () => {
+  const i = inv([{ confidence: 'read' }]);
+  i.areas[0].behaviours[0].story = 'As branch staff, I see the new agreement';
+  assert.deepEqual(validateInventory(i, dir).errors, []);
+});
+test('render refuses data that fails validation', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const fs = await import('node:fs'), os = await import('node:os'), p = await import('node:path');
+  const d = fs.mkdtempSync(p.join(os.tmpdir(), 'pc-')), f = p.join(d, 'inv.json');
+  const i = inv([{ confidence: 'read' }]); i.areas[0].behaviours[0].story = 'Publish things';
+  fs.writeFileSync(f, JSON.stringify(i));
+  const render = new URL('./render.mjs', import.meta.url).pathname;
+  assert.throws(() => execFileSync('node', [render, 'inventory', f, '-o', p.join(d, 'out.html')], { stdio: 'pipe' }));
+  assert.equal(fs.existsSync(p.join(d, 'out.html')), false);
 });
 test('cell must use declared axes and values; story must be As a ...', () => {
   const i = inv([{ confidence: 'read' }]);
