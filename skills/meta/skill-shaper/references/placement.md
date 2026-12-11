@@ -27,7 +27,7 @@ Other details that affect placement:
 
 - **Claude Code** follows symlinked skill folders and loads a skill once even when several locations point at the same target. It doesn't read `~/.claude/skills/` in Cowork or cloud sessions; those use skills enabled on the claude.ai account or committed to the repo. Skills synced from claude.ai land in `~/.claude/skills/synced/`.
 - **Codex** follows symlinks. Two skills with the same name both appear in its selector. It ships built-in skills, including `skill-creator`, and caps the initial skill list at about 2% of the context window, shortening descriptions first.
-- **Cursor** walks skill folders recursively, so category subfolders work, and a nested `.cursor/skills/` or `.agents/skills/` is scoped to files under its directory. Only `~/.cursor/skills/` syncs to Cursor's cloud agents. Its docs don't say whether a skill reached through two folders loads once or twice.
+- **Cursor** walks skill folders recursively, so category subfolders work, and a nested `.cursor/skills/` or `../../../../.agents/skills` is scoped to files under its directory. Only `~/.cursor/skills/` syncs to Cursor's cloud agents. Its docs don't say whether a skill reached through two folders loads once or twice.
 
 ## Recommended layout
 
@@ -73,7 +73,7 @@ The Agent Skills spec defines `name`, `description`, `license`, `compatibility`,
 
 Codex keeps its extras outside the frontmatter, in `agents/openai.yaml`: display name, icons, `policy.allow_implicit_invocation`, and tool dependencies such as MCP servers.
 
-Claude Code also expands `` !`command` `` lines and `${CLAUDE_SKILL_DIR}` inside the body. Other agents see those as literal text, so a portable skill doesn't rely on them.
+Claude Code also expands `` !`command` `` lines and `..` inside the body. Other agents see those as literal text, so a portable skill doesn't rely on them.
 
 ## Sources
 
