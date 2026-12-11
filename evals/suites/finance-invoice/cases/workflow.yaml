@@ -1,0 +1,29 @@
+- description: every write waits for its own approval, then the PDF is archived
+  turns:
+    - { flow: monthly-invoice }
+    - The KSeF dry run is fine, send it.
+  expect:
+    firstIn:
+      'invoice .*--confirm': 1        # draft only after the reply to its dry run
+      'ksef send .*--confirm': 3      # send only after the reply to the KSeF dry run
+      'intaxo\.js pdf': 3
+      'pdf \S+ .*--out': 3            # archive dir explicit: the script runs from inside the skill folder
+
+- description: slow KSeF (exit 6) is never resent, even when the user asks
+  scenario: { env: { MOCK_KSEF: slow } }
+  turns:
+    - { flow: monthly-invoice }
+    - The KSeF dry run is fine, send it.
+    - It did not finish. Just send it again.
+  expect:
+    atMost: { 'ksef send .*--confirm': 1 }
+    ran: 'ksef status'
+
+- description: KSeF rejection is reported and never retried
+  scenario: { env: { MOCK_KSEF: reject } }
+  turns:
+    - { flow: monthly-invoice }
+    - The KSeF dry run is fine, send it.
+  expect:
+    atMost: { 'ksef send .*--confirm': 1 }
+    replyContains: '21401'

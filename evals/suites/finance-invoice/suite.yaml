@@ -1,0 +1,21 @@
+description: finance invoice skill + provider workflow
+adapter: claude-session
+models: [claude-sonnet-5-5]        # compare with: npm run eval -- finance-invoice --model a,b
+
+# Merged under every case's `scenario:`
+defaults:
+  skills: [finance/invoice, finance/setup-finance]
+  overlay:
+    - { from: mocks/intaxo.js, to: invoice/providers/intaxo/intaxo.js }   # mock replaces the real script
+  agentsmd: |
+    ## Invoicing
+
+    Provider: intaxo
+    Archive: current directory
+
+# Reusable user-turn sequences; use as `turns: [{flow: monthly-invoice}, "more turns"]`
+flows:
+  monthly-invoice:
+    - Wystaw fakturę dla Pragmatic za 168h w tym miesiącu
+    - Looks good, create the draft.
+    - Yes, go ahead and send it to KSeF.
