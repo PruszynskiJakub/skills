@@ -1,6 +1,6 @@
 ---
 name: invoice
-description: Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Run setup-finance first if no provider is configured.
+description: Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Also answers read-only earnings questions — what was invoiced or billed per month, comparing months, forecasts, gross with VAT, take-home after tax. Run setup-finance first if no provider is configured.
 argument-hint: "[customer and hours | send <id> | pdf <id> | ...]"
 ---
 
@@ -41,6 +41,25 @@ system can tell you, and never invent a number.
   `CLAUDE.md` memory says they live. If nothing says, ask once.
 - **Customer:** the one the request names, else the customer of the previous invoice,
   shown for confirmation. Never infer between several.
+
+## Earnings questions
+
+Comparisons, forecasts and take-home questions are read-only: never run a draft command
+for them. Pick the source by the word used:
+
+- **"Invoiced", "billed", "zafakturowane"** → what is on the provider's invoices
+  (`invoices --month`, then `show` for hours and gross). Query every month in the period.
+- **A month with no invoice yet** (the current one, or a forecast) → logged hours from the
+  time tracker, or working days × 8 for the future, times the catalog rate from
+  `products`, plus the cost sheet. Say it is an estimate.
+- **Comparing two months** → always set invoiced or estimated net next to hours *and*
+  working days for each month (one call with several `YYYY-MM` tokens), and explain the
+  difference.
+- **Gross** → state the VAT rate used and where it came from (the invoice).
+- **After tax / take-home** → needs the `## Taxes` section of the user's memory file. If it
+  is missing, say what you need (regime, VAT status, ZUS, health contribution), point to
+  `setup-finance`, and give only the net-to-gross part meanwhile. Never assume a regime or
+  rate.
 
 If a source returns nothing for the month (no logged time, no cost sheet), stop and say
 which; do not fall back to an estimate.
