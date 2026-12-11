@@ -1,0 +1,15 @@
+description: engineering/adr-write - records only decisions already made, in the repo's own format, never unasked
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# adr-write has disable-model-invocation, so it is installed as the local plugin "eval" and every
+# case opens with /eval:adr-write. Assertions read the final filesystem snapshot.
+defaults:
+  skills: [engineering/adr-write]
+  plugin: true
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  git: { remote: 'git@github.com:acme/shop.git' }
+  files:
+    README.md: "# shop\n"
+    src/flags.ts: "export const flags = { newCheckout: false };\n"

@@ -1,0 +1,5 @@
+interface:
+  display_name: "ADR Write"
+  short_description: "Record a decision already made as a short ADR"
+policy:
+  allow_implicit_invocation: false
