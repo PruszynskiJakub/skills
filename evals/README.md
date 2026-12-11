@@ -41,7 +41,7 @@ this, so a new kind of target needs only a new adapter.
 | Suite | What it covers |
 |---|---|
 | `finance-invoice` | the `invoice` skill alone: routing, approval gates, KSeF slow/rejected |
-| `monthly-invoice` | `invoice` + `time-tracker` + `count-working-days` on realistic requests ("Create invoice fo novemeber"): hours derived from time tracking, costs from a sheet, user corrections, faults, fixed-price requests the CLI can't do, read-only estimates, draft updates |
+| `monthly-invoice` | `invoice` + `time-tracker` + `count-working-days` on realistic requests ("Create invoice fo novemeber"): hours derived from time tracking, costs from a sheet, user corrections, faults, fixed-price requests the CLI can't do, read-only estimates, draft updates; `comparison` tier: earnings vs month, forecasts, gross/VAT, take-home after tax, working-day tables (all read-only) |
 
 `monthly-invoice` is modelled on real exported sessions. Keep real sessions out of the repo: they
 contain tokens and tax numbers. Copy only the *shape* (messy opening, corrections, faults) into cases.
