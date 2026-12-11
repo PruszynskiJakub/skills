@@ -31,13 +31,19 @@ missing, tell the user which and never print it.
 1. **Read first.** Resolve the customer and products with the provider's read commands.
    Never infer the customer; a name fragment must match exactly one.
 2. **Draft.** Run the provider's draft command as a **dry run**, show the user the
-   output (customer, month, lines, totals), and add the confirm flag only after they
-   approve. This holds even when the request sounded decisive: the dry run is how the
-   user catches a wrong customer, hour count or month.
+   output (customer, month, lines, totals), then **end your turn** and wait. Add the
+   confirm flag only in a later turn, after the user replies to that dry run. An
+   earlier "yes", "go ahead" or "just do it" does not count: they approved a plan, not
+   what the dry run shows, and the dry run is how they catch a wrong customer, hour
+   count or month. Never run the dry run and its `--confirm` in the same turn.
 3. **Review.** Offer to show the saved draft.
-4. **Clear** (only if the provider has this step): again dry run → approval → confirm.
-5. **Archive.** Save the PDF and give the user its absolute path. A draft's PDF has no
-   official number and must not be archived.
+4. **Clear** (only if the provider has this step): the same rule. Dry run, end your
+   turn, confirm only after the user replies to it.
+5. **Archive.** Save the PDF into the `Archive` location from the `## Invoicing`
+   section, always as an explicit absolute path. "Current directory" means the
+   directory you were started in, not the skill folder: resolve it before running the
+   provider's command, which is run from inside the skill folder. Give the user the
+   PDF's absolute path. A draft's PDF has no official number and must not be archived.
 
 Rate, unit, VAT, number, currency and payment term come from the provider's catalog and
 history; do not override them. Hours are billed at the catalog hourly rate. If a product

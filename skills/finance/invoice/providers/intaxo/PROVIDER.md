@@ -21,7 +21,7 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
 | draft | `invoice --customer <id> --line <product>=<hours> [--cost <product>=<amount>]` (dry run; add `--confirm`) |
 | clear | `ksef send <id>` (dry run; add `--confirm`) — waits for the KSeF number |
 | status | `ksef status <id>` |
-| pdf | `pdf <id> [--out <dir>]` — prints the absolute path |
+| pdf | `pdf <id> --out <absolute archive dir>` — prints the absolute path; always pass `--out`, the default is the script's own working directory |
 
 ## Quirks
 
