@@ -19,7 +19,7 @@ List every area of the process in business words, as a map of lines `As a <actor
 
 ## 3. Axes per area
 
-For each area name the axes it varies along (actor, state, code, lock, renderer up or down, in use or not) and their values. At most 5 axes; pairwise cover the cells. Each cell becomes a behaviour: covered, not applicable, or unknown. Confirm the axes with the user.
+For each area name the axes it varies along (actor, record state, a lock or hold, a dependency up or down, a feature on or off) and their values. At most 5 axes; pairwise cover the cells. Each cell becomes a behaviour: covered, not applicable, or unknown. Confirm the axes with the user.
 
 ## 4. Hypothesis, then probe
 
