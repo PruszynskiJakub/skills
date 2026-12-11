@@ -12,7 +12,7 @@ npx skills add PruszynskiJakub/skills --list
 
 # install all / one
 npx skills add PruszynskiJakub/skills
-npx skills add PruszynskiJakub/skills --skill example-skill
+npx skills add PruszynskiJakub/skills --skill prove-wrong
 ```
 
 ### Claude Code marketplace
