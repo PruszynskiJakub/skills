@@ -53,7 +53,7 @@ test('crawled area without behaviours, and not-reached without reason, fail', ()
 });
 test('a story may name "the" actor, such as a person outside the system', () => {
   const i = inv([{ confidence: 'read' }]);
-  i.areas[0].behaviours[0].story = 'As the configurator, I link the template by hand';
+  i.areas[0].behaviours[0].story = 'As the nightly job, I cancel stale orders';
   assert.deepEqual(validateInventory(i, dir).errors, []);
 });
 test('a crawled area needs a flow of at least two steps', () => {
@@ -66,9 +66,9 @@ test('alignment rows must name real steps and items', () => {
   assert.equal(r.errors.length, 1);
   assert.deepEqual(validateReport({ items: [item({})], alignment: [{ areaId: 'a', baseline: 's1', target: 's2', itemId: 'I1' }] }, base, tgt).errors, []);
 });
-test('a plural or bare actor is fine: "As branch staff, I ..."', () => {
+test('a plural or bare actor is fine: "As support staff, I ..."', () => {
   const i = inv([{ confidence: 'read' }]);
-  i.areas[0].behaviours[0].story = 'As branch staff, I see the new agreement';
+  i.areas[0].behaviours[0].story = 'As support staff, I see the approved order';
   assert.deepEqual(validateInventory(i, dir).errors, []);
 });
 test('render refuses data that fails validation', async () => {
