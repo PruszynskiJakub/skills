@@ -1,0 +1,45 @@
+# Intaxo provider
+
+Polish B2B invoicing with KSeF clearance. Script: `intaxo.js` in this folder (Node, no
+dependencies). Invoke as `node <this folder>/intaxo.js <command>`; `--help` or
+`<command> --help` lists everything. Add `--json` when you compute on the result.
+
+## Credentials
+
+`INTAXO_LOGIN` and `INTAXO_PASSWORD` — the **main account** login: full access to every
+invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
+
+## Commands
+
+| Operation | Command |
+|---|---|
+| whoami | `whoami` |
+| customers | `customers --search <name or NIP>` |
+| products (ids, units, rates) | `products` |
+| invoices | `invoices --month YYYY-MM [--customer <id>]` |
+| show | `show <id>` |
+| draft | `invoice --customer <id> --line <product>=<hours> [--cost <product>=<amount>]` (dry run; add `--confirm`) |
+| clear | `ksef send <id>` (dry run; add `--confirm`) — waits for the KSeF number |
+| status | `ksef status <id>` |
+| pdf | `pdf <id> [--out <dir>]` — prints the absolute path |
+
+## Quirks
+
+- `--customer` is required and never inferred.
+- `--line` hours must be a positive multiple of 0.5 (`7.5` or `7,5`); the CLI never
+  rounds. A product in `szt.` is refused (exit 2) — do not work around with `--cost`.
+- `--cost <product>=<amount>` adds one unit at a net amount (extra costs).
+- Number and currency come from Intaxo; payment term from the customer's previous
+  sales invoice.
+- Month defaults to last month until the 10th, then the current month. The dry run
+  prints it; read it back. `--month`, `--sale-date`, `--issue-date` override.
+- A `WARNING` that hours differ from working days × 8 is not an error; point it out and
+  let the user decide (leave, overtime, a missing entry).
+- `invoice` exits 5 if the customer already has a sales invoice that month. A **draft**
+  can be rewritten with `--replace`; a non-draft can only be corrected in the Intaxo
+  panel — say so.
+- `ksef send` exits 5 for anything but an unsent draft. `pdf` refuses a draft unless
+  `--draft` is passed.
+- `ksef send --confirm` polls every 3 s for up to 2 min. Exit 6 = queued, KSeF has not
+  answered: **never run it again**, use `ksef status <id>` later. Exit 1 after sending =
+  KSeF rejected it; show its code and description.
