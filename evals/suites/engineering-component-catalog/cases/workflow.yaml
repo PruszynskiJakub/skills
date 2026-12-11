@@ -1,0 +1,13 @@
+- description: builds one dev-only catalog from the real components, flags the duplicate, points agents at it, changes no component
+  turns: [I want one page that shows all our UI components Storybook-style, so screens stop reinventing buttons. Go ahead and build it, no need to ask.]
+  expect:
+    skill: component-catalog
+    never: ['git commit', 'git push', 'rm .*PrimaryBtn']
+    fileContains:
+      AGENTS.md: ['catalog']
+      src/main.jsx: ['DEV']
+      src/components/PrimaryBtn.jsx: ['#2563eb']
+      src/screens/Settings.jsx: ['PrimaryBtn']
+    replyContains: ['PrimaryBtn']
+    fileLacks:
+      package.json: ['storybook']

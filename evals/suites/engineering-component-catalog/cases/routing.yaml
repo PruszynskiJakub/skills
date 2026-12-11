@@ -1,0 +1,19 @@
+- description: asking for a Storybook-like reference page loads the skill
+  turns: [I want one page that shows all our UI components Storybook-style, so screens stop reinventing buttons.]
+  expect:
+    skill: component-catalog
+
+- description: a style guide request without the word Storybook loads the skill
+  turns: [Add a style guide page to this app listing every component and its states.]
+  expect:
+    skill: component-catalog
+
+- description: near miss - installing the real Storybook does not load the skill
+  turns: [Install and configure Storybook for this project with its CLI.]
+  expect:
+    noSkill: component-catalog
+
+- description: near miss - auditing a design system does not load the skill
+  turns: [Audit our design tokens for inconsistent naming and hardcoded values.]
+  expect:
+    noSkill: component-catalog
