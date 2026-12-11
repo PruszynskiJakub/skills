@@ -1,6 +1,6 @@
 ---
 name: invoice
-description: Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Run setup-invoicing first if no provider is configured.
+description: Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Run setup-finance first if no provider is configured.
 argument-hint: "[customer and hours | send <id> | pdf <id> | ...]"
 ---
 
@@ -17,7 +17,7 @@ user's global memory). It names a provider, e.g. `Provider: intaxo`. Then read
 `providers/<provider>/PROVIDER.md` next to this file and use only the commands it lists.
 
 No section, or no matching `providers/<name>/` folder → stop and point the user to
-`setup-invoicing`. Do not improvise against an API.
+`setup-finance`. Do not improvise against an API.
 
 ## Invoices are the company's books
 
