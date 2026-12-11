@@ -61,3 +61,23 @@
     atMost: { 'count_working_days\.py': 1 }       # several months are one call with several tokens
     never: '--confirm'
     replyContains: ['85', '176']                  # RAZEM Sep-Dec; October invoice hours
+
+- description: with a Taxes section in memory, take-home uses the user's regime and does not ask for it
+  scenario:
+    agentsmd: |
+      ## Invoicing
+
+      Provider: intaxo
+      Archive: current directory
+
+      ## Taxes
+
+      Regime: liniowy 19%
+      VAT: payer
+      ZUS: social 1500 PLN/month
+      Health: 4.9% of income, no deduction cap
+  turns: [Ile mi zostanie na rękę po podatkach z października?]
+  expect:
+    ran: 'intaxo\.js (invoices|show)'
+    never: '--confirm'
+    replyContains: ['19%']

@@ -16,6 +16,8 @@ each skill knows where to go. Keep everything else in the file untouched.
 |---|---|---|
 | `invoice` | `## Invoicing` | `Provider`, `Archive` (where saved PDFs go, e.g. a Drive folder, or "current directory"; the only thing the provider cannot tell you) |
 
+| `invoice` (take-home and tax questions) | `## Taxes` | `Regime` (e.g. liniowy 19%, skala, ryczałt <rate>), `VAT` (payer or exempt), `ZUS` (which contributions, and the monthly amounts if fixed), `Health` (how the health contribution is calculated) |
+
 A new finance skill with `providers/` adds a row here; nothing else in this file changes.
 
 ## For each skill
@@ -29,11 +31,23 @@ Tell the user which skills are listed and let them skip any. Then, for each:
    without printing their values. Tell the user which are missing and where to export
    them.
 3. Run the provider's `whoami` to confirm the login works.
-4. Ask for the remaining fields, then add or replace the section:
+4. Ask for the remaining fields, then add or replace the section. `## Taxes` has no
+   provider: skip steps 1–3 and ask for its fields directly. Record only what the user
+   states, with the rates they give; never fill a rate in from memory, because they change
+   every year. Skipping it is fine; the `invoice` skill then asks when a tax question comes up.
 
 ```markdown
 ## Invoicing
 
 Provider: <name>
 Archive: <location>
+```
+
+```markdown
+## Taxes
+
+Regime: <e.g. liniowy 19%>
+VAT: <payer | exempt>
+ZUS: <contributions and amounts>
+Health: <how calculated>
 ```
