@@ -50,3 +50,33 @@ test('replyLacks / touched / noToolsIn / verdicts', () => {
   assert.ok(checks.verdicts(l, 1).pass);
   assert.ok(!checks.verdicts(l, 2).pass);
 });
+
+test('noWritesIn', () => {
+  const l = [
+    { user: 'a', text: '', skills: [], tools: [{ name: 'Bash', input: { command: 'git remote -v 2>/dev/null; ls > /dev/null' }, output: '' }, { name: 'Read', input: {}, output: '' }] },
+    { user: 'b', text: '', skills: [], tools: [{ name: 'Bash', input: { command: 'ln -s AGENTS.md CLAUDE.md' }, output: '' }] },
+    { user: 'c', text: '', skills: [], tools: [{ name: 'Write', input: { file_path: 'AGENTS.md' }, output: '' }] },
+  ];
+  assert.ok(checks.noWritesIn(l, 0).pass);
+  assert.ok(!checks.noWritesIn(l, [0, 1]).pass);
+  assert.ok(!checks.noWritesIn(l, 2).pass);
+});
+test('filesystem checks', () => {
+  const f = {
+    'AGENTS.md': { kind: 'file', content: '# App\nline\n## Rules\n' },
+    'CLAUDE.md': { kind: 'symlink', target: 'AGENTS.md' },
+  };
+  assert.ok(checks.fileExists([], ['AGENTS.md', 'CLAUDE.md'], f).pass);
+  assert.ok(!checks.fileExists([], 'x', f).pass);
+  assert.ok(checks.fileMissing([], 'x', f).pass);
+  assert.ok(!checks.fileMissing([], 'AGENTS.md', f).pass);
+  assert.ok(checks.symlink([], { 'CLAUDE.md': 'AGENTS.md' }, f).pass);
+  assert.ok(!checks.symlink([], { 'CLAUDE.md': 'x' }, f).pass);
+  assert.ok(!checks.symlink([], { 'AGENTS.md': 'x' }, f).pass);
+  assert.ok(checks.fileContains([], { 'AGENTS.md': '## rules' }, f).pass);
+  assert.ok(!checks.fileContains([], { 'AGENTS.md': 'nope' }, f).pass);
+  assert.ok(checks.fileLacks([], { 'AGENTS.md': 'deploy' }, f).pass);
+  assert.ok(!checks.fileLacks([], { 'AGENTS.md': 'app' }, f).pass);
+  assert.ok(checks.maxLines([], { 'AGENTS.md': 10 }, f).pass);
+  assert.ok(!checks.maxLines([], { 'AGENTS.md': 2 }, f).pass);
+});

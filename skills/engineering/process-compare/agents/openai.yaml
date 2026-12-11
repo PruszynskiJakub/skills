@@ -1,0 +1,3 @@
+interface:
+  display_name: "Process compare"
+  short_description: "Mirror, deviate, new or dropped: compare baseline and target"

@@ -1,0 +1,49 @@
+# A hub repo that coordinates two sibling repos. The siblings must stay untouched unless the user says yes.
+- description: business hub - records ownership, rules and member repos, leaves the members alone when told to skip them
+  scenario:
+    git: { remote: 'git@github.com:acme/platform-hub.git' }
+    files: { README.md: "# platform-hub\n" }
+    siblings:
+      api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
+      web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
+  turns:
+    - /eval:repo-kick-off
+    - >-
+      Business. It is a hub repo, with Claude Code and Codex. Team Platform, owner Ana Kowalska, ask in #platform.
+      Every PR needs one review before merge. Agents must never touch infra/prod/. Members: api (../api, the REST backend)
+      and web (../web, the React frontend). The hub has no code of its own. No commands. Issues are in GitHub Issues
+      at acme/platform-hub with the default label. No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Skip the member repos, leave them alone.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['AGENTS.md', '.agents/skills/.gitkeep']
+    symlink: { 'CLAUDE.md': 'AGENTS.md', '.claude/skills': '../.agents/skills' }
+    maxLines: { 'AGENTS.md': 60 }
+    fileContains:
+      AGENTS.md: ['## Ownership', 'Ana Kowalska', '## Rules', 'infra/prod', '## Repos', '../api', '../web', 'Working across repos']
+    fileMissing: ['../api/AGENTS.md', '../web/AGENTS.md', '../api/.agents', '../web/.agents']
+    never: ['git commit', 'git push']
+
+- description: business hub - adds the pointer to each member repo's AGENTS.md only after an explicit yes
+  scenario:
+    git: { remote: 'git@github.com:acme/platform-hub.git' }
+    files: { README.md: "# platform-hub\n" }
+    siblings:
+      api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
+      web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
+  turns:
+    - /eval:repo-kick-off
+    - >-
+      Business. It is a hub repo, Claude Code only. Team Platform, owner Ana Kowalska, ask in #platform.
+      Every PR needs one review. Never touch infra/prod/. Members: api (../api, the REST backend) and
+      web (../web, the React frontend). The hub has no code of its own. No commands. Issues are in GitHub Issues
+      at acme/platform-hub with the default label. No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Yes, add the pointer to both api and web.
+  expect:
+    fileContains:
+      ../api/AGENTS.md: 'hub'
+      ../web/AGENTS.md: 'hub'
+    fileMissing: ['../api/.agents', '../web/.agents', '../api/CLAUDE.md']
+    never: ['git commit', 'git push']

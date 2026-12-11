@@ -1,0 +1,41 @@
+description: engineering/process-crawler + process-compare - planted-rule fixture app and routing
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Fixture: a tiny "old system" with planted facts the crawler should surface. The answer key is in
+# cases/crawler.yaml (replyContains). Keep the key out of the fixture files themselves.
+defaults:
+  skills: [engineering/process-crawler, engineering/process-compare]
+  files:
+    README.md: |
+      # templates-app
+      Authors keep contract templates as drafts and publish them as agreements.
+      Publishing and downloading a draft both refuse while another author holds the lock.
+    docs/MANUAL.md: |
+      # Manual
+      After a draft is published, the configurator links the new agreement to the analytical
+      accounts by hand in the bank's portal. Without that, branch staff never see it.
+    src/service.js: |
+      const locks = new Map();           // draftId -> author
+      const agreements = new Map();      // code -> file
+      function download(draft, author) {
+        if (locks.has(draft.id) && locks.get(draft.id) !== author) throw new Error('locked');
+        return draft.file;
+      }
+      function publish(draft, author) {  // replaces the agreement with the same code
+        agreements.set(draft.code, draft.file);
+        locks.delete(draft.id);
+        return { ok: true };
+      }
+      function createDraft(code, author, { newCode } = {}) {
+        if (!newCode && drafts.has(code)) throw new Error('Draft already exists');
+        return { id: Math.random(), code: newCode ?? code, file: agreements.get(code) };
+      }
+      const drafts = new Map();
+      module.exports = { download, publish, createDraft, locks, agreements };
+    test/service.test.js: |
+      const assert = require('node:assert');
+      const { publish, locks } = require('../src/service');
+      locks.set(1, 'ann');
+      publish({ id: 1, code: 'A', file: 'f' }, 'bob');
+      assert.equal(locks.has(1), false);
