@@ -26,6 +26,25 @@ cleared with a tax authority (e.g. KSeF in Poland) is legally final — it can b
 corrected, never deleted. Credentials come from the environment only; if one is
 missing, tell the user which and never print it.
 
+## Where the numbers come from
+
+When the request gives no hours or amounts, derive them; never ask the user for what a
+system can tell you, and never invent a number.
+
+- **Hours:** the user's time-tracking system, through the `time-tracker` skill (load it,
+  don't read its provider files by hand). The billed hours are what is logged for the
+  month, unless the user says otherwise.
+- **Cross-check:** compare those hours with the month's working days × 8, using a
+  working-day count for the period (the `count-working-days` skill for Poland). Show the
+  comparison and any difference (leave, overtime, a missing entry); the user decides.
+- **Extra costs and project-to-product rules:** wherever the user's `AGENTS.md` /
+  `CLAUDE.md` memory says they live. If nothing says, ask once.
+- **Customer:** the one the request names, else the customer of the previous invoice,
+  shown for confirmation. Never infer between several.
+
+If a source returns nothing for the month (no logged time, no cost sheet), stop and say
+which; do not fall back to an estimate.
+
 ## The workflow
 
 1. **Read first.** Resolve the customer and products with the provider's read commands.

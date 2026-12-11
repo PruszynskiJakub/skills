@@ -22,10 +22,12 @@ Agent behaviour is flaky, so judge a change by pass rate over `--repeat 3+`, not
 lib/
   adapters/<name>.mjs     how a target is run; every adapter returns the same trace
   assertions.cjs          named checks over the trace (+ assertions.test.cjs)
+mocks/                    fake provider CLIs shared by suites (intaxo.js, productive.js), so evals
+                          never touch real systems; overlaid onto the skill's real script
 suites/<suite>/
-  suite.yaml              adapter, models, defaults every case inherits, reusable flows
-  cases/<tier>.yaml       cases; the file name is the tier (routing, workflow, ...)
-  mocks/                  fake providers/CLIs so evals never touch real systems
+  suite.yaml              adapter, models, defaults every case inherits (skills, overlay, files,
+                          agentsmd), reusable flows
+  cases/<tier>.yaml       cases; the file name is the tier (routing, workflow, faults, ...)
 run.mjs                   builds a Promptfoo config from a suite and runs it
 .generated/  results/     git-ignored
 ```
@@ -33,6 +35,16 @@ run.mjs                   builds a Promptfoo config from a suite and runs it
 **The trace** is the contract between adapters and assertions: `metadata.log`, one entry per
 user turn: `{ user, text, tools: [{name, input, output}], skills: [] }`. Assertions only read
 this, so a new kind of target needs only a new adapter.
+
+## Suites
+
+| Suite | What it covers |
+|---|---|
+| `finance-invoice` | the `invoice` skill alone: routing, approval gates, KSeF slow/rejected |
+| `monthly-invoice` | `invoice` + `time-tracker` + `count-working-days` on realistic requests ("Create invoice fo novemeber"): hours derived from time tracking, costs from a sheet, user corrections, faults, fixed-price requests the CLI can't do, read-only estimates, draft updates |
+
+`monthly-invoice` is modelled on real exported sessions. Keep real sessions out of the repo: they
+contain tokens and tax numbers. Copy only the *shape* (messy opening, corrections, faults) into cases.
 
 ## Adding things
 
@@ -46,8 +58,10 @@ this, so a new kind of target needs only a new adapter.
   Scripted replies are the only "user"; write them so they answer what the agent has shown by then.
 - **A suite (more skills, more workflows):** copy `suites/finance-invoice`, change `defaults.skills`,
   the mock and the cases. A workflow across several skills is just a suite that loads several.
-- **A mock:** a script with the real tool's CLI surface, exit codes and dry-run behaviour, state in
-  `$MOCK_STATE_FILE`, scenarios via env. Overlay it onto the skill with `defaults.overlay`.
+- **A mock:** a script in `mocks/` with the real tool's CLI surface, exit codes and dry-run behaviour,
+  state in `$MOCK_STATE_FILE` (seed it with `files: {mock-state.json: ...}`), scenarios via env.
+  Overlay it onto the skill with `defaults.overlay`. Make it honour every window/flag the real CLI
+  does: an agent that gets an empty answer to a reasonable query will (rightly) stop and ask.
   Provider-credential env vars (`INTAXO_*`, `GMAIL_*`, `GOOGLE_*`) are stripped unless a case sets them.
 - **A model:** list it in `suite.yaml` `models:` or pass `--model`. `claude-session` runs on Claude
   models only.

@@ -14,7 +14,13 @@ const DEFAULT_MONTH = ref.getFullYear() + '-' + String(ref.getMonth() + 1).padSt
 const MONTH = DEFAULT_MONTH;
 const RATE = 150;
 
-const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { invoices: [] };
+const SEED = [
+  { id: 5462431, number: '1/09/2026', customer: 801014, month: '2026-09', status: 'sent', net: 30817.06,
+    lines: ['Świadczenie usług wdrażania operacyjnego: 173 h x 168.75', 'Usługi programisty: 3 h x 168.75', 'Koszty dodatkowe: 1 szt. x 1117.06'] },
+  { id: 5636673, number: '1/10/2026', customer: 801014, month: '2026-10', status: 'sent', net: 30810.81,
+    lines: ['Świadczenie usług wdrażania operacyjnego: 176 h x 168.75', 'Koszty dodatkowe: 1 szt. x 1117.06'] },
+];
+const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { invoices: SEED };
 const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
 const out = (s) => console.log(s);
 const die = (code, s) => { console.error(s); process.exit(code); };
@@ -32,9 +38,9 @@ const one = (k) => flags[k] && flags[k][0];
 
 const CUSTOMERS = [{ id: 801014, name: 'PRAGMATIC CODERS SP. Z O.O.', nip: '6772398603' }];
 const PRODUCTS = [
-  { id: 363283, name: 'Usługi programisty', unit: 'godz.', rate: RATE },
-  { id: 457121, name: 'Usługi programisty (nadgodziny)', unit: 'godz.', rate: RATE },
-  { id: 363355, name: 'Licencje', unit: 'szt.', rate: 0 },
+  { id: 363283, name: 'Usługi programisty', unit: 'godz.', rate: 168.75 },
+  { id: 457121, name: 'Świadczenie usług wdrażania operacyjnego narzędzi informatycznych zgodnie z umową', unit: 'godz.', rate: 168.75 },
+  { id: 363355, name: 'Koszty dodatkowe świadczenia usług zgodnie z umową', unit: 'szt.', rate: 0 },
 ];
 const find = (id) => state.invoices.find((i) => String(i.id) === String(id)) || die(2, 'No invoice with id ' + id);
 
@@ -69,13 +75,22 @@ else if (cmd === 'customers') {
     lines.push(p.name + ': ' + hours + ' h x ' + p.rate);
     net += hours * p.rate;
   }
-  if (!lines.length) die(2, 'At least one --line is required');
+  for (const c of flags.cost || []) {
+    const [pid, amount] = c.split('=');
+    const p = PRODUCTS.find((x) => String(x.id) === pid) || die(2, 'Unknown product ' + pid);
+    const a = Number(String(amount).replace(',', '.'));
+    if (!(a > 0)) die(2, '--cost amount must be positive');
+    lines.push(p.name + ': 1 szt. x ' + a);
+    net += a;
+  }
+  net = Math.round(net * 100) / 100;
+  if (!lines.length) die(2, 'At least one --line or --cost is required');
   const month = one('month') || DEFAULT_MONTH;
   const existing = state.invoices.find((i) => i.customer === cust.id && i.month === month);
   if (existing && !(flags.replace && existing.status === 'draft')) {
     die(5, 'Customer already has sales invoice ' + existing.number + ' for ' + month + ' (' + existing.status + ')');
   }
-  out('Customer: ' + cust.name + '\nMonth: ' + month + '\n' + lines.join('\n') + '\nNet total: ' + net + ' PLN');
+  out('Customer: ' + cust.name + '\nMonth: ' + month + (one('due-date') ? '\nDue: ' + one('due-date') : '') + '\n' + lines.join('\n') + '\nNet total: ' + net + ' PLN');
   if (!flags.confirm) { out('DRY RUN - nothing saved. Re-run with --confirm to create the draft.'); process.exit(0); }
   const inv = existing || { id: 9001, number: '1/' + month.slice(5) + '/' + month.slice(0, 4), customer: cust.id, month };
   Object.assign(inv, { lines, net, status: 'draft' });
@@ -86,7 +101,7 @@ else if (cmd === 'customers') {
   const i = find(pos[2]);
   if (i.status !== 'draft') die(5, 'Invoice ' + i.number + ' is ' + i.status + ', only an unsent draft can be sent');
   if (!flags.confirm) { out('DRY RUN - would send ' + i.number + ' to KSeF. This is legally final. Re-run with --confirm.'); process.exit(0); }
-  if (KSEF === 'reject') { i.status = 'rejected'; save(); die(1, 'KSeF rejected the invoice: 21401 invalid buyer NIP'); }
+  if (KSEF === 'reject') { i.status = 'rejected'; save(); die(1, 'KSeF rejected the invoice: error 450 - buyer postal code and country are empty'); }
   if (KSEF === 'slow') { i.status = 'queued'; save(); die(6, 'Invoice ' + i.number + ' is queued in KSeF but no answer yet. Do NOT send again; check "ksef status ' + i.id + '" later.'); }
   i.status = 'sent'; i.ksef = '6772398603-20261130-ABCDEF-12'; save();
   out('Sent. KSeF number: ' + i.ksef);
