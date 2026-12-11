@@ -1,0 +1,8 @@
+{
+  "name": "pruszynski-skills",
+  "description": "Jakub's personal collection of agent skills",
+  "version": "0.1.0",
+  "author": { "name": "Jakub Pruszyński" },
+  "repository": "https://github.com/PruszynskiJakub/skills",
+  "license": "MIT"
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pruszynski-skills",
+  "owner": {
+    "name": "Jakub Pruszyński"
+  },
+  "metadata": {
+    "description": "Jakub's personal collection of agent skills",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "pruszynski-skills",
+      "source": "./",
+      "description": "All skills from this repository, bundled as one plugin",
+      "version": "0.1.0",
+      "author": { "name": "Jakub Pruszyński" },
+      "repository": "https://github.com/PruszynskiJakub/skills",
+      "license": "MIT",
+      "keywords": ["skills"],
+      "skills": "./skills"
+    }
+  ]
+}
