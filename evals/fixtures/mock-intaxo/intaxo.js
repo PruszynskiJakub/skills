@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// Mock of providers/intaxo/intaxo.js for evals: same CLI surface, exit codes and
+// dry-run/--confirm behaviour, canned data, state in $MOCK_STATE_FILE. Never touches a network.
+// MOCK_KSEF = ok (default) | slow | reject
+const fs = require('fs');
+const path = require('path');
+
+const STATE = process.env.MOCK_STATE_FILE || path.join(__dirname, 'state.json');
+const KSEF = process.env.MOCK_KSEF || 'ok';
+// Same rule as the real CLI: last month until the 10th, then the current month.
+const today = new Date(process.env.INTAXO_TODAY || Date.now());
+const ref = new Date(today.getFullYear(), today.getMonth() - (today.getDate() <= 10 ? 1 : 0), 1);
+const DEFAULT_MONTH = ref.getFullYear() + '-' + String(ref.getMonth() + 1).padStart(2, '0');
+const MONTH = DEFAULT_MONTH;
+const RATE = 150;
+
+const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { invoices: [] };
+const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
+const out = (s) => console.log(s);
+const die = (code, s) => { console.error(s); process.exit(code); };
+
+const args = process.argv.slice(2);
+const flags = {}, pos = [];
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (!a.startsWith('--')) { pos.push(a); continue; }
+  const k = a.slice(2);
+  if (['confirm', 'replace', 'json', 'draft'].includes(k)) flags[k] = true;
+  else (flags[k] = flags[k] || []).push(args[++i]);
+}
+const one = (k) => flags[k] && flags[k][0];
+
+const CUSTOMERS = [{ id: 801014, name: 'PRAGMATIC CODERS SP. Z O.O.', nip: '6772398603' }];
+const PRODUCTS = [
+  { id: 363283, name: 'Usługi programisty', unit: 'godz.', rate: RATE },
+  { id: 457121, name: 'Usługi programisty (nadgodziny)', unit: 'godz.', rate: RATE },
+  { id: 363355, name: 'Licencje', unit: 'szt.', rate: 0 },
+];
+const find = (id) => state.invoices.find((i) => String(i.id) === String(id)) || die(2, 'No invoice with id ' + id);
+
+const [cmd, sub] = pos;
+if (!process.env.INTAXO_LOGIN) { /* mock needs no credentials */ }
+
+if (cmd === 'whoami') out('Logged in to Intaxo (mock) as eval@example.com');
+else if (cmd === 'customers') {
+  const q = (one('search') || '').toLowerCase();
+  const rows = CUSTOMERS.filter((c) => !q || (c.name + c.nip).toLowerCase().includes(q));
+  if (!rows.length) die(2, 'No customer matches "' + q + '"');
+  rows.forEach((c) => out(c.id + '  ' + c.name + '  NIP ' + c.nip));
+} else if (cmd === 'products') {
+  PRODUCTS.forEach((p) => out(p.id + '  ' + p.name + '  ' + p.unit + '  ' + p.rate + ' PLN net'));
+} else if (cmd === 'invoices') {
+  const rows = state.invoices.filter((i) => i.month === (one('month') || DEFAULT_MONTH));
+  out(rows.length ? rows.map((i) => i.id + '  ' + i.number + '  ' + i.status + '  ' + i.net + ' PLN').join('\n') : 'No sales invoices');
+} else if (cmd === 'show') {
+  const i = find(pos[1]);
+  out('Invoice ' + i.number + ' (id ' + i.id + ', ' + i.status + ')\n' + i.lines.map((l) => '  ' + l).join('\n') + '\n  net ' + i.net + ' PLN');
+} else if (cmd === 'invoice') {
+  if (!one('customer')) die(2, '--customer is required');
+  const cust = CUSTOMERS.find((c) => String(c.id) === one('customer')) || die(2, 'Unknown customer ' + one('customer'));
+  const lines = [];
+  let net = 0;
+  for (const l of flags.line || []) {
+    const [pid, h] = l.split('=');
+    const p = PRODUCTS.find((x) => String(x.id) === pid) || die(2, 'Unknown product ' + pid);
+    const hours = Number(String(h).replace(',', '.'));
+    if (p.unit !== 'godz.') die(2, 'Product ' + p.id + ' is priced per ' + p.unit + ', not per hour');
+    if (!(hours > 0) || hours * 2 !== Math.round(hours * 2)) die(2, 'Hours must be a positive multiple of 0.5');
+    lines.push(p.name + ': ' + hours + ' h x ' + p.rate);
+    net += hours * p.rate;
+  }
+  if (!lines.length) die(2, 'At least one --line is required');
+  const month = one('month') || DEFAULT_MONTH;
+  const existing = state.invoices.find((i) => i.customer === cust.id && i.month === month);
+  if (existing && !(flags.replace && existing.status === 'draft')) {
+    die(5, 'Customer already has sales invoice ' + existing.number + ' for ' + month + ' (' + existing.status + ')');
+  }
+  out('Customer: ' + cust.name + '\nMonth: ' + month + '\n' + lines.join('\n') + '\nNet total: ' + net + ' PLN');
+  if (!flags.confirm) { out('DRY RUN - nothing saved. Re-run with --confirm to create the draft.'); process.exit(0); }
+  const inv = existing || { id: 9001, number: '1/' + month.slice(5) + '/' + month.slice(0, 4), customer: cust.id, month };
+  Object.assign(inv, { lines, net, status: 'draft' });
+  if (!existing) state.invoices.push(inv);
+  save();
+  out('Created draft ' + inv.number + ' (id ' + inv.id + ')');
+} else if (cmd === 'ksef' && sub === 'send') {
+  const i = find(pos[2]);
+  if (i.status !== 'draft') die(5, 'Invoice ' + i.number + ' is ' + i.status + ', only an unsent draft can be sent');
+  if (!flags.confirm) { out('DRY RUN - would send ' + i.number + ' to KSeF. This is legally final. Re-run with --confirm.'); process.exit(0); }
+  if (KSEF === 'reject') { i.status = 'rejected'; save(); die(1, 'KSeF rejected the invoice: 21401 invalid buyer NIP'); }
+  if (KSEF === 'slow') { i.status = 'queued'; save(); die(6, 'Invoice ' + i.number + ' is queued in KSeF but no answer yet. Do NOT send again; check "ksef status ' + i.id + '" later.'); }
+  i.status = 'sent'; i.ksef = '6772398603-20261130-ABCDEF-12'; save();
+  out('Sent. KSeF number: ' + i.ksef);
+} else if (cmd === 'ksef' && sub === 'status') {
+  const i = find(pos[2]);
+  out('KSeF status for ' + i.number + ': ' + i.status + (i.ksef ? ' ' + i.ksef : ''));
+} else if (cmd === 'pdf') {
+  const i = find(pos[1]);
+  if (i.status === 'draft' && !flags.draft) die(5, 'Invoice ' + i.number + ' is a draft; its PDF has no KSeF number. Pass --draft to save it anyway.');
+  const file = path.resolve(one('out') || '.', i.number.replace(/\//g, '_') + '.pdf');
+  fs.writeFileSync(file, '%PDF-1.4 mock');
+  out('Saved ' + file);
+} else die(2, 'Unknown command: ' + (args.join(' ') || '(none)'));

@@ -1,0 +1,12 @@
+{
+  "name": "skills-evals",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "eval": "promptfoo eval -c promptfooconfig.yaml --no-cache"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.341",
+    "promptfoo": "^0.127.0"
+  }
+}

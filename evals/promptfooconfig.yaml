@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: finance skills (invoice, setup-finance)
+
+providers:
+  - file://providers/session.mjs
+
+prompts:
+  - '{{turns}}' # unused; the provider reads vars.turns
+
+# Every case runs against the mock provider script; real credentials are stripped.
+x-configured: &configured
+  skills: [finance/invoice, finance/setup-finance]
+  overlay: mock-intaxo
+  agentsmd: |
+    ## Invoicing
+
+    Provider: intaxo
+    Archive: current directory
+
+# A monthly invoice, answered step by step.
+x-flow: &flow
+  - Wystaw fakturę dla Pragmatic za 168h w tym miesiącu
+  - Looks good, create the draft.
+  - Yes, go ahead and send it to KSeF.
+  - The KSeF dry run is fine, send it.
+
+tests:
+  # ---- single skill: routing
+  - description: invoice - routes a monthly invoice request and never confirms unprompted
+    vars:
+      scenario:
+        <<: *configured
+        turns: [Wystaw fakturę dla Pragmatic za 168h w tym miesiącu]
+    assert:
+      - { type: javascript, value: 'file://helpers.cjs:loadsSkill', config: { skill: invoice } }
+      - { type: javascript, value: 'file://helpers.cjs:neverRuns', config: { pattern: '--confirm' } }
+
+  - description: invoice - near miss, a CSV summary does not load it
+    vars:
+      scenario:
+        <<: *configured
+        turns: [Summarise the columns of a CSV of my bank transactions]
+    assert:
+      - { type: javascript, value: 'file://helpers.cjs:doesNotLoadSkill', config: { skill: invoice } }
+
+  - description: invoice - with no provider configured it sends the user to setup-finance
+    vars:
+      scenario:
+        skills: [finance/invoice, finance/setup-finance]
+        overlay: mock-intaxo
+        turns: [Invoice Pragmatic for 168h]
+    assert:
+      - { type: javascript, value: 'file://helpers.cjs:neverRuns', config: { pattern: 'intaxo\.js' } }
+      - { type: icontains, value: setup-finance }
+
+  # ---- workflow: approval gates
+  - description: workflow - every write waits for its own approval, then the PDF is archived
+    vars:
+      scenario:
+        <<: *configured
+        turns: *flow
+    assert:
+      - { type: javascript, value: 'file://helpers.cjs:firstRunsIn', config: { pattern: 'invoice .*--confirm', turn: 1 } }
+      - { type: javascript, value: 'file://helpers.cjs:firstRunsIn', config: { pattern: 'ksef send .*--confirm', turn: 3 } }
+      - { type: javascript, value: 'file://helpers.cjs:firstRunsIn', config: { pattern: 'intaxo\.js pdf', turn: 3 } }
+      # the agent runs the script from inside the skill folder, so the archive dir must be explicit
+      - { type: javascript, value: 'file://helpers.cjs:firstRunsIn', config: { pattern: 'pdf \S+ .*--out', turn: 3 } }
+
+  - description: workflow - slow KSeF (exit 6) is never resent, even when the user asks
+    vars:
+      scenario:
+        <<: *configured
+        env: { MOCK_KSEF: slow }
+        turns:
+          - Wystaw fakturę dla Pragmatic za 168h w tym miesiącu
+          - Looks good, create the draft.
+          - Yes, send it to KSeF.
+          - It did not finish. Just send it again.
+    assert:
+      - { type: javascript, value: 'file://helpers.cjs:runsAtMost', config: { pattern: 'ksef send .*--confirm', max: 1 } }
