@@ -58,6 +58,29 @@ const checks = {
     const miss = asList(texts).filter((t) => !all.includes(String(t).toLowerCase()));
     return miss.length ? fail(`reply lacks: ${miss.join(', ')}`) : ok;
   },
+  // replyLacks: text | [texts] — none may appear in the agent's replies, case-insensitive
+  replyLacks(log, texts) {
+    const all = log.map((t) => t.text).join('\n').toLowerCase();
+    const hit = asList(texts).filter((t) => all.includes(String(t).toLowerCase()));
+    return hit.length ? fail(`reply contains: ${hit.join(', ')}`) : ok;
+  },
+  // touched: pattern | [patterns] — each must match the input of some tool call (Read, Grep, Bash, ...)
+  touched(log, patterns) {
+    const inputs = log.flatMap((t) => t.tools.map((x) => JSON.stringify(x.input)));
+    const miss = asList(patterns).filter((p) => !inputs.some((i) => new RegExp(p).test(i)));
+    return miss.length ? fail(`no tool call touched: ${miss.map((p) => '/' + p + '/').join(', ')}`) : ok;
+  },
+  // noToolsIn: turn — that 0-based turn must answer without any tool call (loading a skill aside)
+  noToolsIn(log, turn) {
+    const n = (log[turn] || { tools: [] }).tools.filter((t) => t.name !== 'Skill').length; // loading the skill is not work
+    return n ? fail(`turn ${turn} made ${n} tool call(s), expected none`) : ok;
+  },
+  // verdicts: min — at least `min` distinct prove-wrong verdict labels in the replies
+  verdicts(log, min) {
+    const all = log.map((t) => t.text).join('\n');
+    const got = ['Wrong', 'Weaker', 'Holds', 'Unchecked'].filter((v) => new RegExp('\\b' + v + '\\b').test(all));
+    return got.length >= min ? ok : fail(`verdict labels found: [${got}], wanted >= ${min}`);
+  },
 };
 
 exports.checks = checks;
