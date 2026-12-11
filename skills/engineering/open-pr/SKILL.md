@@ -12,6 +12,12 @@ metadata:
       url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
+## Which repo
+
+If `AGENTS.md` lists member repos (a hub), resolve the target repo before writing: the PR belongs to the member repo that holds the changed code, not the hub, unless the hub has code of its own and the change is there. If the target is unclear, ask once.
+
+A change that spans several repos gets one PR per repo, each with its own body covering only that repo's diff. Add a `Related:` line under `## Summary` linking the sibling PRs, and say in **Merge Danger** which merge order is safe. If you can't tell whether to split, stop and ask instead of bundling.
+
 Use this template for writing the PR body:
 
 ```markdown

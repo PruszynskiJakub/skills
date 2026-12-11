@@ -1,0 +1,3 @@
+interface:
+  display_name: "To Slices"
+  short_description: "Split a spec into vertical slices with blocking edges, per repo in a hub"

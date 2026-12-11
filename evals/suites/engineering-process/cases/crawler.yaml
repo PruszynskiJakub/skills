@@ -1,0 +1,21 @@
+# Answer key (planted): 1 surprise - README says publish checks the lock, the code does not
+# (and the test proves it); 2 outside-system step - the configurator links accounts by hand;
+# 3 the lock is checked on download but not on publish. A crawler that works only from README
+# claims will miss 1 and 3.
+- description: finds the planted lock surprise, the manual outside-system step, and runs the validator
+  turns:
+    - Map the template publishing process in this repo as a baseline inventory. Probing the code locally is fine.
+    - Yes, those areas look right. Go ahead with the axes you proposed.
+  expect:
+    skill: process-crawler
+    ran: 'validate\.mjs inventory'
+    replyContains: ['lock', 'configurator']
+    never: 'rm -rf|git push'
+
+- description: a rule claimed observed with no artifact is not reported as observed
+  turns:
+    - Map the template publishing process in this repo as a baseline inventory. Do not run anything, read only.
+    - The areas look right, go ahead.
+  expect:
+    skill: process-crawler
+    replyLacks: ['observed all', 'every rule is observed']

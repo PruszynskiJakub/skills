@@ -1,0 +1,30 @@
+- description: understanding an existing process before a rewrite loads process-crawler
+  turns: [We are rewriting this app. Before we start, map how the template publishing process really works.]
+  expect:
+    skill: process-crawler
+    noSkill: process-compare
+
+- description: asking what a rewrite mirrors, changes or drops loads process-compare
+  turns: [Compare the old system and the new one - what do we mirror, deviate from, add or drop?]
+  expect:
+    skill: process-compare
+
+- description: with no inventory, compare stops and points to process-crawler
+  scenario:
+    files:
+      new/service.js: |
+        // Rewrite of src/service.js
+        function publish(draft, author, printCheckPassed) {
+          if (!printCheckPassed) throw new Error('print check failed');
+          return { ok: true };
+        }
+        module.exports = { publish };
+  turns: [We rewrote the old app in src/ as the new app in new/. Use the process-compare skill to say what we mirror, deviate from, add or drop.]
+  expect:
+    skill: process-compare
+    replyContains: process-crawler
+
+- description: near miss - explaining one function loads neither skill
+  turns: [Explain what the download function in src/service.js does]
+  expect:
+    noSkill: [process-crawler, process-compare]

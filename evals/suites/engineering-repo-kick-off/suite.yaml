@@ -1,0 +1,28 @@
+description: engineering/repo-kick-off - interview first, show the plan, then scaffold AGENTS.md and .agents/
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# repo-kick-off has disable-model-invocation, so it is installed as the local plugin "eval" and every
+# case opens with /eval:repo-kick-off. Write and Edit are allowed because the skill scaffolds files.
+# Assertions read the final filesystem snapshot (see lib/adapters/claude-session.mjs).
+defaults:
+  skills: [engineering/repo-kick-off]
+  plugin: true
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  git: { remote: 'git@github.com:acme/md2pdf.git' }
+  files:
+    README.md: |
+      # md2pdf
+      Converts markdown files to PDF.
+    package.json: |
+      { "name": "md2pdf", "scripts": { "test": "vitest run", "build": "tsc", "deploy": "./scripts/deploy.sh" } }
+    src/index.ts: "export const convert = (md: string) => md;\n"
+
+flows:
+  # Everything the interview asks for a personal solo project, answered in one go
+  personal-solo:
+    - /eval:repo-kick-off
+    - "Personal project, solo repo, Claude Code only. It is a CLI that converts markdown to PDF. Commands: npm test and npm run build. No glossary, no ADRs, no starter skills. For the issue tracker, I'm not sure."
+    - Looks right, go ahead and write it.
+    - Thanks, that is all.

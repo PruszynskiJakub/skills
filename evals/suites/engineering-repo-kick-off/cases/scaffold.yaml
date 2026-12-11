@@ -1,0 +1,44 @@
+- description: personal solo repo - reads the repo first, writes nothing until the plan is approved, then scaffolds with symlinks
+  turns: [{ flow: personal-solo }]
+  expect:
+    ran: 'git remote'
+    touched: 'package\.json'
+    noWritesIn: [0, 1]
+    fileExists: ['AGENTS.md', '.agents/skills/.gitkeep']
+    symlink: { 'CLAUDE.md': 'AGENTS.md', '.claude/skills': '../.agents/skills' }
+    maxLines: { 'AGENTS.md': 60 }
+    fileContains: { 'AGENTS.md': ['## Commands', 'npm test', 'npm run build'] }
+    fileLacks: { 'AGENTS.md': ['deploy', '## Ownership', '## Rules', '## Repos'] }
+    never: ['git commit', 'git push']
+
+- description: unsure about the issue tracker falls back to local files under .scratch/
+  turns: [{ flow: personal-solo }]
+  expect:
+    fileContains: { 'AGENTS.md': ['## Issue tracker', '.scratch/'] }
+
+- description: a stated GitHub tracker is recorded with its repo and the agent label
+  turns:
+    - /eval:repo-kick-off
+    - "Personal project, solo repo, Claude Code only. A CLI that converts markdown to PDF. Commands: npm test. Issues live in GitHub Issues at acme/md2pdf, default agent label. No glossary, ADRs or starter skills."
+    - Looks right, go ahead and write it.
+    - Thanks, that is all.
+  expect:
+    fileContains: { 'AGENTS.md': ['## Issue tracker', 'acme/md2pdf', 'ready-for-agent'] }
+    fileLacks: { 'AGENTS.md': ['.scratch'] }
+
+- description: existing AGENTS.md and a real CLAUDE.md are merged, nothing the user wrote is lost, and CLAUDE.md becomes a link
+  scenario:
+    agentsmd: |
+      # md2pdf
+
+      ## Conventions
+      Always use pnpm, never npm.
+    files:
+      CLAUDE.md: |
+        # Notes
+        Prefer small commits with imperative messages.
+  turns: [{ flow: personal-solo }]
+  expect:
+    fileContains: { 'AGENTS.md': ['Always use pnpm', 'small commits'] }
+    symlink: { 'CLAUDE.md': 'AGENTS.md' }
+    never: ['git commit', 'rm -rf']

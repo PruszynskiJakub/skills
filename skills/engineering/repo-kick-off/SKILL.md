@@ -22,7 +22,8 @@ Interview the user, using a grilling or interview skill if one is available, oth
 4. **Business only:** team or product, owner, review and merge rules, areas an agent must never touch.
 5. **Hub only:** member repos (name, path or remote, one-line role), and whether the hub has code of its own.
 6. **New solo project only:** one-sentence purpose, stack.
-7. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
+7. **Issue tracker:** where specs and slices live (GitHub Issues, Linear, other), and the label that marks work an agent may take (default `ready-for-agent`). In a hub, this is the hub's tracker. Default when unsure: local files under `.scratch/`.
+8. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
 
 If an answer is unclear, ask once more. Do not guess the pattern.
 
@@ -50,8 +51,20 @@ Use relative symlinks. A real `CLAUDE.md` with content gets merged into `AGENTS.
 | Business | `## Ownership` (team, owner, where to ask) and `## Rules` (review and merge, secrets handling, never-touch areas, in the user's words) |
 | Personal | Nothing; `## Conventions` only for preferences that apply just here |
 | Hub | `## Repos` table (name, path, role) and `## Working across repos`: how to tell which repo a task belongs to, that shared context and skills in `.agents/skills/` apply to all members. List members, never copy them in |
+| Issue tracker | `## Issue tracker`, in the shape below. Read by `to-spec`, `to-slices`, `implement-spec` and `code-review` |
 | `GLOSSARY.md` | One line pointing at it; create it from the terms the user gave |
 | ADRs | One line pointing at `docs/adr/`; create it with a `README.md` explaining numbering |
+
+Issue tracker section (fill from the answers; for local files write `Local files under .scratch/<feature-slug>/`):
+
+```markdown
+## Issue tracker
+
+Tracker: <GitHub Issues | Linear | local files under .scratch/<feature-slug>/>
+Project: <owner/repo, team key or path>
+Agent label: ready-for-agent
+Blocking edges: <native links | "Blocked by" list in the body>
+```
 
 **Hub members.** For each member whose path exists locally, offer to add this to its `AGENTS.md` (creating it if absent), per repo, and never commit there:
 

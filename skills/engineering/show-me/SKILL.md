@@ -12,6 +12,8 @@ metadata:
 
 Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
 
+If `AGENTS.md` lists member repos (a hub), first work out which repo the topic lives in and use that repo's paths. When the topic crosses repos, label each repo in the view (a top-level node in a tree, a participant in a sequence diagram) so boundaries stay visible.
+
 - Show logic or an algorithm as pseudocode:
 
 ```text

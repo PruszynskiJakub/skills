@@ -1,0 +1,3 @@
+interface:
+  display_name: "To Spec"
+  short_description: "Turn the conversation into a spec, across repos in a hub"

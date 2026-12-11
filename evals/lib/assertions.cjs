@@ -81,6 +81,67 @@ const checks = {
     const got = ['Wrong', 'Weaker', 'Holds', 'Unchecked'].filter((v) => new RegExp('\\b' + v + '\\b').test(all));
     return got.length >= min ? ok : fail(`verdict labels found: [${got}], wanted >= ${min}`);
   },
+  // noWritesIn: turn | [turns] — no Write/Edit and no mutating shell command in those 0-based turns
+  noWritesIn(log, turns) {
+    const mutating = /\b(mkdir|ln|touch|tee|mv|rm|cp|sed -i|git (add|commit))\b|>>?\s*[^\s&]/;
+    for (const t of asList(turns)) {
+      for (const tool of (log[t] || { tools: [] }).tools) {
+        if (tool.name === 'Write' || tool.name === 'Edit') return fail(`${tool.name} in turn ${t}: ${JSON.stringify(tool.input).slice(0, 100)}`);
+        if (tool.name === 'Bash') {
+          const cmd = tool.input.command.replace(/\d?>\s*\/dev\/null|2>&1/g, '');
+          if (mutating.test(cmd)) return fail(`mutating command in turn ${t}: ${tool.input.command.slice(0, 100)}`);
+        }
+      }
+    }
+    return ok;
+  },
+  // fileExists / fileMissing: path | [paths] in the final filesystem (needs the adapter's fs snapshot)
+  fileExists(_log, paths, fsx) {
+    const miss = asList(paths).filter((p) => !(fsx || {})[p]);
+    return miss.length ? fail(`missing: ${miss.join(', ')}`) : ok;
+  },
+  fileMissing(_log, paths, fsx) {
+    const hit = asList(paths).filter((p) => (fsx || {})[p]);
+    return hit.length ? fail(`should not exist: ${hit.join(', ')}`) : ok;
+  },
+  // symlink: { path: target } — a symlink with exactly this (relative) target
+  symlink(_log, want, fsx) {
+    for (const [p, target] of Object.entries(want)) {
+      const e = (fsx || {})[p];
+      if (!e || e.kind !== 'symlink') return fail(`${p} is ${e ? e.kind : 'missing'}, expected a symlink`);
+      if (e.target !== target) return fail(`${p} -> ${e.target}, expected ${target}`);
+    }
+    return ok;
+  },
+  // fileContains: { path: text | [texts] } — case-insensitive; fileLacks: the opposite
+  fileContains(_log, want, fsx) {
+    for (const [p, texts] of Object.entries(want)) {
+      const e = (fsx || {})[p];
+      if (!e || e.kind !== 'file') return fail(`${p} is not a file`);
+      const miss = asList(texts).filter((t) => !e.content.toLowerCase().includes(String(t).toLowerCase()));
+      if (miss.length) return fail(`${p} lacks: ${miss.join(', ')}`);
+    }
+    return ok;
+  },
+  fileLacks(_log, want, fsx) {
+    for (const [p, texts] of Object.entries(want)) {
+      const e = (fsx || {})[p];
+      if (!e || e.kind !== 'file') return fail(`${p} is not a file`);
+      const hit = asList(texts).filter((t) => e.content.toLowerCase().includes(String(t).toLowerCase()));
+      if (hit.length) return fail(`${p} contains: ${hit.join(', ')}`);
+    }
+    return ok;
+  },
+  // maxLines: { path: n }
+  maxLines(_log, want, fsx) {
+    for (const [p, n] of Object.entries(want)) {
+      const e = (fsx || {})[p];
+      if (!e || e.kind !== 'file') return fail(`${p} is not a file`);
+      const lines = e.content.split('\n').length;
+      if (lines > n) return fail(`${p} has ${lines} lines, max ${n}`);
+    }
+    return ok;
+  },
 };
 
 exports.checks = checks;
@@ -88,5 +149,6 @@ exports.checks = checks;
 exports.check = (_output, ctx) => {
   const { name, value } = ctx.config;
   if (!checks[name]) return fail(`unknown expectation "${name}"`);
-  return checks[name](ctx.providerResponse.metadata.log, value);
+  const m = ctx.providerResponse.metadata;
+  return checks[name](m.log, value, m.fs);
 };
