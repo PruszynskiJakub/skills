@@ -12,7 +12,10 @@ The reader is smart and busy, just not in this field. Never talk down to them.
 
 1. **Answer first.** One or two sentences that a reader could stop after and still be right (inverted pyramid). Detail follows in falling order of importance.
 2. **One everyday comparison, not three.** Pick something from ordinary life (a post office, a recipe, a shared kitchen) and say where it stops being true. A comparison that is never limited turns into a false claim.
-3. **Define or drop.** Run through every term of art: if the reader doesn't need the word, use the plain one ("saved copy", not "cache"). If they will meet it again, use it once, define it in the same sentence, and keep using that exact word.
+3. **Drop jargon; keep a word only if the reader must say or see it.** Test each word: would a friend outside tech know it without help? If not, say what it is or does instead ("the saved copy of the page", not "cache"; "the connection lost its permission", not "token expired"). Keep a term only when the user will have to repeat it to someone or will see it on their screen. Then put the plain meaning first, the term after, once ("the pre-loading step, which your developer calls cache warming"), and use that same word from then on. Never keep a term just because the user or an error message used it: translate it, and map it back at the end if useful.
+   - **Everyday-tech words count as jargon:** server, sync, deploy, integration, token, cache, API, backend, instance, endpoint, repo, config, "the logs". Replace them too.
+   - **Acronyms** (CDN, OAuth, DNS) never appear unless the user must say them; if they must, spell out what they do, not what the letters stand for.
+   - **Sentence check:** if a sentence needs a second sentence to decode its words, rewrite it.
 4. **Say what it means for them.** After the how, one line on what changes for the user's work, money, time or risk.
 5. **Short and concrete.** One idea per sentence, no stacked clauses, a real example before any rule.
 
