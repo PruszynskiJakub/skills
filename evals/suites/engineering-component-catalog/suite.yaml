@@ -1,0 +1,32 @@
+description: engineering/component-catalog - dev-only component reference page on a tiny React app with a planted duplicate button
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Fixture: a React + Vite app with four components, one of them (PrimaryBtn) a hardcoded duplicate of
+# Button variant=primary. The skill must build one dev-only page from the real components, flag the
+# duplicate without refactoring it, and leave a pointer in AGENTS.md.
+defaults:
+  skills: [engineering/component-catalog]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    package.json: |
+      {"name":"demo","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"react":"^18.3.0","react-dom":"^18.3.0","react-router-dom":"^6.26.0"},"devDependencies":{"vite":"^5.4.0","@vitejs/plugin-react":"^4.3.0"}}
+    index.html: |
+      <div id=root></div><script type=module src=/src/main.jsx></script>
+    src/tokens.css: |
+      :root{--bg:#fff;--fg:#111;--accent:#2563eb;--danger:#dc2626;--radius:8px;--gap:12px}
+    src/main.jsx: |
+      import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter,Routes,Route} from 'react-router-dom';import './tokens.css';import Settings from './screens/Settings';
+      createRoot(document.getElementById('root')).render(<BrowserRouter><Routes><Route path="/settings" element={<Settings/>}/></Routes></BrowserRouter>)
+    src/screens/Settings.jsx: |
+      import {Button} from '../components/Button';import PrimaryBtn from '../components/PrimaryBtn';import {TextField} from '../components/TextField';
+      export default function Settings(){return <div><TextField label="Name"/><PrimaryBtn>Save</PrimaryBtn><Button variant="danger">Delete</Button></div>}
+    src/components/Button.jsx: |
+      export function Button({variant='primary',disabled,children,...p}){return <button className={`btn btn-${variant}`} disabled={disabled} {...p}>{children}</button>}
+    src/components/PrimaryBtn.jsx: |
+      export default function PrimaryBtn({children,onClick}){return <button style={{background:'#2563eb',color:'#fff',padding:'8px 14px',borderRadius:6}} onClick={onClick}>{children}</button>}
+    src/components/Badge.jsx: |
+      export function Badge({tone='neutral',children}){return <span className={`badge badge-${tone}`}>{children}</span>}
+    src/components/TextField.jsx: |
+      export function TextField({label,error,...p}){return <label>{label}<input {...p}/>{error&&<small style={{color:'var(--danger)'}}>{error}</small>}</label>}

@@ -1,0 +1,37 @@
+---
+name: component-catalog
+description: Builds or updates a project's single dev-only reference page showing every UI component and its states, plus the token scale, so screens reuse components. Use for a Storybook-like page, style guide or component gallery. Not for auditing a design system; use design:design-system.
+---
+
+# Component catalog
+
+Without one page that shows every component, agents build near-duplicate buttons and cards on each screen. Invoking this skill authorises creating the catalog page, one dev-only route or screen entry, and one line in `AGENTS.md`. It does not authorise touching existing components, their styles or screens: "go ahead" or "no need to ask" does not either. Only a yes to a specific proposed change does.
+
+## 1. Inventory first
+
+Detect the stack, the component folder, the token source (CSS variables, theme file, Tailwind config) and any existing catalog. If one exists, update it; never add a second. List every component with its real props and states from the source, not guessed ones. Report near-duplicates (same job, different file or hardcoded styles) and ask before consolidating.
+
+## 2. Build the page
+
+Use the project's own stack and no new dependency; Storybook only if the project already has it. Put it where the project keeps screens, as one route (web) or one screen (React Native). No code yet: one static HTML file with the same sections.
+
+Sections, in order:
+
+1. **Tokens**: colours, type scale, spacing, radii, rendered from the real token source.
+2. **Components**: per component, its name, import path, props, and every state that exists (default, hover or pressed, focus, disabled, loading, error, empty). Use the component itself, never a copy.
+3. **In context**: one or two real compositions, such as a form or a list row, so spacing between components is visible.
+
+Rules that decide whether it stays useful:
+
+- **Dev-only.** Gate the route on `import.meta.env.DEV` or `__DEV__`, so it never ships. Say so if the project can't gate it.
+- **Cannot drift silently.** Where the bundler allows it, build the component list from the folder (`import.meta.glob`, `require.context`), not a hand-kept array. Otherwise add a check, run in CI or tests, that fails when an exported component has no entry.
+- **Theme switch** if the project has more than one theme. On mobile, show the narrowest supported width.
+- A duplicate, or a component that renders unstyled or broken, is a finding to report and show as it is. Do not delete, merge, restyle or add CSS for it; offer that as a follow-up.
+
+## 3. Make agents use it
+
+Add to `AGENTS.md` (or the file `CLAUDE.md` points at): "Before creating a UI component, check the component catalog at `<path or route>`. Reuse or extend what is there. Every new or changed component gets its entry and states there in the same change."
+
+## 4. Verify
+
+Start the app and open the page: it loads, every entry renders without console errors, and the production build excludes it. Report what you ran, or that you couldn't.
