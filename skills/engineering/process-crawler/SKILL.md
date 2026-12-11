@@ -11,7 +11,7 @@ Invoking this skill authorises reading the repo and docs and running probes **on
 
 ## 1. Code is the truth
 
-Say which system is the baseline or the target. **Deduce behaviour from the code only.** Docs, ADRs, manuals, tickets and interviews are leads: use them to know where to look and record what they claim in `docClaim`, but never cite them as evidence that a system does something. Where the code disagrees with a doc, that is a surprise. Read the code layout, entry points, services, data access and configuration first. Multiple baseline generations (an old app, a newer web app, unwritten practice) are separate `baselineVersion`s, never blended.
+Say which system is the baseline or the target. **Deduce behaviour from the code only.** Docs, ADRs, manuals, tickets and interviews are leads: use them to know where to look and record what they claim in `docClaim`, but never cite them as evidence that a system does something. Where the code disagrees with a doc, that is a surprise. Multiple baseline generations (an old app, a newer web app, unwritten practice) are separate `baselineVersion`s, never blended.
 
 ## 2. Area map, confirmed
 
@@ -29,6 +29,6 @@ Things people do outside the system (a person links accounts by hand) can't come
 
 ## 5. Write, check, render
 
-Write the area's `flow.steps` in plain words, 5-10 steps. Then write `inventory.json`, then run `scripts/validate.mjs inventory <file> ` and fix what it reports. Never "fix" a failure by labelling a rule `observed`. Then `scripts/render.mjs inventory <file> -o inventory.html`. Edit only the data, never the HTML.
+Write the area's `flow.steps` in plain words, 5-10 steps. Then write `inventory.json`, run `node <this skill>/scripts/validate.mjs inventory <file>` and fix what it reports. Never "fix" a failure by labelling a rule `observed`. Then `node <this skill>/scripts/render.mjs inventory <file> -o inventory.html`; it refuses data that fails validation. Edit only the data, never the HTML.
 
 Finish by telling the user in a few lines: areas crawled, **not reached**, unknown cells, surprises, and rules downgraded for lack of an artifact. Do not compare systems here; hand over to `process-compare`.

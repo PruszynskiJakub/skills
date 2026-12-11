@@ -7,7 +7,7 @@ Used by `process-crawler` and `process-compare`. Scripts live in `process-crawle
 Default folder `docs/process/<system>/` (ask if the repo has a better home):
 
 - `inventory.json`: the data you edit. `inventory.html`: rendered from it, never edited by hand. The page embeds the same data in `<script id="process-data">`, so either file can be passed to the scripts.
-- `artifacts/`: raw output of every probe (command log, test output, DB before/after dump).
+- `artifacts/`: raw output of every probe (command log, test output, DB before/after dump). Probe scripts go in `probes/`.
 - Comparison: `docs/process/<baseline>-to-<target>/judgments.json` and `report.html`.
 
 ## Inventory data
@@ -42,6 +42,8 @@ Default folder `docs/process/<system>/` (ask if the repo has a better home):
 - **Code is the only source of truth for what a system does.** Confidence: `read` = you read the code and cite `path/file.ext:line` in `evidence`; `observed` = you ran it and saw it, with a non-empty `artifact` file (the validator rejects it otherwise; `--fix` downgrades to `read`, flagged "claimed observed, not backed"); `claimed` = only a doc, ADR, ticket or interview says so. The validator requires a code reference for `read` and `observed`.
 - **Docs are leads, not evidence.** Use them to know where to look. Put what they say in `docClaim`, and when the code disagrees set `surprise`. A `claimed` rule must be `outside-system` (a person or another system, which code cannot show) or carry `searched` (where you looked in the code and found nothing). Claimed rules are listed apart as unverified and can never support a mirror or deviate verdict.
 - **Surprise**: a run contradicted the code or the docs. Always set it, always keep the artifact.
+- **`version`**: the release or package version; with none, use the short commit (`unversioned @419b0c5`).
+- **`livesIn: implicit`**: a side effect nobody calls on purpose (a trigger, a cascade, a default). **`knownBug`**: a ticket or the user already calls it a bug; cite it in `docClaim`.
 - Rules shared by several behaviours are written once; list the id in each behaviour's `ruleIds`.
 - **Flow**: 5-10 steps in the order they happen, in business words. `kind` is `step`, `decision` (a question the process asks) or `outside` (a person or another system). The page draws them as a plain rail, so write what happens, not graph syntax. Split the area past about 10 steps.
 
@@ -76,5 +78,5 @@ For confirming the area map and axes, and for the closing decisions phase of `pr
 1. One question at a time. Never batch.
 2. Each question says what the thing is, why it matters to the user in business words, the options, and your recommended answer first.
 3. The user may not know the process: "ask the PO" is a valid answer. Record it as `ask-po` with the question worded so it can be forwarded.
-4. After each answer, write it to the data (`source: "user"`, date), not just to chat.
+4. In `process-compare`, write each answer to `decisions` (`source: "user"`, date), not just to chat. In the crawler, the confirmed map and axes are the record.
 5. Order decisions by risk, high first.
