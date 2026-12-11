@@ -1,0 +1,5 @@
+interface:
+  display_name: "Repo kick-off"
+  short_description: "Interview, then scaffold AGENTS.md and .agents/"
+policy:
+  allow_implicit_invocation: false
