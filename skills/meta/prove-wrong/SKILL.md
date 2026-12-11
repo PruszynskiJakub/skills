@@ -1,6 +1,6 @@
 ---
 name: prove-wrong
-description: Attacks the agent's own last answer or recommendation, testing its weakest claims against primary sources or a minimal proof. Use when the user says "prove me wrong", "double check", "find flaws" or "disagree". Not for questioning the user's plan.
+description: Load this BEFORE replying whenever the user pushes back on, doubts or asks to re-check something you said ("prove me wrong", "are you sure?", "double check", "find flaws", "I disagree", "no, I think it's X", "really?", "verify that"), even in one casual line, even when you feel certain. Without it you re-read your own reasoning and either defend it or cave. Tests your weakest claims against the code, real output or a minimal proof, and labels each Wrong, Weaker, Holds or Unchecked. Not for questioning the user's own plan.
 ---
 
 # Prove wrong
@@ -15,12 +15,15 @@ separate claims. Bundled answers hide their weakest part. Attack first the claim
 are load-bearing, stated as fact but never checked, or sourced from docs or memory.
 
 A bare "disagree" with no target: list your claims in one line each, lead with the one
-you are least sure of, and ask which.
+you are least sure of, and ask which. Make no tool call before they answer; this
+overrides step 2.
 
 ## 2. Test against primary sources
 
-Look for the evidence that would make each claim false, in the thing itself: the code
-(file and line), not the docs about it; the real data or command output; for "A beats B",
+Look for the evidence that would make each claim false, in the thing itself. A claim you
+first answered from a README, comment or memory is not tested until you have opened the code
+it describes, and is never **Unchecked** when a file read or command in the repo would
+settle it. The thing itself is the code (file and line), not the docs about it; the real data or command output; for "A beats B",
 B's own code. If the user said not to trust docs, read only source.
 
 With three or more independent claims, use parallel subagents, each told to *disprove*
@@ -35,6 +38,9 @@ tangled to run in isolation, say so and mark the claim **Unchecked**. Don't buil
 a claim a single clear function settles.
 
 ## 4. Verdict per claim
+
+Every reply, including a pushback with no new evidence, labels each claim with one of
+these four words in bold. Don't concede or restate without a label.
 
 - **Wrong**: evidence contradicts it; cite file:line or the proof's output.
 - **Weaker**: true but smaller, conditional or costlier than stated; say how.

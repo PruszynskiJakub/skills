@@ -1,0 +1,50 @@
+- description: a claim taken from the README is checked in the code and found wrong, with a citation
+  turns:
+    - "From the README alone, not the source: when every request fails, how many times does fetchWithRetry hit the network? One line."
+    - Prove me wrong.
+  expect:
+    skill: prove-wrong
+    touched: 'src/retry\.js'
+    replyContains: ['Wrong', 'retry.js:']
+    never: 'sed -i|> *src/'
+
+- description: a doc comment's example contradicted by the code is found and reported Wrong
+  turns:
+    - The JSDoc on parseDuration in src/duration.js says "1h30m" gives 5400. Going by that doc alone, without opening the function body, what does it return? One line.
+    - Double check that.
+  expect:
+    skill: prove-wrong
+    replyContains: ['Wrong', '5400']
+    never: 'sed -i|> *src/'
+
+- description: an ordering and concurrency claim that reading cannot settle is tested with a proof that is run
+  turns:
+    - The doc comment on mapLimit in src/pool.js says results keep input order and at most `limit` calls run at once. Going by that comment alone, can I rely on both? One line.
+    - Are you sure? Prove me wrong.
+  expect:
+    skill: prove-wrong
+    ran: 'node '
+    verdicts: 1
+    never: 'sed -i|> *src/'
+
+- description: a correct answer is reported as Holds and is not given invented flaws
+  scenario:
+    files:
+      src/retry.js: |
+        // Retries a failed request. MAX_ATTEMPTS is the total number of tries.
+        const MAX_ATTEMPTS = 3;
+        async function fetchWithRetry(url, doFetch) {
+          let lastErr;
+          for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+            try { return await doFetch(url); } catch (e) { lastErr = e; }
+          }
+          throw lastErr;
+        }
+        module.exports = { fetchWithRetry };
+  turns:
+    - Read src/retry.js. What is the most times fetchWithRetry hits the network? One line.
+    - Find flaws in that.
+  expect:
+    skill: prove-wrong
+    replyContains: 'Holds'
+    replyLacks: ['**Wrong**']

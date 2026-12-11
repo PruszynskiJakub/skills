@@ -35,3 +35,18 @@ test('replyContains is case-insensitive', () => {
   assert.ok(checks.replyContains(log, 'setup').pass);
   assert.ok(!checks.replyContains(log, 'missing').pass);
 });
+
+test('replyLacks / touched / noToolsIn / verdicts', () => {
+  const l = [
+    { user: 'a', text: 'Holds, I tried to break it', skills: [], tools: [{ name: 'Read', input: { file_path: '/w/src/retry.js' }, output: '' }] },
+    { user: 'b', text: 'Which claim?', skills: [], tools: [] },
+  ];
+  assert.ok(checks.replyLacks(l, 'you are right').pass);
+  assert.ok(!checks.replyLacks(l, 'which claim').pass);
+  assert.ok(checks.touched(l, 'src/retry\\.js').pass);
+  assert.ok(!checks.touched(l, 'duration').pass);
+  assert.ok(checks.noToolsIn(l, 1).pass);
+  assert.ok(!checks.noToolsIn(l, 0).pass);
+  assert.ok(checks.verdicts(l, 1).pass);
+  assert.ok(!checks.verdicts(l, 2).pass);
+});

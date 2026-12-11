@@ -42,6 +42,7 @@ this, so a new kind of target needs only a new adapter.
 |---|---|
 | `finance-invoice` | the `invoice` skill alone: routing, approval gates, KSeF slow/rejected |
 | `monthly-invoice` | `invoice` + `time-tracker` + `count-working-days` on realistic requests ("Create invoice fo novemeber"): hours derived from time tracking, costs from a sheet, user corrections, faults, fixed-price requests the CLI can't do, read-only estimates, draft updates; `comparison` tier: earnings vs month, forecasts, gross/VAT, take-home after tax, working-day tables (all read-only) |
+| `meta-prove-wrong` | `prove-wrong` on tiny planted-bug projects: finds the wrong claim and cites it, runs a proof for a doc example, reports **Holds** without inventing flaws, doesn't flip on pushback, asks which claim on a bare "disagree". Parallel subagents are not covered (the session has no Agent tool) |
 
 `monthly-invoice` is modelled on real exported sessions. Keep real sessions out of the repo: they
 contain tokens and tax numbers. Copy only the *shape* (messy opening, corrections, faults) into cases.
