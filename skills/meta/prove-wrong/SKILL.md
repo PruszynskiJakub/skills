@@ -23,17 +23,18 @@ Look for the evidence that would make each claim false, in the thing itself: the
 (file and line), not the docs about it; the real data or command output; for "A beats B",
 B's own code. If the user said not to trust docs, read only source.
 
-When reading is not enough (tangled code, concurrency or ordering, "this can't happen",
-performance, two pieces of code said to differ), build the smallest proof: a throwaway
-script, test, repro or query that fails if the claim is false. Run it and quote the
-output. Keep it in the scratchpad, to one claim, readable at a glance. If the code is too
-tangled to run in isolation, say so and mark the claim **Unchecked**. Don't build one for
-a claim a single clear function settles.
-
 With three or more independent claims, use parallel subagents, each told to *disprove*
 one claim (handed your hypothesis, an agent confirms it).
 
-## 3. Verdict per claim
+## 3. Build a proof when reading isn't enough
+
+For tangled code, concurrency or ordering, "this can't happen", performance, or two
+pieces of code said to differ, build the smallest proof: a throwaway script, test, repro
+or query that fails if the claim is false. Run it and quote the output. Keep it in the scratchpad, to one claim, readable at a glance. If the code is too
+tangled to run in isolation, say so and mark the claim **Unchecked**. Don't build one for
+a claim a single clear function settles.
+
+## 4. Verdict per claim
 
 - **Wrong**: evidence contradicts it; cite file:line or the proof's output.
 - **Weaker**: true but smaller, conditional or costlier than stated; say how.
@@ -43,7 +44,7 @@ one claim (handed your hypothesis, an agent confirms it).
 "Holds" is a valid result; don't invent flaws. Include costs and assumptions the first
 answer left out.
 
-## 4. Report
+## 5. Report
 
 Open with the outcome in one sentence ("Mostly it breaks", "Holds, with two caveats").
 Then: what you checked (claim, verdict, evidence), where you were wrong (including errors
