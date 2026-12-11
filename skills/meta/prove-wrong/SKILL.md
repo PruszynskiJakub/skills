@@ -30,7 +30,18 @@ Start with the claims that are:
 For each claim, look for the evidence that would make it false, in the thing itself:
 - code, not the docs describing it; the actual file and line,
 - the real data, running the command or comparing the two artifacts yourself,
+- a runnable proof, when the code is too tangled to trust your reading of it (below),
 - the other side's version: for "A is better than B", read B's own docs and code.
+
+When reading is not enough, build the smallest proof that settles the claim. This is for
+claims that are complex or unobvious: tangled code where you cannot trace the behaviour
+by eye, concurrency or ordering, "this can't happen", performance, or a claim about what
+two pieces of code do differently. Write a throwaway script, test, minimal repro or
+one-off query that would fail if the claim were false, run it, and quote the output. Put
+it in the scratchpad or a temp directory, not the project, and delete it or offer it
+when done. Keep it to the one claim; a proof you cannot read at a glance proves nothing.
+If the code is too tangled to run in isolation, say that, and mark the claim
+**Unchecked** instead of guessing.
 
 If the user said not to trust docs, read only source. When there are three or more
 independent claims, check them in parallel with subagents, each told to disprove one
@@ -41,7 +52,7 @@ Say which claims you could not check.
 
 | Verdict | Meaning |
 |---|---|
-| **Wrong** | Evidence contradicts it. Cite the file:line or output. |
+| **Wrong** | Evidence contradicts it. Cite the file:line or the proof's output. |
 | **Weaker** | True, but smaller, conditional or costlier than stated. Say how. |
 | **Holds** | You tried to break it and could not. Say what you tried. |
 | **Unchecked** | You could not test it. Say what would. |
@@ -66,7 +77,8 @@ Keep it short: evidence over narration. Do not apologise, and do not add reassur
 
 ## Don'ts
 
-- Don't confirm by re-reading your own earlier reasoning; go to a source.
+- Don't confirm by re-reading your own earlier reasoning; go to a source or run a proof.
+- Don't build a prototype for a claim you can settle by reading one clear function.
 - Don't soften a finding because the user liked the original answer.
 - Don't reverse a position because the user pushed, only because evidence did.
 - Don't act on the revised recommendation unasked; report it.
