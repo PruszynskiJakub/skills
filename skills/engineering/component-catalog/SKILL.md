@@ -32,8 +32,8 @@ Rules that decide whether it stays useful:
 
 ## 3. Make agents use it
 
-Add to `AGENTS.md` (or the file `CLAUDE.md` points at): "Before creating a UI component, check the component catalog at `<path or route>`. Reuse or extend what is there. Every new or changed component gets its entry and states there in the same change."
+Write the exact URL as the router serves it (hash routing puts it after `#`), and compare it with what the browser really opens. Add to `AGENTS.md` (or the file `CLAUDE.md` points at): "Before creating a UI component, check the component catalog at `<path or route>`. Reuse or extend what is there. Every new or changed component gets its entry and states there in the same change."
 
 ## 4. Verify
 
-Run the production build and confirm the catalog chunk and a catalog string are absent. Start the app with no backend running and open the page: it loads and every entry renders without console errors. Report what you ran, and what you couldn't.
+Run the production build and confirm the catalog chunk and a catalog string are absent. Start the app with no backend running and open the page (headless Playwright if installed, else a browser tool): it loads and every entry renders without console errors. Report what you ran, and what you couldn't.
