@@ -14,7 +14,7 @@ Read `git remote -v`, any existing `AGENTS.md` / `CLAUDE.md` / `.agents/` / `.cl
 
 ## 2. Interview
 
-Use `AskUserQuestion`, up to four questions per call, recommended option first. Skip what the directory already answers. Keep this order; later questions depend on earlier answers.
+Interview the user, using a grilling or interview skill if one is available, otherwise your own question tool or plain chat. Ask a few questions at a time, recommended answer first. Skip what the directory already answers. Keep this order; later questions depend on earlier answers.
 
 1. **Personal or business?** Business means others read the file, so it gets ownership and rules.
 2. **Solo-repo or hub-repo?** Solo: this repo holds its own `AGENTS.md` and `.agents/`. Hub: this repo holds shared context, skills and decisions for several other repos, which stay code-only.
