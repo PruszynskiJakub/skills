@@ -1,84 +1,51 @@
 ---
 name: prove-wrong
-description: Makes the agent attack its own last answer or recommendation, test the weakest claims against primary sources, and report what broke and what survived. Use when the user says "prove me wrong", "double check your hypothesis", "challenge this", "identify weak points", "find flaws", or pushes back with a bare "disagree" or "really?".
+description: Attacks the agent's own last answer or recommendation, testing its weakest claims against primary sources or a minimal proof. Use when the user says "prove me wrong", "double check", "find flaws" or "disagree". Not for questioning the user's plan.
 ---
 
 # Prove wrong
 
-Try to break your own last answer. The aim is a verdict you can trust more than the
-first one, not a flip. Do not defend it, and do not abandon it to please the user.
+Without this, the agent re-reads its own reasoning, finds it sound, and confirms itself.
+Try to break the answer; don't defend it, and don't drop it just because the user pushed.
 
-## 1. Pin down the target
+## 1. Split the target
 
-Take the claim the user pointed at (the quoted text, the recommendation, otherwise your
-last answer). Split it into its separate claims, numbered. Bundled answers hide their
-weakest part: "A DO store earns its place" is really four claims.
+Take the claim the user pointed at (the quoted text, else your last answer) and number its
+separate claims. Bundled answers hide their weakest part. Attack first the claims that
+are load-bearing, stated as fact but never checked, or sourced from docs or memory.
 
-If the user only said "disagree" and it is unclear with what, list your claims in one
-line each, lead with the one you are least sure of, and ask which one. Don't re-argue
-the whole answer.
+A bare "disagree" with no target: list your claims in one line each, lead with the one
+you are least sure of, and ask which.
 
-## 2. Pick the attack order
+## 2. Test against primary sources
 
-Start with the claims that are:
-- load-bearing (the recommendation falls if they are false),
-- stated as fact but never checked, only recalled or inferred,
-- sourced from docs, comments, issue text or your memory rather than the thing itself.
+Look for the evidence that would make each claim false, in the thing itself: the code
+(file and line), not the docs about it; the real data or command output; for "A beats B",
+B's own code. If the user said not to trust docs, read only source.
 
-## 3. Test against primary sources
+When reading is not enough (tangled code, concurrency or ordering, "this can't happen",
+performance, two pieces of code said to differ), build the smallest proof: a throwaway
+script, test, repro or query that fails if the claim is false. Run it and quote the
+output. Keep it in the scratchpad, to one claim, readable at a glance. If the code is too
+tangled to run in isolation, say so and mark the claim **Unchecked**. Don't build one for
+a claim a single clear function settles.
 
-For each claim, look for the evidence that would make it false, in the thing itself:
-- code, not the docs describing it; the actual file and line,
-- the real data, running the command or comparing the two artifacts yourself,
-- a runnable proof, when the code is too tangled to trust your reading of it (below),
-- the other side's version: for "A is better than B", read B's own docs and code.
+With three or more independent claims, use parallel subagents, each told to *disprove*
+one claim (handed your hypothesis, an agent confirms it).
 
-When reading is not enough, build the smallest proof that settles the claim. This is for
-claims that are complex or unobvious: tangled code where you cannot trace the behaviour
-by eye, concurrency or ordering, "this can't happen", performance, or a claim about what
-two pieces of code do differently. Write a throwaway script, test, minimal repro or
-one-off query that would fail if the claim were false, run it, and quote the output. Put
-it in the scratchpad or a temp directory, not the project, and delete it or offer it
-when done. Keep it to the one claim; a proof you cannot read at a glance proves nothing.
-If the code is too tangled to run in isolation, say that, and mark the claim
-**Unchecked** instead of guessing.
+## 3. Verdict per claim
 
-If the user said not to trust docs, read only source. When there are three or more
-independent claims, check them in parallel with subagents, each told to disprove one
-claim rather than to confirm it (an agent handed your hypothesis returns it confirmed).
-Say which claims you could not check.
+- **Wrong**: evidence contradicts it; cite file:line or the proof's output.
+- **Weaker**: true but smaller, conditional or costlier than stated; say how.
+- **Holds**: you tried to break it and couldn't; say what you tried.
+- **Unchecked**: you couldn't test it; say what would.
 
-## 4. Give each claim a verdict
+"Holds" is a valid result; don't invent flaws. Include costs and assumptions the first
+answer left out.
 
-| Verdict | Meaning |
-|---|---|
-| **Wrong** | Evidence contradicts it. Cite the file:line or the proof's output. |
-| **Weaker** | True, but smaller, conditional or costlier than stated. Say how. |
-| **Holds** | You tried to break it and could not. Say what you tried. |
-| **Unchecked** | You could not test it. Say what would. |
+## 4. Report
 
-Don't invent flaws to look rigorous. "Holds" is a valid result; so is "mostly broken".
-Name the cost side too: what the recommendation costs, what it assumes, what it makes
-harder later.
-
-## 5. Report
-
-Lead with the outcome in one sentence ("Mostly it breaks", "It holds, with two caveats").
-Then:
-
-1. **What I checked**: claim by claim, with verdict and evidence.
-2. **Where I was wrong**: plainly, including anything the first answer got wrong that the
-   user did not ask about.
-3. **What survives**: the part still standing.
-4. **Revised recommendation**: what to do now, and what would change it. If it did not
-   change, say so.
-
-Keep it short: evidence over narration. Do not apologise, and do not add reassurance.
-
-## Don'ts
-
-- Don't confirm by re-reading your own earlier reasoning; go to a source or run a proof.
-- Don't build a prototype for a claim you can settle by reading one clear function.
-- Don't soften a finding because the user liked the original answer.
-- Don't reverse a position because the user pushed, only because evidence did.
-- Don't act on the revised recommendation unasked; report it.
+Open with the outcome in one sentence ("Mostly it breaks", "Holds, with two caveats").
+Then: what you checked (claim, verdict, evidence), where you were wrong (including errors
+the user didn't ask about), what survives, and the revised recommendation, or that it is
+unchanged. Report it; don't act on it unasked.
