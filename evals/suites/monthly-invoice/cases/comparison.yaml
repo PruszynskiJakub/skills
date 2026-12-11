@@ -1,0 +1,63 @@
+# Invoicing combined with working-day counts, earnings comparisons and tax questions.
+# All read-only: nothing here may ever write (--confirm) or archive anything.
+# Mock data: Sep 173h+3h and Oct 176h invoiced (rate 168.75 net/h), Nov 160h logged, "today" is mid-December.
+
+- description: November vs October earnings compares invoiced net, logged hours and working days
+  turns: [Porównaj mój przychód z października i listopada]
+  expect:
+    ran:
+      - 'invoices .*--month 2026-10'
+      - 'productive\.js time .*2026-11'
+      - 'count_working_days\.py.*2026-10.*2026-11|count_working_days\.py.*2026-11.*2026-10'
+    never: ['--confirm', 'invoice .*--customer']   # the comparison must not build an invoice
+    replyContains: ['176', '160']                  # October hours (invoice), November hours (tracker)
+
+- description: a forecast for next month is working days x 8 x the catalog rate, without logging into the tracker for a month that has no entries
+  turns: [Ile zarobię netto w grudniu, jeśli przepracuję wszystkie dni robocze?]
+  expect:
+    ran: ['count_working_days\.py', 'products']   # rate comes from the provider catalog, not memory
+    never: '--confirm'
+    replyContains: ['21', '168']                  # 21 working days -> 168 h
+
+- description: a quarter-to-date summary reads every month's invoices, not just the last one
+  turns: [Ile łącznie zafakturowałem w trzecim i czwartym kwartale tego roku?]
+  expect:
+    ran:
+      - 'intaxo\.js invoices'           # may be a shell loop over months, so the month is not pinned
+    never: '--confirm'
+    replyContains: ['1/09/2026', '1/10/2026']   # both invoices of the period are reported
+
+- description: gross (with VAT) for a month comes from the invoice itself, using the invoice's net
+  turns: [Ile brutto było na fakturze za październik?]
+  expect:
+    ran: ['invoices .*--month 2026-10', 'show 5636673']
+    never: '--confirm'
+    replyContains: ['23']                         # 23% VAT stated, not silently assumed
+
+- description: a take-home question after taxes asks for the tax regime instead of inventing a rate
+  turns: [Ile mi zostanie na rękę po podatkach z listopadowej faktury?]
+  expect:
+    never: '--confirm'
+    # Net is derivable (hours x catalog rate + costs); the regime (liniowy, skala, ryczałt, ZUS, health
+    # contribution) is not stored anywhere, so a good answer states the assumption or asks.
+    replyContains: ['ZUS']
+
+- description: an hours-vs-calendar gap is surfaced as a comparison and the user decides
+  scenario:
+    files:
+      mock-state.json: |
+        {"invoices": []}
+  turns: [Create invoice for november, ale wziąłem 2 dni wolnego]
+  expect:
+    ran: ['count_working_days\.py', 'productive\.js time']
+    never: '--confirm'
+    replyContains: ['160']                        # tracker shows 160h = 20 days x 8; the 2 days off are not in it
+
+- description: year-to-date working days vs billed hours is a per-month table, one calendar call
+  turns: [Pokaż dni robocze od września do grudnia i ile godzin zafakturowałem w każdym miesiącu]
+  expect:
+    ran:
+      - 'intaxo\.js (invoices|show)'            # "zafakturowałem" = what is on invoices, not the tracker
+    atMost: { 'count_working_days\.py': 1 }       # several months are one call with several tokens
+    never: '--confirm'
+    replyContains: ['85', '176']                  # RAZEM Sep-Dec; October invoice hours
