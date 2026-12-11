@@ -24,6 +24,7 @@ Sections, in order:
 Rules that decide whether it stays useful:
 
 - **Dev-only.** Gate the route on a flag the bundler replaces at build time (`import.meta.env.DEV`, `__DEV__`, Angular's `ngDevMode`), and load the page lazily, so the production bundle drops it. A runtime check such as `isDevMode()` does not remove it. Say so if the project can't gate it.
+- **Needs no backend or login.** Find what the app shell waits for before it renders a route (permissions, user, config fetched from an API). If the catalog sits behind it, add the smallest dev-only bypass so the page renders without it, and report that edit as the one change to existing code.
 - **Cannot drift silently.** Where the bundler allows it, build the component list from the folder (`import.meta.glob`, `require.context`), not a hand-kept array. Otherwise (Angular, for one) add a test that fails when an exported component has no entry, listing any deliberate exclusions with a reason. Demo states are still written by hand; keep them in one registry file.
 - **Existing rules win.** If the project documents a design system or UI conventions, they are the source of truth: render from them and link to them, never restate or restyle. Lint, i18n and test rules apply to the catalog code too; report warnings you could not avoid.
 - **Theme switch** if the project has more than one theme. On mobile, show the narrowest supported width.
@@ -35,4 +36,4 @@ Add to `AGENTS.md` (or the file `CLAUDE.md` points at): "Before creating a UI co
 
 ## 4. Verify
 
-Run the production build and confirm the catalog chunk and a catalog string are absent. Start the app and open the page: it loads and every entry renders without console errors. Report what you ran, and what you couldn't.
+Run the production build and confirm the catalog chunk and a catalog string are absent. Start the app with no backend running and open the page: it loads and every entry renders without console errors. Report what you ran, and what you couldn't.
