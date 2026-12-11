@@ -13,7 +13,7 @@ Detect the stack, the component folder, the token source (CSS variables, theme f
 
 ## 2. Build the page
 
-Use the project's own stack and no new dependency; Storybook only if the project already has it. Put it where the project keeps screens, as one route (web) or one screen (React Native). No code yet: one static HTML file with the same sections.
+Use the project's own stack and no new dependency; Storybook only if the project already has it. Put it where the project keeps screens, as one route (web) or one screen (React Native), in its own folder so removing it is one delete. Only if the project has no UI code at all, use one static HTML file with the same sections.
 
 Sections, in order:
 
@@ -23,8 +23,9 @@ Sections, in order:
 
 Rules that decide whether it stays useful:
 
-- **Dev-only.** Gate the route on `import.meta.env.DEV` or `__DEV__`, so it never ships. Say so if the project can't gate it.
-- **Cannot drift silently.** Where the bundler allows it, build the component list from the folder (`import.meta.glob`, `require.context`), not a hand-kept array. Otherwise add a check, run in CI or tests, that fails when an exported component has no entry.
+- **Dev-only.** Gate the route on a flag the bundler replaces at build time (`import.meta.env.DEV`, `__DEV__`, Angular's `ngDevMode`), and load the page lazily, so the production bundle drops it. A runtime check such as `isDevMode()` does not remove it. Say so if the project can't gate it.
+- **Cannot drift silently.** Where the bundler allows it, build the component list from the folder (`import.meta.glob`, `require.context`), not a hand-kept array. Otherwise (Angular, for one) add a test that fails when an exported component has no entry, listing any deliberate exclusions with a reason. Demo states are still written by hand; keep them in one registry file.
+- **Existing rules win.** If the project documents a design system or UI conventions, they are the source of truth: render from them and link to them, never restate or restyle. Lint, i18n and test rules apply to the catalog code too; report warnings you could not avoid.
 - **Theme switch** if the project has more than one theme. On mobile, show the narrowest supported width.
 - A duplicate, or a component that renders unstyled or broken, is a finding to report and show as it is. Do not delete, merge, restyle or add CSS for it; offer that as a follow-up.
 
@@ -34,4 +35,4 @@ Add to `AGENTS.md` (or the file `CLAUDE.md` points at): "Before creating a UI co
 
 ## 4. Verify
 
-Start the app and open the page: it loads, every entry renders without console errors, and the production build excludes it. Report what you ran, or that you couldn't.
+Run the production build and confirm the catalog chunk and a catalog string are absent. Start the app and open the page: it loads and every entry renders without console errors. Report what you ran, and what you couldn't.
