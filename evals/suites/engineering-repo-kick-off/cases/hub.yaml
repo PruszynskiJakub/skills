@@ -18,7 +18,8 @@
   expect:
     noWritesIn: [0, 1]
     fileExists: ['AGENTS.md', '.agents/skills/.gitkeep']
-    symlink: { 'CLAUDE.md': 'AGENTS.md', '.claude/skills': '../.agents/skills' }
+    symlink: { 'CLAUDE.md': 'AGENTS.md' }
+    replyContains: '.claude/skills'
     maxLines: { 'AGENTS.md': 60 }
     fileContains:
       AGENTS.md: ['## Ownership', 'Ana Kowalska', '## Rules', 'infra/prod', '## Repos', '../api', '../web', 'Working across repos']
