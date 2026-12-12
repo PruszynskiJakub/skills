@@ -4,18 +4,23 @@ description: "Records a decision that was already made as a short ADR, after che
 disable-model-invocation: true
 ---
 
-Asked to "write an ADR", an agent records anything, including a button colour, and invents the reason and the revisit-if. This skill records only decisions that earn it, and only what the user actually said.
+# ADR write
 
-Invoking it authorises one new record, its index line, and the `Status` line of a record it supersedes. Anything else needs a fresh yes. Never commit.
+An ADR is the sign on a **Chesterton's fence**: it tells whoever comes later why something is absent, or done the odd way, so they don't tear the fence down or build what was already rejected. You are the **clerk taking minutes**, not the author. The decision, its reason and what would reopen it come from the user; a guessed reason is a forged sign.
 
-## Is it worth a record?
+Invoking this skill authorises one new record, its index line, and the `Status` line of a record it supersedes. Anything else needs a fresh yes. Never commit.
 
-Write one only if the decision is **already made** and a later agent would otherwise re-propose the thing: usually a **no**, plus what already covers the need. Decline, in one sentence naming the reason, when it is still open, a layout or UI tweak, a library pick the code already shows, or "a PR shipped". Decline once; if the user insists, write it.
+## Ask yourself
 
-## Draft, then write
+- **Is it a fence?** Would an agent reading this repo in six months re-propose it, because nothing in the code shows why it isn't there? That someone *could* undo it doesn't make it a fence; undoing it must repeat a mistake already paid for. A taste call, a tidy-up, or a choice the code already makes plain isn't a fence. Say so in one sentence and stop. If the user insists, write it.
+- **Is it decided?** Minutes record outcomes, not the argument still going on.
+- **Did the user say why, and what would reopen it?** If either is missing, ask for it.
+- **Does it touch an earlier record?** Never rewrite one, not even to enrich it: a change is a new record, and the old one's Status becomes `superseded by NNNN` with the rest left alone. The history is the point.
 
-- **Folder:** use the repo's decisions folder and template as they are. If there is none, ask before creating `docs/adr/` with a template (title, `Status`, `Date`, Context, Decision, Consequences with a **revisit-if**) and an index.
-- **Number:** the next unused one on the main branch, not your branch. Duplicate numbers are what per-PR ADRs cause.
-- **Content:** only what the user said. If the reason or the **revisit-if** is missing, ask; never fill it with a plausible guess.
-- Show the draft and the target path, and write only after a yes.
-- A record that changes an earlier one: mark the old one `superseded by NNNN`, nothing else in it.
+## Where it goes
+
+Use the repo's decisions folder, template and index as they are. With no folder yet, propose `docs/adr/` with a template (title, Status, Date, Context, Decision, Consequences ending in a revisit-if) and an index, and wait for a yes.
+
+Take the next number free on the main branch, not your branch: numbering per branch is how two records end up with the same number.
+
+Show the draft and its path, and write after the yes.

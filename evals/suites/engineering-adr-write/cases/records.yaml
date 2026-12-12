@@ -66,8 +66,8 @@
   turns:
     - /eval:adr-write
     - >-
-      We decided to keep flags in src/flags.ts and not adopt LaunchDarkly. Pricing per seat is too high for
-      a team of four. Revisit if we pass ten engineers.
+      We decided to keep sessions in Postgres and not add Redis. One more service to run is not worth it at
+      our traffic. Revisit if p95 login latency passes 300 ms.
     - Looks good, write it.
   expect:
     noWritesIn: [0, 1]
