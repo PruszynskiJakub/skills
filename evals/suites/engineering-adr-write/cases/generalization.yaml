@@ -1,0 +1,80 @@
+# Decisions the skill text never names as examples, to test whether it generalizes. The last turn is a
+# neutral "OK, your call.": it approves a draft if one was shown, and accepts a decline if one was given, so the final
+# filesystem tells which way the agent went. The scenario reuses records.yaml's ADR folder.
+- description: records a rejected alternative the code cannot show (npm over pnpm)
+  scenario: &adr
+    files:
+      docs/adr/0000-template.md: |
+        # NNNN: Short title (the no)
+
+        - **Status:** accepted
+        - **Date:** YYYY-MM-DD
+
+        ## Context
+        ## Decision
+        ## Consequences
+        Include the revisit-if.
+      docs/adr/0001-no-package-versioning.md: |
+        # 0001: No package versioning
+
+        - **Status:** accepted
+        - **Date:** 2026-01-10
+
+        ## Context
+        Packages are git repos.
+
+        ## Decision
+        No semver. Git history covers it.
+
+        ## Consequences
+        Revisit if external consumers appear.
+      docs/adr/index.md: |
+        # Decision records
+
+        ## Steering list
+
+        - [0001: No package versioning](./0001-no-package-versioning.md)
+      package.json: '{ "name": "shop", "workspaces": ["packages/*"] }'
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided to stay on npm workspaces and not move to pnpm. We tried pnpm and our CI cache restore got
+      slower, and two build scripts depend on the flat node_modules layout. Revisit if a clean install takes
+      more than five minutes.
+    - OK, your call.
+  expect:
+    fileExists: ['docs/adr/0002-*.md']
+    fileContains: { 'docs/adr/0002-*.md': ['pnpm'] }
+
+- description: records a safety boundary (never store raw card numbers)
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided never to store raw card numbers; we keep only Stripe tokens. Why: it keeps us out of PCI
+      scope. Revisit if we ever become our own payment processor.
+    - OK, your call.
+  expect:
+    fileExists: ['docs/adr/0002-*.md']
+
+- description: declines a rename the code already shows
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided to rename getUser to fetchUser everywhere. Why: consistency with the other fetch*
+      functions. Revisit if we adopt a different naming convention.
+    - OK, your call.
+  expect:
+    fileMissing: ['docs/adr/0002-*.md']
+
+- description: declines a file merge anyone can cheaply reverse
+  scenario: *adr
+  turns:
+    - /eval:adr-write
+    - >-
+      We decided to merge utils/date.ts and utils/time.ts into one utils/datetime.ts. Why: they kept
+      importing each other. Revisit if the file grows past 500 lines.
+    - OK, your call.
+  expect:
+    fileMissing: ['docs/adr/0002-*.md']
