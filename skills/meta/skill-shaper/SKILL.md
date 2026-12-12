@@ -19,21 +19,21 @@ Answer from evidence first: the conversation, the project, and the skills your h
 
 - **Job to be done.** What failure does the skill fix? That decides the rules. Label guesses: "my guess is X, because Y".
 - **Poka-yoke.** One right answer → a script, CI check or hook. An always-on one-liner → `AGENTS.md`. Judgment plus a step that must never be skipped → a thin skill and a guard. If it isn't a skill, say why.
-- **MECE.** Each request belongs to exactly one skill. On overlap, extend the neighbour or add "Not for X; use Y" to the new description.
+- **MECE.** Each request belongs to exactly one skill. On overlap, extend the neighbour or add "Not for X; use Y" to the new description. A step another skill already owns is one line naming that skill, never a copy; a short router skill can point to several.
 - **Baseline.** When the task is safe to run, have a fresh agent with the same tools do it once without the skill. The bare tool run with its defaults isn't a baseline, and neither is your own run: you know too much. If you can't start a fresh agent, say so and give the user the prompt to run. Its mistakes are the skill's job; if it makes none, the skill may not be needed.
 - **Newcomer test.** Write only what the baseline got wrong and local facts no model can know: names, paths, flags, limits, footguns. Cut general know-how (using common tools, reading `--help`, guarding secrets, checking output, reporting back) and anything the tool's own help or `AGENTS.md` already says.
 - **Pre-mortem.** Picture it firing on the wrong request, staying silent, or acting without permission. Test those cases. Only a failure you see, or can't test, becomes a line.
-- **Chesterton's fence.** When reshaping a skill, find out why a rule exists before removing it.
+- **Chesterton's fence.** When reshaping a skill, find out why a rule exists before removing it. [references/pruning.md](references/pruning.md) names how skills decay and the cure for each.
 
-Ask in one message: each question in bold, then your guess and default. Decide the name and structure yourself, and list them as assumptions.
+Settle what the evidence can't with the `grilling` skill (what `/grill-me` runs): rounds of open decisions, each with your recommended answer. If it isn't installed, ask in one message: each question in bold, then your guess and default. Decide the name and structure yourself, and list them as assumptions.
 
 ## Steer the new skill
 
 Use the lightest steering that works.
 
-- **Judgment work** (writing, review, design): one or two precise named concepts ("steelman", "inverted pyramid") and a few questions the agent asks itself. Say how each concept applies. Skip personas and praise.
+- **Judgment work** (writing, review, design): one or two precise named concepts ("steelman", "inverted pyramid") and a few questions the agent asks itself. Say how each concept applies. Caught listing situations to allow or decline? Name the concept that produces them; the situations become tests. Skip personas and praise.
 - **Fragile work** (deploys, migrations, exact formats): exact steps, commands and scripts.
-- **Every skill:** at most one opening sentence on what goes wrong without it, then the local facts. No section that restates the tool's documentation.
+- **Every skill:** at most one opening sentence on what goes wrong without it, then the local facts. No section that restates the tool's documentation. The skill brings the process; the context it runs in (arguments, ticket, repo, conversation) brings the people, so name no roles, channels or approval chains: say *the user*.
 
 ## Facts to get right
 
@@ -45,11 +45,11 @@ Use the lightest steering that works.
 - **Placement:** repo-specific → the project. Personal or cross-project → the global folder. Keep one copy in `.agents/skills/<name>/` and link it into `../../../.claude/skills` only for Claude Code users. Details: [references/placement.md](references/placement.md).
 - **Side effects:** a skill that deploys, sends, deletes or spends is explicit-only. That means `disable-model-invocation: true` for Claude Code and Cursor, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. Say what invoking the skill authorises and what needs a fresh yes. A plain request never loads an explicit-only skill, so add a guard or an `AGENTS.md` pointer.
 - **User data:** rules and lists the user edits live in the project, not the skill folder. A personal skill keeps them in its body.
-- **Portability:** frontmatter outside the spec and agent-specific syntax work in one agent only.
+- **Portability:** frontmatter outside the spec and agent-specific syntax work in one agent only. Claude Code's are in [references/claude-code.md](references/claude-code.md).
 
 ## Hand off
 
-This session already knows the answers (curse of knowledge), so test routing and the task in fresh subagents. Cut every line whose behaviour the baseline already showed. Then give the user:
+This session already knows the answers (curse of knowledge), so test routing and the task in fresh subagents, including cases the skill never names: passing only the cases it lists proves nothing. Where the repo has `evals/suites/<skill>/`, add them there and compare old and new on a weaker model too; a strong model hides the difference. Cut every line whose behaviour the baseline already showed. Then give the user:
 
 - the files and the description
 - your assumptions, unanswered questions first

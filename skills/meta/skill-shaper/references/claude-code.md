@@ -1,3 +1,7 @@
+# Claude Code skill reference
+
+Claude Code specifics: layout, every frontmatter field, string substitutions and context injection. Other agents ignore most of this; see [placement.md](placement.md) for what is portable.
+
 ## Directory structure
 
 Every skill is a directory whose entry point is `SKILL.md` (required). The
@@ -24,8 +28,7 @@ and when to load them:
 ```
 
 Keep `SKILL.md` under **500 lines**; move heavy reference content into separate
-files. This is the technical implementation of *progressive disclosure* — the
-judgment of when and what to delegate is in [SKILL.md](SKILL.md).
+files.
 
 
 
