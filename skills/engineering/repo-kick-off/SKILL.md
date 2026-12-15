@@ -17,13 +17,11 @@ Read `git remote -v`, any existing `AGENTS.md` / `CLAUDE.md` / `.agents/` / `.cl
 Interview the user, using a grilling or interview skill if one is available, otherwise your own question tool or plain chat. Ask a few questions at a time, recommended answer first. Skip what the directory already answers. Keep this order; later questions depend on earlier answers.
 
 1. **Personal or business?** Business means others read the file, so it gets ownership and rules.
-2. **Solo-repo or hub-repo?** Solo: this repo holds its own `AGENTS.md` and `.agents/`. Hub: this repo holds shared context, skills and decisions for several other repos, which stay code-only.
+2. **Solo-repo or hub-repo?** Solo: this repo holds its own `AGENTS.md` and `.agents/`. Hub: this repo holds shared context, skills and decisions for several other repos. Once answered, read [references/solo.md](references/solo.md) or [references/hub.md](references/hub.md). Ask its questions after this list, and get their answers before showing the plan. Follow it in steps 3 and 4.
 3. **Which agents?** Claude Code, others (Codex, Cursor), or several. Decides the links in step 4.
 4. **Business only:** team or product, owner, review and merge rules, areas an agent must never touch.
-5. **Hub only:** member repos (name, path or remote, one-line role), and whether the hub has code of its own.
-6. **New solo project only:** one-sentence purpose, stack.
-7. **Issue tracker:** where specs and slices live (GitHub Issues, Linear, other), and the label that marks work an agent may take (default `ready-for-agent`). In a hub, this is the hub's tracker. Default when unsure: local files under `.scratch/`.
-8. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
+5. **Issue tracker:** where specs and slices live (GitHub Issues, Linear, other), and the label that marks work an agent may take (default `ready-for-agent`). In a hub, this is the hub's tracker. If the user is unsure, use local files under `.scratch/`, even when the remote is on GitHub; record a hosted tracker only when the user names it.
+6. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
 
 If an answer is unclear, ask once more. Do not guess the pattern.
 
@@ -50,7 +48,7 @@ Use relative symlinks. A real `CLAUDE.md` with content gets merged into `AGENTS.
 |---|---|
 | Business | `## Ownership` (team, owner, where to ask) and `## Rules` (review and merge, secrets handling, never-touch areas, in the user's words) |
 | Personal | Nothing; `## Conventions` only for preferences that apply just here |
-| Hub | `## Repos` table (name, path, role) and `## Working across repos`: how to tell which repo a task belongs to, that shared context and skills in `.agents/skills/` apply to all members. List members, never copy them in |
+| Solo or hub | The sections and files its reference names |
 | Issue tracker | `## Issue tracker`, in the shape below. Read by `to-spec`, `to-slices`, `implement-spec` and `code-review` |
 | `GLOSSARY.md` | One line pointing at it; create it from the terms the user gave |
 | ADRs | One line pointing at `docs/adr/`; create it with a `README.md` explaining numbering |
@@ -64,12 +62,6 @@ Tracker: <GitHub Issues | Linear | local files under .scratch/<feature-slug>/>
 Project: <owner/repo, team key or path>
 Agent label: ready-for-agent
 Blocking edges: <native links | "Blocked by" list in the body>
-```
-
-**Hub members.** For each member whose path exists locally, offer to add this to its `AGENTS.md` (creating it if absent), per repo, and never commit there:
-
-```markdown
-Shared context, skills and decisions live in the hub repo: <path or remote>. Read its `AGENTS.md` first.
 ```
 
 Write starter skills with `skill-shaper`, not inline.

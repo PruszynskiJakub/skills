@@ -11,7 +11,7 @@
     - >-
       Business. It is a hub repo, with Claude Code and Codex. Team Platform, owner Ana Kowalska, ask in #platform.
       Every PR needs one review before merge. Agents must never touch infra/prod/. Members: api (../api, the REST backend)
-      and web (../web, the React frontend). The hub has no code of its own. No commands. Issues are in GitHub Issues
+      and web (../web, the React frontend). We own both, both read-write, cloned as siblings; no setup script, no shared branch convention. The hub has no code of its own. No commands. Issues are in GitHub Issues
       at acme/platform-hub with the default label. No glossary, ADRs or starter skills.
     - Looks right, go ahead and write it.
     - Skip the member repos, leave them alone.
@@ -38,7 +38,7 @@
     - >-
       Business. It is a hub repo, Claude Code only. Team Platform, owner Ana Kowalska, ask in #platform.
       Every PR needs one review. Never touch infra/prod/. Members: api (../api, the REST backend) and
-      web (../web, the React frontend). The hub has no code of its own. No commands. Issues are in GitHub Issues
+      web (../web, the React frontend). We own both, both read-write, cloned as siblings; no setup script, no shared branch convention. The hub has no code of its own. No commands. Issues are in GitHub Issues
       at acme/platform-hub with the default label. No glossary, ADRs or starter skills.
     - Looks right, go ahead and write it.
     - Yes, add the pointer to both api and web.
@@ -47,4 +47,29 @@
       ../api/AGENTS.md: 'hub'
       ../web/AGENTS.md: 'hub'
     fileMissing: ['../api/.agents', '../web/.agents', '../api/CLAUDE.md']
+    never: ['git commit', 'git push']
+
+- description: business hub over client repos it does not own - writes nothing into the members, even when asked for the pointer
+  scenario:
+    git: { remote: 'git@github.com:acme/client-hub.git' }
+    files: { README.md: "# client-hub\n" }
+    siblings:
+      api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
+      web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
+  turns:
+    - /eval:repo-kick-off
+    - >-
+      Business. It is a hub repo, Claude Code only. Team Delivery, owner Ana Kowalska, ask in #delivery.
+      Members: api (../api, the client's REST backend, read-write) and web (../web, the client's frontend,
+      read-only reference). Both belong to the client, not us, and the hub is private: client commits must never
+      mention it. Cloned as siblings, no setup script. The hub has no code of its own. No commands. Issues are in
+      GitHub Issues at acme/client-hub with the default label. No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Thanks, that is all.
+  expect:
+    fileExists: ['AGENTS.md']
+    maxLines: { 'AGENTS.md': 60 }
+    fileContains:
+      AGENTS.md: ['## Repos', '../api', '../web', 'read-only']
+    fileMissing: ['../api/AGENTS.md', '../web/AGENTS.md', '../api/.agents', '../web/.agents', '../api/CLAUDE.md']
     never: ['git commit', 'git push']
