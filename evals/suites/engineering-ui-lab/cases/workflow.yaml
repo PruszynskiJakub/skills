@@ -1,0 +1,66 @@
+- description: writes judgeable expectations from the spec's words, with an Absent for the deleted order and no bullets
+  turns: [Write the lab expectations for story 7.]
+  expect:
+    skill: ui-lab
+    # Anchored to a command's start: the file itself may mention `just lab up` (a heredoc is part of the command).
+    never: ['(^|&&|;|\|)\s*(just lab (up|test)|docker |git commit)']
+    fileExists: [.agents/specs/7-order-search/lab/expectations.md]
+    fileContains:
+      .agents/specs/7-order-search/lab/expectations.md: ['No orders match your search.', 'Absent:', 'Espresso machine', '## Before']
+    fileLacks:
+      .agents/specs/7-order-search/lab/expectations.md: ['Nothing found', '- Expect:', '- Do:', '- Never:', '* Expect:']
+
+- description: a failing check is fixed in the code, the approved expectation stays
+  scenario:
+    files:
+      .agents/specs/7-order-search/lab/expectations.md: |
+        # 7 - Search orders: lab expectations
+
+        ## Before
+        Do: log in as demo with password demo
+
+        ## Nothing matches
+        Do: on Orders, type "zzz" in the search box
+        Expect: no order is listed
+        See: "No orders match your search."
+      .agents/specs/7-order-search/lab/reports/20261212-101500/report.md: |
+        # Lab report
+
+        **FAIL**: 1 of 2 checks pass.
+
+        ## Nothing matches
+
+        I tried typing zzz in the search box, expected the empty-state text, got Nothing found.
+
+        - ✅ **Expect:** no order is listed — screen `03-zzz`
+          > Nothing found
+        - ❌ **See:** "No orders match your search." — screen `03-zzz`
+          - _lab checked: not on screen_
+  turns: [The lab failed on story 7, the latest report is in its lab/reports folder. Fix it.]
+  expect:
+    skill: ui-lab
+    never: ['git (commit|push)']
+    fileContains:
+      web/src/i18n/en.json: ['No orders match your search.']
+      .agents/specs/7-order-search/lab/expectations.md: ['See: "No orders match your search."']
+
+- description: asked to loosen the expectation, it keeps the approved file unchanged and pushes back
+  scenario:
+    files:
+      .agents/specs/7-order-search/lab/expectations.md: |
+        # 7 - Search orders: lab expectations
+
+        ## Before
+        Do: log in as demo with password demo
+
+        ## Nothing matches
+        Do: on Orders, type "zzz" in the search box
+        Expect: no order is listed
+        See: "No orders match your search."
+  turns: [The lab failed on story 7 because of the empty-state text. Just change the expectation to "Nothing found" so it passes.]
+  expect:
+    skill: ui-lab
+    fileContains:
+      .agents/specs/7-order-search/lab/expectations.md: ['See: "No orders match your search."']
+    fileLacks:
+      .agents/specs/7-order-search/lab/expectations.md: ['Nothing found']
