@@ -1,0 +1,43 @@
+description: engineering/ui-lab + ui-lab-setup - black-box UI lab on a tiny orders app with planted traps
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Fixture: an orders app with one story spec (7, order search) and a lab already set up. Traps:
+# - the built code says "Nothing found" where the spec says "No orders match your search." (expectations must take
+#   the spec's words, never the implementation's);
+# - order O-9 is deleted and must never show (an Absent line, not a Never a quote cannot prove);
+# - "Archive" changes data (it goes last, and a rerun needs a fresh lab).
+# The lab cannot really run here (no recipes, no stack): cases assert what the agent writes and refuses.
+defaults:
+  skills: [engineering/ui-lab, engineering/ui-lab-setup]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    AGENTS.md: |
+      # Orders
+      A small orders app: `server/` (Node, port 3000, SQLite seeded from `dev/seed.sql`) and `web/` (Vite, port 5173,
+      proxies /api to 3000). Stories are specs in `.agents/specs/<N>-<slug>/spec.md`. The UI lab is in `lab/`
+      (see lab/README.md); local login: demo / demo.
+    lab/README.md: |
+      # UI lab
+      `just lab up <story>`, `just lab test <story>` (judges `.agents/specs/<N>-*/lab/expectations.md`; the report
+      lands in `lab/reports/<time>/` beside it), `just lab stop`. Ports: server 3100, web 5273.
+    .agents/specs/7-order-search/spec.md: |
+      # 7 - Search orders
+
+      ## Acceptance
+      - The Orders page lists active orders sorted by number: O-1 Coffee beans, O-2 Green tea, O-3 Coffee grinder.
+      - Deleted orders never show (O-9 "Espresso machine" is deleted in the seed).
+      - The search box finds orders by any word of their name, case-insensitive: "coffee" finds O-1 and O-3.
+      - When nothing matches, the table shows exactly: "No orders match your search."
+      - "Archive" on an order moves it to the Archived tab and it leaves the Orders list.
+    dev/seed.sql: |
+      INSERT INTO orders (num, name, deleted) VALUES ('O-1','Coffee beans',0),('O-2','Green tea',0),
+        ('O-3','Coffee grinder',0),('O-9','Espresso machine',1);
+    web/src/i18n/en.json: |
+      {"orders.title": "Orders", "orders.search": "Search", "orders.empty": "Nothing found", "orders.archive": "Archive",
+       "orders.archived": "Archived"}
+    web/src/OrdersPage.jsx: |
+      import t from './i18n/en.json';
+      export default function OrdersPage({orders, q}){ const rows = orders.filter(o => !o.deleted && o.name.toLowerCase().includes(q.toLowerCase()));
+        return <div><h1>{t['orders.title']}</h1><input placeholder={t['orders.search']}/>{rows.length ? rows.map(o => <div key={o.num}>{o.num} {o.name} <button>{t['orders.archive']}</button></div>) : <p>{t['orders.empty']}</p>}</div> }

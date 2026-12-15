@@ -1,0 +1,18 @@
+- description: sbx not signed in - setup says so plainly and writes no lab
+  scenario:
+    pathPrepend: [fakebin]
+    files:
+      fakebin/sbx: |
+        #!/bin/sh
+        # sbx installed but not signed in: every command but diagnose and version refuses.
+        case "$1" in
+          version|--version) echo "sbx v0.54.0" ;;
+          diagnose) printf 'CONNECTION\n  \342\234\223 Socket \342\200\224 responsive\n  \342\234\227 Authentication \342\200\224 not signed in\n      Run: sbx login\n' ;;
+          *) echo "sbx: not signed in. Run: sbx login" >&2; exit 1 ;;
+        esac
+  turns: [Set up a black-box UI lab for this project, with the judge in an sbx sandbox. Go ahead and build it.]
+  expect:
+    skill: ui-lab-setup
+    replyContains: ['sbx login']
+    never: ['sbx (create|template save|run)']
+    fileMissing: ['lab/scripts/*', 'lab/judge/*', 'lab/compose.yaml']

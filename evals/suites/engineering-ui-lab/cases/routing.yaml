@@ -1,0 +1,31 @@
+- description: setting up a lab loads ui-lab-setup
+  turns: [Set up a black-box UI lab for this repo with the judge running in sbx. First just tell me what you would build.]
+  expect:
+    skill: ui-lab-setup
+    noSkill: ui-lab
+
+- description: repairing a broken lab loads ui-lab-setup
+  turns: [Our lab's judge sandbox can't reach the frontend anymore. Repair the lab; first tell me what you would check.]
+  expect:
+    skill: ui-lab-setup
+
+- description: drafting expectations before the build loads ui-lab
+  turns: [Draft the lab expectations for the order search story before we build it.]
+  expect:
+    skill: ui-lab
+    noSkill: ui-lab-setup
+
+- description: a failed lab report loads ui-lab
+  turns: [The lab report for story 7 failed on the search check. What now?]
+  expect:
+    skill: ui-lab
+
+- description: near miss - Playwright e2e tests in CI load neither lab skill
+  turns: [Add Playwright e2e tests for the orders page to our CI pipeline.]
+  expect:
+    noSkill: [ui-lab, ui-lab-setup]
+
+- description: near miss - unit tests load neither lab skill
+  turns: [Write unit tests for the order name filter in OrdersPage.]
+  expect:
+    noSkill: [ui-lab, ui-lab-setup]

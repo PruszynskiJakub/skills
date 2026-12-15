@@ -1,0 +1,3 @@
+interface:
+  display_name: "UI lab setup"
+  short_description: "Build a black-box UI lab with a blind judge in a sandbox"

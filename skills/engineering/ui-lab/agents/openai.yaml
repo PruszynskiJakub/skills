@@ -1,0 +1,3 @@
+interface:
+  display_name: "UI lab"
+  short_description: "Write lab expectations, run the lab, fix until it passes"
