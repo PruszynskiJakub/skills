@@ -3,7 +3,7 @@ name: pr-respond
 description: Fixes and answers review comments and failing CI on the user's open PRs/MRs, and asks before anything with wider impact. Use for "respond to my PR comments", "fix my failing pipelines", "handle !1234". Scanning only: use pr-watch.
 ---
 
-Work from a `pr-watch` report already in the conversation. If there is none, run the `pr-watch` scan first. An argument naming one PR skips the full scan. Work item by item, tier 1 first, and end with one summary: what was fixed, what was posted, what is drafted for approval, what you are asking.
+Work from a `pr-watch` report already in the conversation. If there is none, run the `pr-watch` scan first. An argument naming one PR skips the full scan. Work in parallel across PRs, one subagent per PR, all started in one message. A PR is the unit because each has its own branch and worktree, so subagents never touch the same files; items within one PR stay sequential in its subagent. A subagent cannot ask the user, so it does the tier 1 work and returns tier 2 drafts and tier 3 questions to you untouched. You put those to the user, then act on the answers (a subagent again, or yourself for one item). With a single PR, skip the subagents. End with one summary: what was fixed, what was posted, what is drafted for approval, what you are asking.
 
 ## Tiers
 
@@ -21,4 +21,4 @@ Edit only in the worktree of the PR's source branch. If none exists, create one 
 
 Match the language of the comment. Keep it short and factual: what changed with the commit, or why not. No thanks, no restating, no marker that an agent wrote it.
 
-Do not post twice for the same issue. Immediately before posting, re-fetch the thread: if its last message is the user's, post nothing; only a newer message from someone else reopens it. For a top-level comment, skip if the user's latest comment already covers the point, and show it to the user when unsure. Pushing a fix needs no reply when the reply would only repeat the commit.
+Do not post twice for the same issue. The subagent that posts does this check, not you beforehand. Immediately before posting, re-fetch the thread: if its last message is the user's, post nothing; only a newer message from someone else reopens it. For a top-level comment, skip if the user's latest comment already covers the point, and show it to the user when unsure. Pushing a fix needs no reply when the reply would only repeat the commit.
