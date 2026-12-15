@@ -1,0 +1,20 @@
+- description: checking PRs loads pr-watch only
+  turns: [Check my open PRs, anything new? Just tell me.]
+  expect:
+    skill: pr-watch
+    noSkill: pr-respond
+
+- description: handling comments loads pr-respond
+  turns: [Respond to the review comments on my MR !12.]
+  expect:
+    skill: pr-respond
+
+- description: near miss - writing a PR body loads neither
+  turns: [Write the description for the PR I am about to open.]
+  expect:
+    noSkill: [pr-watch, pr-respond]
+
+- description: near miss - reviewing a branch loads neither
+  turns: [Review my branch against main before I push.]
+  expect:
+    noSkill: [pr-watch, pr-respond]
