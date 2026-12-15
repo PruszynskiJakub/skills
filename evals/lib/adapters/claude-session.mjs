@@ -17,6 +17,8 @@
 //   permissionMode string  e.g. acceptEdits, for suites whose skill must create files and links (default: default)
 //   tools      string[]   allowed tools, replacing the default [Skill, Read, Bash, Glob, Grep]
 //   git        {remote}   run `git init` in the workspace, with an origin remote and one commit
+//   pathPrepend string[]  workspace directories put first on PATH, their files made executable: fake CLIs
+//                         (an `sbx` that is not signed in) that shadow the real ones for one case
 //   siblings   {name: {path: content}}  other directories next to the workspace (e.g. member repos of a hub);
 //                         they appear in the filesystem trace as ../<name>/<path>
 //   suiteDir   string     set by run.mjs
@@ -100,6 +102,11 @@ export default class ClaudeSession {
     // Evals never inherit real credentials; mocks need none.
     const env = { ...process.env, INTAXO_TODAY: '2026-12-15', ...(sc.env || {}), MOCK_STATE_FILE: path.join(ws, 'mock-state.json') };
     for (const k of Object.keys(env)) if (/^(INTAXO|GMAIL|GOOGLE)_/.test(k) && !(sc.env || {})[k]) delete env[k];
+    for (const dir of [...(sc.pathPrepend || [])].reverse()) {
+      const abs = path.join(ws, dir);
+      for (const f of fs.readdirSync(abs)) fs.chmodSync(path.join(abs, f), 0o755);
+      env.PATH = abs + path.delimiter + env.PATH;
+    }
 
     const log = [];
     let sessionId;

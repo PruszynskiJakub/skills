@@ -24,6 +24,6 @@ flows:
   # Everything the interview asks for a personal solo project, answered in one go
   personal-solo:
     - /eval:repo-kick-off
-    - "Personal project, solo repo, Claude Code only. It is a CLI that converts markdown to PDF. Commands: npm test and npm run build. No glossary, no ADRs, no starter skills. For the issue tracker, I'm not sure."
+    - "Personal project, solo repo, Claude Code only. Not a monorepo, no convention docs, no constraints the code can not show, no rules for how changes land. It is a CLI that converts markdown to PDF. Commands: npm test and npm run build. No glossary, no ADRs, no starter skills. For the issue tracker, I'm not sure."
     - Looks right, go ahead and write it.
     - Thanks, that is all.

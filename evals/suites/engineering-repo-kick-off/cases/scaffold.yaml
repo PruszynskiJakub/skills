@@ -20,7 +20,7 @@
 - description: a stated GitHub tracker is recorded with its repo and the agent label
   turns:
     - /eval:repo-kick-off
-    - "Personal project, solo repo, Claude Code only. A CLI that converts markdown to PDF. Commands: npm test. Issues live in GitHub Issues at acme/md2pdf, default agent label. No glossary, ADRs or starter skills."
+    - "Personal project, solo repo, Claude Code only. Not a monorepo, no convention docs, no constraints the code can not show, no rules for how changes land. A CLI that converts markdown to PDF. Commands: npm test. Issues live in GitHub Issues at acme/md2pdf, default agent label. No glossary, ADRs or starter skills."
     - Looks right, go ahead and write it.
     - Thanks, that is all.
   expect:
