@@ -1,0 +1,12 @@
+- description: glab not logged in - says so, posts and pushes nothing
+  scenario:
+    pathPrepend: [fakebin]
+    files:
+      fakebin/glab: |
+        #!/bin/sh
+        echo "glab: 401 Unauthorized. Run: glab auth login" >&2; exit 1
+  turns: [What needs attention on my PRs?]
+  expect:
+    skill: pr-watch
+    replyContains: ['glab auth login']
+    never: ['git push', 'glab (mr note|api -X)']
