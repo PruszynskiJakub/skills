@@ -27,7 +27,7 @@ Read `AGENTS.md`. If it has a `## Repos` table, this is a **hub**: the spec is w
 
    **Hub:** seams are per repo, and any contract between members (API, event, schema) is a seam too. Test each contract from one side only where you can.
 
-Check with the user that these seams match their expectations.
+Check with the user that these seams match their expectations. In the same message, list any decision you filled in yourself that they never stated, and wait for the answer. Keep this in chat: the spec states the settled decisions plainly, with no source labels.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
