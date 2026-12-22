@@ -45,7 +45,7 @@ Start the broker (`python3 enclave/enclave.py broker` in its own pane, or `layou
 
 ## 6. Hand over
 
-The day-to-day commands (`layout`, `shell`, `queue`, `check`; agents start from `shell`, a login shell, which is what loads the placeholders), what still needs the user (commit `enclave/`, the write tokens for the broker), and the limits below.
+The day-to-day commands (`layout`, `shell`, `queue`, `check`; agents start from `shell`, a login shell, which is what loads the placeholders), what still needs the user (commit `enclave/`, the write tokens for the broker), and the limits below. A UI lab inside the enclave is `ui-lab-setup`'s job; its judge runs there as a filtered Docker container.
 
 ## Limits to say plainly
 

@@ -27,7 +27,8 @@ class Lab:
     def __enter__(self):
         SCREENS.mkdir(exist_ok=True)
         self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch()
+        proxy = os.environ.get("LAB_PROXY")  # set by the docker runtime: the judge's only way out
+        self._browser = self._pw.chromium.launch(proxy={"server": proxy} if proxy else None)
         state = str(STATE) if STATE.exists() and not self.fresh else None
         self.context = self._browser.new_context(
             storage_state=state, viewport={"width": 1440, "height": 900}, locale="pl-PL",
