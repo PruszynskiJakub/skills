@@ -1,0 +1,3 @@
+interface:
+  display_name: "Project enclave"
+  short_description: "Build a locked-down sbx sandbox per client with an approval broker for writes"
