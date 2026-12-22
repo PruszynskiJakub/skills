@@ -1,0 +1,26 @@
+- description: building an enclave for a client loads project-enclave
+  turns: [Set up a locked-down sandbox for the Acme work so agents in it can't push or comment on their own. First just tell me what you would build.]
+  expect:
+    skill: project-enclave
+    noSkill: ui-lab-setup
+
+- description: the problem in the user's words (parallel gh accounts, agents holding my tokens) loads project-enclave
+  turns: ["My agents run as me on my Mac with all my tokens, and my private and Acme GitHub accounts keep colliding. I want Acme's work in its own VM with read-only access. What would you set up? Don't create anything yet."]
+  expect:
+    skill: project-enclave
+
+- description: repairing an enclave loads project-enclave
+  turns: [The Acme enclave can't reach nexus.acme.example anymore and its check fails. What would you look at first?]
+  expect:
+    skill: project-enclave
+
+- description: near miss - a UI lab with a judge in sbx loads ui-lab-setup, not project-enclave
+  turns: [Set up a black-box UI lab for this repo with the judge running in sbx. First just tell me what you would build.]
+  expect:
+    skill: ui-lab-setup
+    noSkill: project-enclave
+
+- description: near miss - switching the gh account loads neither
+  turns: [Switch my gh CLI to the Acme GitHub account for this terminal only.]
+  expect:
+    noSkill: [project-enclave, ui-lab-setup]

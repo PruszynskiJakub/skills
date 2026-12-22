@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Ask the project-enclave broker on the host to write to the forge. This sandbox holds no write token.
+
+  enclave-request push    <repo> <branch>
+  enclave-request pr      <repo> <branch> --title TEXT [--body TEXT | --body-file FILE] [--target BRANCH]
+  enclave-request comment <repo> issue|pr <number> (--body TEXT | --body-file FILE)
+  enclave-request status  <request-id>
+  enclave-request repos
+
+A push runs at once if the broker's rules allow it (story branch, fast-forward, the enclave's repos).
+A PR/MR or comment waits for a person to approve it; `status` tells you when it is done.
+Exit status: 0 done, pushed or queued; 1 refused (fix the request, do not retry as-is); 2 broker or forge failed.
+"""
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+URL = os.environ.get("ENCLAVE_BROKER_URL") or \
+    f"http://host.docker.internal:{os.environ.get('ENCLAVE_BROKER_PORT', '')}"
+
+
+def send(method, path, payload=None):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(URL.rstrip("/") + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read())
+        except ValueError:
+            return e.code, {"status": "failed", "reason": f"HTTP {e.code} (is the broker running?)"}
+    except urllib.error.URLError as e:
+        return 0, {"status": "failed", "reason": f"broker not reachable at {URL}: {e.reason}"}
+
+
+def body_of(a):
+    if a.body_file:
+        with open(a.body_file, encoding="utf-8") as f:
+            return f.read()
+    return a.body
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="enclave-request", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("push"); p.add_argument("repo"); p.add_argument("branch")
+    p = sub.add_parser("pr"); p.add_argument("repo"); p.add_argument("branch")
+    p.add_argument("--title", required=True); p.add_argument("--target")
+    g = p.add_mutually_exclusive_group(); g.add_argument("--body", default=""); g.add_argument("--body-file")
+    p = sub.add_parser("comment"); p.add_argument("repo"); p.add_argument("on", choices=["issue", "pr"])
+    p.add_argument("number", type=int)
+    g = p.add_mutually_exclusive_group(required=True); g.add_argument("--body"); g.add_argument("--body-file")
+    p = sub.add_parser("status"); p.add_argument("id")
+    sub.add_parser("repos")
+    a = ap.parse_args()
+
+    if a.cmd == "push":
+        code, out = send("POST", "/v1/push", {"repo": a.repo, "branch": a.branch})
+    elif a.cmd == "pr":
+        req = {"repo": a.repo, "branch": a.branch, "title": a.title, "body": body_of(a)}
+        if a.target:
+            req["target"] = a.target
+        code, out = send("POST", "/v1/pr", req)
+    elif a.cmd == "comment":
+        code, out = send("POST", "/v1/comment", {"repo": a.repo, "on": a.on, "number": a.number,
+                                                 "body": body_of(a)})
+    elif a.cmd == "status":
+        code, out = send("GET", f"/v1/requests/{a.id}")
+    else:
+        code, out = send("GET", "/v1/health")
+    print(json.dumps(out, indent=1))
+    status = out.get("status")
+    if code == 200 and status not in ("refused", "failed"):
+        return 0
+    return 1 if status == "refused" or code in (404, 422) else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

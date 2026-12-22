@@ -1,0 +1,83 @@
+# One enclave: a long-lived sbx sandbox for one client or project, fenced so nothing in it can write
+# to the forge. Committed in the project's home repo; it names Keychain items but holds no secret.
+# `python3 enclave/enclave.py plan` shows what this file would change.
+
+enclave = "acme"                     # id: the sandbox's name, Keychain service project-enclave.acme
+agent = "claude"                     # the sbx agent image the template starts from
+cpus = 0                             # 0 = sbx default
+memory = "12g"                       # "" = sbx default (half the Mac's memory)
+workdir = "/home/agent/workspace"    # clones live under here, inside the sandbox
+
+[git]                                # identity for commits made in the sandbox
+name = "Your Name"
+email = "you@acme.example"
+
+[image]
+script = "image.sh"                  # runs as root once, in a throwaway sandbox; saved as a template
+allow = ["just.systems"]             # hosts the build needs beyond sbx's defaults (check: sbx policy ls --wide)
+
+[broker]
+port = 47901                         # one free port per enclave; the sandbox reaches only this one on the Mac
+
+[branches]
+pattern = '^[0-9]+-[a-z0-9][a-z0-9-]*$'                          # story branches the broker pushes
+protected = ["main", "master", "develop", "release/*", "hotfix/*"]   # never pushed, even if they match
+
+# Read tokens: the sandbox sees a placeholder; the sbx proxy swaps in the real token, read from the
+# Keychain (service project-enclave.<enclave>, account below), on requests to these hosts only.
+# Never list a host that echoes request headers back.
+[[read_tokens]]
+name = "gitlab"
+hosts = ["gitlab.acme.example"]
+user = "oauth2"                      # git's Basic-auth user for this forge
+env = "GITLAB_TOKEN"                 # exported in sandbox shells (glab reads it)
+# keychain_account = "gitlab.acme.example/read"   (default: first host + "/read")
+
+[[read_tokens]]
+name = "github"
+hosts = ["github.com", "api.github.com"]
+user = "x-access-token"
+env = "GH_TOKEN"
+
+[[read_tokens]]
+name = "nexus"
+hosts = ["nexus.acme.example"]
+user = "acme-reader"
+env = "NEXUS_PASSWORD"               # settings.xml: ${env.NEXUS_PASSWORD}; .npmrc: _auth=${NEXUS_PASSWORD_BASIC}
+                                     # (every token with user + env also gets <ENV>_BASIC = base64 of user:placeholder)
+
+[[repos]]
+id = "home"                          # the name agents use with enclave-request
+forge = "github"                     # github | gitlab
+url = "https://github.com/acme/home.git"
+project = "acme/home"
+default_branch = "main"
+read_token = "github"
+# path = "home"                      (under workdir; default: the id. If the home repo's setup clones the
+#                                     other repos itself, point their `path` where setup puts them, e.g. home/repos/web)
+# write_token_account = "github.com/write"   (broker only; default: host + "/write")
+
+[[repos]]
+id = "web"
+forge = "gitlab"
+url = "https://gitlab.acme.example/shop/web.git"
+project = "shop/web"
+read_token = "gitlab"
+
+[network]
+allow = ["gitlab.acme.example", "nexus.acme.example", "docs.acme.example"]   # beyond sbx's global defaults
+private = ["gitlab.acme.example", "nexus.acme.example"]                     # behind the VPN on the Mac
+
+[env]                                # plain (non-secret) variables for sandbox shells
+GITLAB_HOST = "gitlab.acme.example"  # glab defaults to gitlab.com without it
+
+[[ports]]                            # the local stack, published to 127.0.0.1 on the Mac; dev servers must
+                                     # listen on 0.0.0.0 inside, and a host port busy on the Mac needs another
+sandbox = 4200
+host = 4200
+
+[setup]
+home = "home"                        # repo the commands run in
+commands = ["just setup"]            # on create, or `up --setup`; also where tool configs that need a read
+                                     # token (~/.m2/settings.xml, ~/.npmrc) get written, with env references
+doctor = "just doctor"               # part of `check`

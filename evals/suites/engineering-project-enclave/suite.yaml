@@ -1,0 +1,21 @@
+description: engineering/project-enclave - locked-down sbx sandbox per client with a write broker; routing against ui-lab-setup
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Fixture: a client home repo that sets up two GitLab repos behind a VPN and pulls from a Nexus. Routing cases
+# only: the enclave cannot really be built here (no sbx), so cases ask for the plan first.
+defaults:
+  skills: [engineering/project-enclave, engineering/ui-lab-setup]
+  tools: [Skill, Read, Glob, Grep, Bash]
+  permissionMode: default
+  files:
+    AGENTS.md: |
+      # Acme home
+      Home repo for the Acme engagement. `just setup` clones the client repos from gitlab.acme.example (VPN) into
+      `repos/`, `just doctor` checks the toolchain (Java 21, Maven, Node 22, pnpm). Story branches: `<N>-<slug>`.
+    justfile: |
+      setup:
+          git clone https://gitlab.acme.example/shop/web.git repos/web
+          git clone https://gitlab.acme.example/shop/api.git repos/api
+      doctor:
+          java -version && mvn -v && node -v && pnpm -v
