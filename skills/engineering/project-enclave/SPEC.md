@@ -246,3 +246,11 @@ Verified end to end on a throwaway enclave (public GitHub repo, dummy read token
 (all green), layout in herdr with a request queued from an agent pane and rejected in the approval pane,
 and down (sandbox, 11 rules and the secret removed). Not yet run: a real push and a draft PR/MR against a
 real forge with real tokens.
+
+### herdr inside the sandbox (2026-12-22)
+
+The user runs herdr inside the sandbox, with agents in its panes. The image installs herdr (the Mac's version), every
+interactive bash loads the placeholders (herdr's panes are not login shells), and the driver installs herdr's Claude
+integration. The approval queue stays on the Mac (`layout`: herdr in the sandbox, the broker, the queue), so the
+agents, which can drive every pane of their own herdr, never reach it.
+

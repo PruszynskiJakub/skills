@@ -45,7 +45,7 @@ Start the broker (`python3 enclave/enclave.py broker` in its own pane, or `layou
 
 ## 6. Hand over
 
-The day-to-day commands (`layout`, `shell`, `queue`, `check`; agents start from `shell`, a login shell, which is what loads the placeholders), what still needs the user (commit `enclave/`, the write tokens for the broker), and the limits below. A UI lab inside the enclave is `ui-lab-setup`'s job; its judge runs there as a filtered Docker container.
+The day-to-day commands (`herdr`: herdr inside the sandbox, where agents run in its panes; `layout`: that plus the broker and the approval queue in herdr on the Mac; `shell`, `queue`, `check`). Every bash in the sandbox loads the placeholders; a process sbx starts without a shell (the agent `sbx run` launches) does not, so agents start from a shell or herdr, what still needs the user (commit `enclave/`, the write tokens for the broker), and the limits below. A UI lab inside the enclave is `ui-lab-setup`'s job; its judge runs there as a filtered Docker container.
 
 ## Limits to say plainly
 
@@ -60,5 +60,8 @@ The day-to-day commands (`layout`, `shell`, `queue`, `check`; agents start from 
 - **The proxy's two refusals:** "Blocked by local rule…" (a deny) and "Approval required for <host>" (not on the list); both are 403. Match the text, not the size.
 - **`sbx cp` keeps the Mac's uid**, and `/tmp` is sticky: the agent user can read a copied file but not move it.
 - **python.org's Python has no CA certificates**; the broker falls back to `/etc/ssl/cert.pem` and the System keychain (corporate CAs live there).
+- **Maven bypasses the sbx proxy.** Its HTTP client ignores the `JAVA_TOOL_OPTIONS` proxy and connects directly; sbx lets that out but swaps no placeholder on it, so the server gets the placeholder, answers 401, and may lock the account. Name the proxy in `settings.xml`: a `<proxies>` entry for each of `https` and `http`, host `gateway.docker.internal`, port `3128`, nonProxyHosts `localhost|127.*|[::1]|gateway.docker.internal`. `mvn -X -Dorg.slf4j.simpleLogger.log.org.apache.http=debug` shows the route: `{tls}->http://gateway.docker.internal:3128->https://…` is right. curl succeeding proves nothing here: curl uses the proxy.
+- **Java distrusts the proxy after image build.** The image's Java `cacerts` holds the proxy CA of the sandbox that built the image; each sandbox has its own. Hosts the proxy intercepts (the ones with secrets) then fail with `PKIX path validation failed: signature check failed`, while public hosts work, so Maven quietly falls back to Central. `enclave.py up` runs `update-ca-certificates` to rebuild it; a trust store the image builds elsewhere needs the same.
+- **Maven asks anonymously first** and sends the login only after a 401. A Nexus that refuses anonymous reads counts each of those 401s as a failed login and locks the account ("429 Too many authentication attempts"), though the login itself is right. Send it up front: in each `settings.xml` server, `<configuration><httpHeaders><property><name>Authorization</name><value>Basic ${env.<ENV>_BASIC}</value></property></httpHeaders></configuration>`. Test a new artifact host with one `curl -u` before any build, and stop a build at its first 401 or 429: every attempt while locked extends the lock.
 - **The VPN** is the Mac's: with it up the sandbox reaches private hosts through the proxy; with it down `check` says "VPN down?".
 - **`sbx env`/`sbxenv.yaml` can't declare custom secrets, network rules or an empty MCP set**, which is why the driver calls `sbx` directly.

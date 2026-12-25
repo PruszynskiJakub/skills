@@ -15,6 +15,9 @@ apt-get install -y -qq --no-install-recommends ca-certificates curl unzip jq >/d
 # --- task runner
 curl -fsSL https://just.systems/install.sh | bash -s -- --to /usr/local/bin
 
+# --- herdr, for agents in panes inside the sandbox (`enclave.py herdr`); pin the Mac's version
+HERDR=0.9.5; curl -fsSL -o /usr/local/bin/herdr "https://github.com/herdrdev/herdr/releases/download/v${HERDR}/herdr-linux-$(uname -m)" && chmod 0755 /usr/local/bin/herdr
+
 # --- forge CLIs (gh is already there)
 # glab: https://gitlab.com/gitlab-org/cli/-/releases
 # GLAB=1.51.0; curl -fsSL -o /tmp/glab.deb "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB}/downloads/glab_${GLAB}_linux_$(dpkg --print-architecture).deb" && apt-get install -y -qq /tmp/glab.deb

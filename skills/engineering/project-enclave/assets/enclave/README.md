@@ -28,7 +28,8 @@ Needs: macOS, `sbx` (signed in), Python 3.11+, git; `just` and `herdr` are optio
 
 ## Every day
 
-    just enclave layout      # herdr: two shells in the sandbox, the broker, the approval queue
+    just enclave herdr       # herdr inside the sandbox: start agents in its panes
+    just enclave layout      # herdr on the Mac: herdr in the sandbox, the broker, the approval queue
     just enclave shell web   # or just a shell, in the `web` clone
 
 Inside the sandbox, agents use `enclave-request push|pr|comment|status` (see `~/.claude/enclave.md` there).

@@ -174,10 +174,14 @@ def secret_specs(cfg) -> list[dict]:
     return out
 
 
+VM_ENCLAVE_DIR = "/opt/project-enclave"
+
+
 def profile_script(cfg) -> str:
     lines = ["# written by project-enclave; rewritten on every `enclave.py up`",
              f"export ENCLAVE={shlex.quote(cfg['enclave'])}",
-             f"export ENCLAVE_BROKER_URL=http://host.docker.internal:{cfg['port']}"]
+             f"export ENCLAVE_BROKER_URL=http://host.docker.internal:{cfg['port']}",
+             f"export ENCLAVE_DIR={VM_ENCLAVE_DIR}  # this enclave/ folder as of the last `up`, for [setup] scripts"]
     for k, v in cfg["env"].items():
         lines.append(f"export {k}={shlex.quote(v)}")
     for s in secret_specs(cfg):
@@ -295,6 +299,10 @@ def image(cfg, a) -> int:
         for h in cfg["image_allow"]:
             run(["sbx", "policy", "allow", "network", "--sandbox", name, h])
         run(["sbx", "cp", str(cfg["image_script"]), f"{name}:/tmp/enclave-image.sh"])
+        # A fresh sandbox may still be running its own apt-get at boot; image.sh would fail on apt's lock.
+        subprocess.run(["sbx", "exec", "-u", "root", name, "bash", "-c",
+                        "for i in $(seq 150); do grep -qxE 'apt-get|apt|dpkg' /proc/[0-9]*/comm 2>/dev/null "
+                        "|| exit 0; sleep 2; done"], capture_output=True)
         print("==> image.sh (as root)")
         r = subprocess.run(["sbx", "exec", "-u", "root", name, "bash", "-euo", "pipefail", "/tmp/enclave-image.sh"])
         if r.returncode:
@@ -398,15 +406,32 @@ def provision(cfg):
         run(["sbx", "cp", str(prof), f"{name}:/tmp/project-enclave.sh"], show=False)
         run(["sbx", "cp", str(HERE / "enclave-request"), f"{name}:/tmp/enclave-request"], show=False)
         run(["sbx", "cp", str(notes), f"{name}:/tmp/enclave.md"], show=False)
+        # The enclave/ folder itself, so [setup] can run its scripts before it is committed to the home repo.
+        tar = Path(d) / "enclave.tgz"
+        run(["tar", "-czf", str(tar), "--exclude", "__pycache__", "-C", str(HERE), "."], show=False)
+        run(["sbx", "cp", str(tar), f"{name}:/tmp/project-enclave.tgz"], show=False)
     vm(cfg, "install -m 0644 /tmp/project-enclave.sh /etc/profile.d/project-enclave.sh && "
             "install -m 0755 /tmp/enclave-request /usr/local/bin/enclave-request && "
-            "rm -f /tmp/project-enclave.sh /tmp/enclave-request", user="root", check=True)
+            f"rm -rf {VM_ENCLAVE_DIR} && mkdir -p {VM_ENCLAVE_DIR} && "
+            f"tar -xzf /tmp/project-enclave.tgz --no-same-owner -C {VM_ENCLAVE_DIR} && "
+            f"chmod -R a+rX,go-w {VM_ENCLAVE_DIR} && "
+            "rm -f /tmp/project-enclave.sh /tmp/enclave-request /tmp/project-enclave.tgz", user="root", check=True)
     # sbx cp keeps the Mac's uid, and /tmp is sticky: the agent user may read the file but not move it.
     vm(cfg, 'mkdir -p ~/.claude "$1" && cp /tmp/enclave.md ~/.claude/enclave.md && '
             'touch ~/.claude/CLAUDE.md && (grep -qxF "@~/.claude/enclave.md" ~/.claude/CLAUDE.md || '
             'printf "\\n@~/.claude/enclave.md\\n" >> ~/.claude/CLAUDE.md)'.replace("$1", shlex.quote(cfg["workdir"])),
        check=True)
     vm(cfg, "rm -f /tmp/enclave.md", user="root")
+    # Trust stores built in the image (Java's cacerts) hold the image-build sandbox's proxy CA, not this one's: TLS to
+    # every host the proxy intercepts (the ones with secrets) then fails in Java. Rebuild them from the system store.
+    vm(cfg, "update-ca-certificates >/dev/null 2>&1 || true", user="root")
+    # Shells that are not login shells (herdr's panes, `bash` from sbx run) load the placeholders too.
+    vm(cfg, "grep -q project-enclave.sh /etc/bash.bashrc || printf '\\n%s\\n' "
+            "'[ -n \"$ENCLAVE\" ] || . /etc/profile.d/project-enclave.sh  # project-enclave' >> /etc/bash.bashrc",
+       user="root", check=True)
+    # herdr in the image: its Claude integration reports each agent's state (working, idle, blocked).
+    if cfg["agent"] == "claude":
+        vm(cfg, "command -v herdr >/dev/null && herdr integration install claude >/dev/null 2>&1 || true")
     gitcfg = []
     for k in ("name", "email"):
         if cfg["git"].get(k):
@@ -417,8 +442,13 @@ def provision(cfg):
                   f"{shlex.quote(t['user'] or 'enclave')} {shlex.quote(ph[t['name']])}; }}; f")
         for h in t["hosts"]:
             gitcfg.append((f"credential.https://{h}.helper", helper))
+            # The sandbox holds no SSH key: SSH URLs (submodules, a setup's clones) go over HTTPS, where the
+            # proxy adds the read token.
+            for ssh in (f"git@{h}:", f"ssh://git@{h}/"):
+                gitcfg.append((f"url.https://{h}/.insteadOf", ssh))
     for k, v in gitcfg:
-        run(["sbx", "exec", name, "git", "config", "--global", "--replace-all", k, v], show=False)
+        multi = [f"^{re.escape(v)}$"] if k.endswith(".insteadOf") else []  # one key, several values
+        run(["sbx", "exec", name, "git", "config", "--global", "--replace-all", k, v, *multi], show=False)
     print(f"   profile, enclave-request, agent notes, {len(gitcfg)} git settings")
 
 
@@ -580,6 +610,13 @@ def shell(cfg, a) -> int:
     os.execvp("sbx", ["sbx", "exec", "-it", "-w", wd, cfg["sandbox"], "bash", "-l"])
 
 
+def herdr_in(cfg, a) -> int:
+    wd = cfg["repos"][cfg["home"]]["vm_path"] if cfg.get("home") else cfg["workdir"]
+    os.execvp("sbx", ["sbx", "exec", "-it", "-w", wd, cfg["sandbox"], "bash", "-lc",
+                      "command -v herdr >/dev/null || { echo 'no herdr in this sandbox: add it to image.sh'; exit 1; }; "
+                      "exec herdr"])
+
+
 def broker(cfg, a) -> int:
     os.execv(sys.executable, [sys.executable, str(HERE / "broker.py"), "serve", "--config", cfg["path"]])
 
@@ -601,16 +638,17 @@ def layout(cfg, a) -> int:
         return json.loads(r.stdout or "{}").get("result", {})
 
     ws = h("workspace", "create", "--cwd", str(cfg["dir"]), "--label", f"enclave {cfg['enclave']}", "--no-focus")
-    agent1 = ws["root_pane"]["pane_id"]
-    side = h("pane", "split", agent1, "--direction", "right", "--ratio", "0.68", "--no-focus")["pane"]["pane_id"]
-    agent2 = h("pane", "split", agent1, "--direction", "down", "--no-focus")["pane"]["pane_id"]
+    # The agents live in herdr inside the sandbox (one pane here); the broker and the approval queue stay on the
+    # Mac, where nothing in the sandbox can type into them.
+    agents = ws["root_pane"]["pane_id"]
+    side = h("pane", "split", agents, "--direction", "right", "--ratio", "0.72", "--no-focus")["pane"]["pane_id"]
     approvals = h("pane", "split", side, "--direction", "down", "--ratio", "0.3", "--no-focus")["pane"]["pane_id"]
     for pane, label, cmd in ((side, "broker", "broker"), (approvals, "approvals", "queue"),
-                             (agent1, "agent 1", "shell"), (agent2, "agent 2", "shell")):
+                             (agents, "sandbox", "herdr")):
         h("pane", "rename", pane, label)
         h("pane", "run", pane, f"{me} {cmd}{conf}")
     print(f"herdr workspace '{ws['workspace']['label'] if 'workspace' in ws else 'enclave ' + cfg['enclave']}' "
-          f"opened: two shells in the sandbox, the broker, the approval queue")
+          f"opened: herdr in the sandbox, the broker, the approval queue")
     return 0
 
 
@@ -655,6 +693,7 @@ def main(argv=None) -> int:
     sp("up").add_argument("--setup", action="store_true", help="rerun the setup commands")
     sp("check").add_argument("--deep", action="store_true", help="also queue a comment request and reject it")
     sp("shell").add_argument("repo", nargs="?")
+    sp("herdr")
     sp("broker")
     sp("queue")
     sp("layout")
@@ -664,7 +703,7 @@ def main(argv=None) -> int:
     cfg = load(a.config)
     if getattr(a, "repo", None) and a.repo not in cfg["repos"]:
         sys.exit(f"unknown repo {a.repo}; known: {', '.join(cfg['repos'])}")
-    return {"plan": plan, "image": image, "up": up, "check": check, "shell": shell, "broker": broker,
+    return {"plan": plan, "image": image, "up": up, "check": check, "shell": shell, "herdr": herdr_in, "broker": broker,
             "queue": queue, "layout": layout, "down": down}[a.cmd](cfg, a)
 
 

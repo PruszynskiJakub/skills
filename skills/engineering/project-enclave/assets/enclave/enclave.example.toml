@@ -80,4 +80,6 @@ host = 4200
 home = "home"                        # repo the commands run in
 commands = ["just setup"]            # on create, or `up --setup`; also where tool configs that need a read
                                      # token (~/.m2/settings.xml, ~/.npmrc) get written, with env references
+                                     # Scripts in this enclave/ folder run as "bash $ENCLAVE_DIR/<script>": a copy
+                                     # the driver puts in the sandbox, so they work before enclave/ is committed
 doctor = "just doctor"               # part of `check`

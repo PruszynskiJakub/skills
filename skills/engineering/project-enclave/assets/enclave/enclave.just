@@ -19,6 +19,10 @@ check *args:
 shell repo="":
     {{ _py }} shell {{ repo }}
 
+# herdr inside the sandbox, in the home repo's clone: start agents in its panes
+herdr:
+    {{ _py }} herdr
+
 # the broker: the only holder of write tokens; keep it running in its own pane
 broker:
     {{ _py }} broker
@@ -27,7 +31,7 @@ broker:
 queue:
     {{ _py }} queue
 
-# herdr workspace: two agent shells, the broker, the approval queue
+# herdr workspace on the Mac: herdr in the sandbox, the broker, the approval queue
 layout:
     {{ _py }} layout
 
