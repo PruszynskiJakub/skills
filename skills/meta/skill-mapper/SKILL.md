@@ -19,7 +19,7 @@ Read every listed skill's body and its references, never just the description. F
 
 ```json
 "jobs": { "agree": { "name": "Agree", "asks": "Do you get me?",
-  "without": "The agent builds something well that nobody asked for.", "settled": "You would sign what is written down.",
+  "essence": "A request is only the visible part of what someone means. ...",
   "not": "Understand, where the agent explains to you." } },
 "artifacts": { "glossary": { "name": "Glossary", "note": "The project's own words." } },
 "skills": { "to-spec": {
@@ -35,7 +35,8 @@ Read every listed skill's body and its references, never just the description. F
 - **A skill inside another skill** has its own entry. The outer one gets only the ties its own text makes, not its children's.
 - **Quote the instruction**, a few exact words that would vanish if the behaviour did. For a reference file add `"in": "references/open.md"`. If you can't find words for a tie, it isn't there.
 - **The job is the worry, not the activity or the topic.** "Opens PRs" is an activity, "engineering" a topic; "can I believe this change?" is a job. Skills often name the failure they prevent in their first lines: that is the place to quote. List every job the skill has real steps for; most have one. `about` says what the question is asked of.
-- **Jobs belong to this project.** With none in the record, find them from below: write each skill's worry as a question in the user's voice, then group the questions that are really the same one, and name the group. Expect a handful. Describe each so a newcomer could place a new skill: what goes wrong `without` it, when it is `settled`, and, where two are easy to mix up, which one it is `not`. Never bring in a list from another project. A skill that simply does the work may say so.
+- **Jobs belong to this project.** With none in the record, find them from below: write each skill's worry as a question in the user's voice, then group the questions that are really the same one, and name the group. Expect a handful. Never bring in a list from another project. A skill that simply does the work may say so.
+- **Each job has an `essence`:** a few sentences of prose, a principle and not steps. It says what the thing really is ("a PR is a request for trust"), gives the reason, so an agent can work out a case nobody listed, and makes a choice someone could disagree with. "Be accurate" fails that last test. Draw it from what the skills already say, and open with the sentence that carries it. Add `not` where two jobs are easy to mix up.
 - **They are open to change.** Use the jobs already in the record when they fit. When one doesn't, or two have become one, propose the change to the user, with the skills that show it, instead of bending a skill to the closest. The user's own names win.
 - `absent` holds skills that are named but not in the collection. `"given": true` marks an artifact that comes from outside, so having no writer is normal.
 
@@ -47,7 +48,11 @@ The script prints what hangs loose. For each, decide which it is: a tie you miss
 
 Then read the jobs across. A job nobody does, or one held by a single skill, may be a gap. Skills that share a job are one idea applied to different things: say when they use different words for it, and when two ask the same question about the same thing, which makes them merge candidates.
 
+Hold each skill up against the essence of its job. Where the principle asks for something the skill never does, look again: it is either beside the point there, or a gap worth reporting.
+
 Then the missing threads, at most seven, under `missing`: `{ "from", "to", "title", "why" }`. Both ends must already exist, and you must be able to say **what gets better at the far end**. Two skills being about the same topic is not a reason. Reopen the skill before you claim it lacks something. A rule written out separately in several skills is a finding too: name the skills and the one place it could live. Leave out the ones in `declined`: the user already said no, with a reason.
+
+**Then have the findings attacked.** The script proves what is there; nothing proves what you say is missing, and you, who drew the map, are its worst judge. Give a fresh subagent the threads and gaps without your reasoning, and ask it to disprove each from the files: the connection may already exist in a reference, through another skill, or in a file every agent reads, such as `AGENTS.md`. Drop what falls and reword what bends. If you can't start one, reopen the files yourself and say in the report that nobody else checked.
 
 ## 4. Draw and report
 

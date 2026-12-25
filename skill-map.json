@@ -2,13 +2,13 @@
   "title": "Artifacts are knots, skills are strings",
   "folder": "skills",
   "jobs": {
-    "agree": {"name":"Agree","asks":"Do you get me?","without":"The agent builds the wrong thing well. You find out at the end, when changing it costs most.","settled":"What to build, and what counts as done, is written down and you would sign it.","not":"Understand. There the agent explains something to you; here you make sure it understood you."},
-    "understand": {"name":"Understand","asks":"Do I get it?","without":"You nod along, or rebuild the picture alone. Then you decide on something you never really saw.","settled":"You could explain it to someone else, and you know what was left out.","not":"Trust. You can understand a claim perfectly and it can still be false."},
-    "lookup": {"name":"No guessing","asks":"Did you look it up?","without":"The agent answers from memory. The number looks right, and is last month's, or somebody else's.","settled":"The answer came from the source just now, and you can see which source.","not":"Trust. Looking it up makes an answer current; nobody has tried to break it yet."},
-    "trust": {"name":"Trust","asks":"Can I believe it?","without":"The agent checks its own work, finds it good, and you learn otherwise in production or on an invoice.","settled":"Someone or something other than the author tried to break the claim, and the evidence is there to look at.","not":"Agree. That sets the bar before the work; this checks against it afterwards."},
-    "delegate": {"name":"Delegate","asks":"Can I walk away?","without":"You either watch every step, or leave an agent alone with keys to everything.","settled":"The worst it could do while you are away is something you can live with, and it knows enough to carry on.","not":"Trust. That is about the result; this is about what can happen on the way."},
-    "remember": {"name":"Remember","asks":"Will I have to say it again?","without":"Every session starts from zero. You repeat the same correction, and settled choices get reopened.","settled":"It is written where the next agent will look, with the reason.","not":"Agree. That is for this piece of work; this is for every one after it."},
-    "work": {"name":"Do the work","asks":"Can you just do it?","without":"You do it by hand, or the agent gets the details wrong: an id, a date, a step.","settled":"The task is done, the way it is always done.","not":"The others. They take a worry off you; this takes a task off you."}
+    "agree": {"name":"Agree","asks":"Do you get me?","essence":"A request is only the visible part of what someone means. The rest surfaces when it meets something concrete, so bring the concrete early: a choice, an example, a line that says what done looks like. A misunderstanding found now costs a sentence; found in finished work, it costs the work. You have agreed when they could have said no to something specific and didn't, not when they stopped answering.","not":"Understand. There the agent explains something to you; here you make sure it understood you."},
+    "understand": {"name":"Understand","asks":"Do I get it?","essence":"Being told is not the same as seeing. People understand when a thing takes a shape they can turn over in their own head, and there is only room for a few parts at once. So choosing what to leave out is most of the work, and leaving it out must never make the rest untrue. It worked if they can now predict something you didn't tell them.","not":"Trust. You can understand a claim perfectly and it can still be false."},
+    "lookup": {"name":"No guessing","asks":"Did you look it up?","essence":"An answer from memory and an answer from the source look exactly the same on the page. The reader can't tell them apart, but you can, so the difference is yours to carry. Go to the place that decides the question, bring back what it says rather than what you expected it to say, and let the reader see where you've been. Where you couldn't look, an honest gap is worth more than a likely answer, because people build on whatever you hand them.","not":"Trust. Looking it up makes an answer current; nobody has tried to break it yet."},
+    "trust": {"name":"Trust","asks":"Can I believe it?","essence":"Whoever made a thing is the worst judge of whether it works, because they see what they meant. Belief has to come from someone who tried to break it and couldn't, and it covers only what they tried, on the version they tried it on. A small claim that holds is worth more than a large one nobody tested, so say what wasn't checked as plainly as what was.","not":"Agree. That sets the bar before the work; this checks against it afterwards."},
+    "delegate": {"name":"Delegate","asks":"Can I walk away?","essence":"Freedom comes from limits, not from supervision. Someone can walk away only when the worst that could happen is something they can live with, and a promise to be careful is not a limit. Close off what can't be undone, then leave everything inside open: an agent that must ask about every step hasn't been given the work, only the typing.","not":"Trust. That is about the result; this is about what can happen on the way."},
+    "remember": {"name":"Remember","asks":"Will I have to say it again?","essence":"A correction that stays in the conversation will be needed again. What is worth keeping is what the next one along couldn't work out from the thing itself: the reason, the road not taken, the taste. Put it where they will already be looking, and keep it short, because a memory nobody reads is the same as forgetting.","not":"Agree. That is for this piece of work; this is for every one after it."},
+    "work": {"name":"Do the work","asks":"Can you just do it?","essence":"Done means nobody has to think about it any more. The usual way is usually there for a reason, so do it that way, and spend your care on the one step that can't be taken back. Handing over something almost finished hands back the hardest part.","not":"The others. They take a worry off you; this takes a task off you."}
   },
   "artifacts": {
     "conversation": {"name":"Conversation","note":"What was said and settled in this session. Gone when it ends.","fleeting":true},
@@ -95,7 +95,8 @@
       "calls": [] },
     "explainer": { "seen": "8cc03b2eba60",
       "jobs": [
-        {"job":"understand","about":"a system or change","quote":"the reader still rebuilds the model alone"}
+        {"job":"understand","about":"a system or change","quote":"the reader still rebuilds the model alone"},
+        {"job":"lookup","about":"the parts of a system","quote":"**Evidence, not memory.**"}
       ],
       "ties": [
         {"to":"drawn-page","does":"writes","what":"draws it","quote":"`explainer-<topic>.html`"}
@@ -174,7 +175,8 @@
       ] },
     "process-compare": { "seen": "44efb82a9a82",
       "jobs": [
-        {"job":"trust","about":"a rewrite","quote":"silently drops or changes behaviour nobody wrote down"}
+        {"job":"trust","about":"a rewrite","quote":"silently drops or changes behaviour nobody wrote down"},
+        {"job":"lookup","about":"both sides of a rewrite","quote":"Never compare from memory or by guessing what code does"}
       ],
       "ties": [
         {"to":"inventory","does":"reads","what":"needs one per side","quote":"Find an `inventory.json` for each"},
@@ -188,7 +190,8 @@
       ] },
     "process-crawler": { "seen": "d5d8b804112f",
       "jobs": [
-        {"job":"understand","about":"an existing system","quote":"describe the process they think exists"}
+        {"job":"understand","about":"an existing system","quote":"describe the process they think exists"},
+        {"job":"lookup","about":"what a system does","quote":"**Deduce behaviour from the code only.**"}
       ],
       "ties": [
         {"to":"inventory","does":"writes","what":"records behaviours and rules","quote":"Then write `inventory.json`"},
@@ -275,7 +278,7 @@
         {"to":"drawn-page","does":"writes","what":"writes one when Mermaid is not enough","quote":"write one focused HTML file"}
       ],
       "calls": [] },
-    "skill-mapper": { "seen": "db3e4e858688",
+    "skill-mapper": { "seen": "fec6b81edce4",
       "jobs": [
         {"job":"understand","about":"a set of skills","quote":"the connections it draws are guesses"}
       ],
@@ -376,7 +379,7 @@
         {"to":"ui-lab","quote":"is the `ui-lab` skill"},
         {"to":"project-enclave","quote":"(a `project-enclave`"}
       ] },
-    "visual-language": { "seen": "44a9d9a46bc8",
+    "visual-language": { "seen": "1ab89e05097a",
       "jobs": [
         {"job":"remember","about":"the user's taste","quote":"an agent invents a new look for every page"}
       ],
@@ -395,13 +398,13 @@
     "grilling": "Named by skill-shaper, which asks in one message without it. The grill-me here is self-contained and does not run it."
   },
   "missing": [
-    {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Explainer pages would look like the user's other pages. Today explainer says to pick a distinct look each time, which contradicts visual-language."},
-    {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"The verifier could run the approved lab expectations instead of making up its own check of each UI criterion. Today they are written before the build and implement-spec doesn't know they exist."},
-    {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs."},
+    {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Pages would share one look. Today explainer never names the shared look and says to pick a distinct one each time; if visual-language loads as well, the two disagree. Share the marks, not the map builder."},
+    {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"Where a project has a lab, the verifier could run the approved expectations for the UI criteria they cover and check the rest itself. Today implement-spec doesn't know they exist."},
+    {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs. Only settled answers count: open items and recommended options are not decisions."},
     {"from":"conversation","to":"glossary","title":"New words never reach the glossary","why":"Five skills would keep using the words the project uses now. Today repo-kick-off creates the glossary once and nothing adds to it."},
-    {"from":"conversation","to":"standards","title":"Your corrections never become rules","why":"code-review would catch what you already corrected once in chat. Today nothing here writes to the standards."},
-    {"from":"enclave","to":"pr-keeper","title":"Replies can't leave an enclave","why":"PR work would go through enclave-request. Today pr-keeper must post with reply.py, which writes through gh or glab, and the enclave blocks exactly that."},
-    {"from":"skill-map-record","to":"skill-shaper","title":"New skills are shaped without the map","why":"skill-shaper asks what a skill leaves and who reads it; the map already answers that, with quotes and the declined ideas."}
+    {"from":"conversation","to":"standards","title":"Your corrections never become rules","why":"code-review would catch what you already corrected once in chat. Today rules are written at kick-off and nothing turns a later correction into one. Each needs your yes, or a passing remark becomes a rule."},
+    {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."},
+    {"from":"skill-map-record","to":"skill-shaper","title":"New skills are shaped without the map","why":"skill-shaper asks what a new skill could read and who would read it. Where a skill map exists, it lists the artifacts with their readers and writers, and the ideas already declined."}
   ],
   "declined": [],
   "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:inventory":[294,46],"a:comparison":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:adr-write":[117,73],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:process-compare":[11,-29],"s:process-crawler":[186,133],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:domain-modeling":[239,423],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271]}

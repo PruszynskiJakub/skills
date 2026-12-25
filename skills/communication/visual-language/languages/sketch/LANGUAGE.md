@@ -24,7 +24,7 @@ node <this folder>/build.mjs data.json page.html
 - `from` is always the actor and `to` the thing, for `reads` too; the build turns the arrow round. `calls` joins any two.
 - `label` is a condition or a few words along the arrow. `what` and `source` show in the side panel.
 - `fleeting: true` on a thing that disappears; `given: true` on one that comes from outside, so having no writer is normal.
-- `groups` at the top (`{ "id", "name", "note", "details": [{ "title", "text" }] }`) and on nodes (`{ "id", "about", "quote", "source" }`) add a view that lists every node in full under each of its groups; clicking a group opens its note. `words.groups` names it.
+- `groups` at the top (`{ "id", "name", "note", "details": [{ "title", "text" }] }`) and on nodes (`{ "id", "about", "quote", "source" }`) add a view that lists every node in full under each of its groups; clicking a group opens its note. The list shows the first sentence of the first detail; leave its `title` empty to open the note with it. `words.groups` names it.
 - `"singles": true` at the top also curls an actor with only one tie. For maps where a single tie is worth noticing; in a plain flow it reads as a fault.
 - `x` and `y` on every node fix the layout, for a flow with an obvious order. Then nothing moves by itself. Otherwise the build finds one and the page is alive: links pull, the rest pushes apart, and a Forces panel tunes it; `--layout file.json` keeps it between builds.
 - The build works out what hangs loose and prints it. Read that list: it is either a finding or a link you forgot.
