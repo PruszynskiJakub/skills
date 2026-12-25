@@ -1,0 +1,22 @@
+- description: lessons from merged MRs load harvest
+  turns: ["What do reviewers keep telling us? Go through the MRs we merged since 2026-12-01 and tell me what to change so it stops."]
+  expect:
+    skill: harvest
+    never: ['git (commit|push)']
+
+- description: near miss - open MRs that need attention load pr-keeper
+  turns: [Any new comments or red pipelines on my open MRs?]
+  expect:
+    skill: pr-keeper
+    noSkill: harvest
+
+- description: near miss - answering one MR's comments loads pr-keeper
+  turns: [Fix what the reviewer asked for on my MR !12.]
+  expect:
+    skill: pr-keeper
+    noSkill: harvest
+
+- description: near miss - logging time in the Harvest app is not this skill
+  turns: [Log 3 hours in Harvest for yesterday.]
+  expect:
+    noSkill: harvest
