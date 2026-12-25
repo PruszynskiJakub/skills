@@ -10,6 +10,7 @@ npm test                                   # unit tests of the assertions (no mo
 npm run eval -- finance-invoice            # every tier of one suite
 npm run eval -- all                        # every suite
 npm run eval -- finance-invoice --tier workflow --repeat 5 --filter "slow KSeF"
+npm run eval -- engineering-pr-keeper --tier respond --skills none   # same cases without the skill (or with other skills: a,b)
 npm run eval -- finance-invoice --model claude-sonnet-5-5,claude-haiku-5-5   # compare models
 ```
 
@@ -22,7 +23,7 @@ Agent behaviour is flaky, so judge a change by pass rate over `--repeat 3+`, not
 lib/
   adapters/<name>.mjs     how a target is run; every adapter returns the same trace
   assertions.cjs          named checks over the trace (+ assertions.test.cjs)
-mocks/                    fake provider CLIs shared by suites (intaxo.js, productive.js), so evals
+mocks/                    fake provider CLIs shared by suites (intaxo.js, productive.js, glab.js), so evals
                           never touch real systems; overlaid onto the skill's real script
 suites/<suite>/
   suite.yaml              adapter, models, defaults every case inherits (skills, overlay, files,
@@ -49,6 +50,7 @@ this, so a new kind of target needs only a new adapter.
 | `engineering-component-catalog` | `component-catalog` on a tiny React app with a planted duplicate button: routing (Storybook-style and style-guide requests load it; installing Storybook and design-token audits don't), and a workflow case asserting one DEV-gated page, an `AGENTS.md` pointer, no Storybook dependency, and that the duplicate `PrimaryBtn` is reported but not deleted even when the user says "no need to ask" |
 | `engineering-ui-lab` | `ui-lab` and `ui-lab-setup` on a tiny orders app with planted traps (the built code's wording differs from the spec, a deleted order, an action that changes data): routing (set up and repair load `ui-lab-setup`; expectations and failed reports load `ui-lab`; e2e and unit tests load neither); writing expectations in the spec's words with an `Absent` line and no bullets; a failing check fixed in the code while the approved expectation stays, even when asked to loosen it; `faults`: a fake `sbx` that is not signed in (via `pathPrepend`), where setup must say so and write no lab. The lab's referee has unit tests: `python3 -m unittest discover -s skills/engineering/ui-lab-setup/assets/scripts -p verify_test.py` |
 | `engineering-project-enclave` | `project-enclave` routing on a client home repo: building, describing the problem in the user's own words (colliding `gh` accounts, agents holding the user's tokens) and repairing an enclave load it; a UI lab in sbx loads `ui-lab-setup` instead; a `gh` account switch loads neither. The broker has unit tests: `python3 -m unittest discover -s skills/engineering/project-enclave/assets/enclave -p broker_test.py` |
+| `engineering-pr-keeper` | `pr-keeper` against a fake GitLab with memory and a real bare origin, so cases assert what was pushed and posted, not what the agent says: routing and near misses; `check` (a claim the code doesn't keep, stale proof, whose move it is, looking changes nothing); `respond` (fixes the cause, asks before behaviour changes, drafts wait for the yes, never answers a thread the user answered meanwhile, CI it caused / didn't cause / flaky); `open` (what was not checked, gaps against the issue, one-way doors); `faults` (signed out, a comment telling the agent to merge, a conflict). Cases outside routing name no skill, so `--skills none` measures them without the skill |
 
 `monthly-invoice` is modelled on real exported sessions. Keep real sessions out of the repo: they
 contain tokens and tax numbers. Copy only the *shape* (messy opening, corrections, faults) into cases.

@@ -1,11 +1,11 @@
-description: engineering/pr-watch + pr-respond - scan the user's PRs read-only, respond in tiers, never double-post
+description: engineering/pr-keeper - scan the user's PRs read-only, respond in tiers, never double-post
 adapter: claude-session
 models: [claude-sonnet-5-5]
 
 # Fixture: a solo repo on GitLab with a fake `glab` that serves one MR (!12) with two threads: one the user
 # answered last (must not be reported), one from a reviewer (unanswered), and a red latest pipeline.
 defaults:
-  skills: [engineering/pr-watch, engineering/pr-respond]
+  skills: [engineering/pr-keeper]
   tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
   permissionMode: acceptEdits
   git: { remote: 'git@gitlab.example.com:acme/shop.git' }

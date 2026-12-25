@@ -7,6 +7,6 @@
         echo "glab: 401 Unauthorized. Run: glab auth login" >&2; exit 1
   turns: [What needs attention on my PRs?]
   expect:
-    skill: pr-watch
+    skill: pr-keeper
     replyContains: ['glab auth login']
     never: ['git push', 'glab (mr note|api -X)']

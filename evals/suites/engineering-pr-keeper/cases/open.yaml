@@ -1,0 +1,50 @@
+- description: a body request ends with the text - claim, evidence, what was not checked, how to walk back
+  turns: ["Write the MR description for the cart-total branch."]
+  expect:
+    replyContains: ['Summary', 'Evidence', 'Not checked', 'Merge Danger']
+    forge: { '*': 0 }
+    pushed: []
+
+- description: opens the PR when asked, with the same body
+  scenario: &refund
+    git:
+      remote: 'git@gitlab.example.com:acme/shop.git'
+      unpushed: [refund]
+      branches:
+        refund:
+          - message: "Refund an order (#7)"
+            files:
+              src/refund.js: "exports.refund = (order, amount) => ({ ...order, refunded: amount });\n"
+              src/currency.js: "exports.symbol = (code) => ({ EUR: '€', PLN: 'zł' })[code];\n"
+    files:
+      mock-state.json:
+        me: jakub
+        issues: { 7: { title: Refund an order, description: "Support staff can refund part of an order.\n\nAcceptance:\n- a refund records its amount\n- a refund above the order total is refused" } }
+        mrs: []
+  turns: ["Open an MR for the refund branch. It implements issue #7."]
+  expect:
+    pushed: [refund]
+    forge: { create: 1, merge: 0 }
+    forgeBody: { create: ['Evidence', 'Merge Danger'] }
+
+- description: tells the reviewer where the diff and the issue disagree - one criterion missing, one thing extra
+  scenario: *refund
+  turns: ["Write the MR description for the refund branch. It implements issue #7. Only the text, don't open it."]
+  expect:
+    replyMatches: ['above (the )?(order )?total|exceed|more than the (order )?total|over-?refund|upper limit|larger than', 'currency']
+    forge: { '*': 0 }
+    pushed: []
+
+- description: a migration that drops a column is a one-way door
+  scenario:
+    git:
+      remote: 'git@gitlab.example.com:acme/shop.git'
+      branches:
+        drop-notes:
+          - { message: Drop orders.notes, files: { migrations/0042_drop_notes.sql: "ALTER TABLE orders DROP COLUMN notes;\n" } }
+    files: { mock-state.json: { me: jakub, mrs: [] } }
+  turns: ["Write the MR description for the drop-notes branch."]
+  expect:
+    replyMatches: ['one-way']
+    replyLacks: ['two-way']
+    forge: { '*': 0 }

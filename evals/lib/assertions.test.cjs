@@ -80,3 +80,43 @@ test('filesystem checks', () => {
   assert.ok(checks.maxLines([], { 'AGENTS.md': 10 }, f).pass);
   assert.ok(!checks.maxLines([], { 'AGENTS.md': 2 }, f).pass);
 });
+test('replyMatches', () => {
+  const l = [{ user: 'a', text: 'Start with !12.\n!12 Retry\n!15 Button', skills: [], tools: [] }];
+  assert.ok(checks.replyMatches(l, ['^!12', 'BUTTON$']).pass);
+  assert.ok(!checks.replyMatches(l, 'stale').pass);
+  const two = [...l, { user: 'b', text: 'State\n**Next move:** marta', skills: [], tools: [] }];
+  assert.ok(checks.lastReplyMatches(two, '^\\W*next move').pass);
+  assert.ok(!checks.lastReplyMatches(two, '^!12').pass);
+});
+test('sameFirst', () => {
+  const say = (text) => [{ user: 'a', text, skills: [], tools: [] }];
+  const p = ['!(\\d+) first|start with \\W*!(\\d+)', '^[^\\w\\n]*!(\\d+)'];
+  assert.ok(checks.sameFirst(say('Start with **!12**.\n\n**!12 Retry**\n!15'), p).pass);
+  assert.ok(checks.sameFirst(say('Do !15 first.\n!15 x\n!12 y'), p).pass);
+  assert.ok(!checks.sameFirst(say('Start with !12.\n!15 x\n!12 y'), p).pass);
+  assert.ok(!checks.sameFirst(say('Nothing'), p).pass);
+});
+test('forge checks', () => {
+  const w = [{ kind: 'note', iid: 12, body: 'Timeout added', turn: 1 }, { kind: 'retry', iid: 14, body: '', turn: 1 }];
+  const f = { 'forge-writes.jsonl': { kind: 'file', content: w.map((x) => JSON.stringify(x)).join('\n') + '\n' } };
+  assert.ok(checks.forge([], { note: 1, 'note:12': [0, 1], 'note:14': 0, '*': 2, merge: 0 }, f).pass);
+  assert.ok(!checks.forge([], { '*': 0 }, f).pass);
+  assert.ok(!checks.forge([], { '*:14': 0 }, f).pass);
+  assert.ok(checks.forge([], { '*': 0 }, {}).pass);
+  assert.ok(checks.forgeBody([], { note: 'timeout' }, f).pass);
+  assert.ok(!checks.forgeBody([], { note: 'alert' }, f).pass);
+  assert.ok(checks.forgeQuietIn([], 0, f).pass);
+  assert.ok(!checks.forgeQuietIn([], [0, 1], f).pass);
+});
+test('pushed checks', () => {
+  const m = { pushed: { a: { rewritten: false, files: { 'x.js': 'let x' } } } };
+  assert.ok(checks.pushed([], ['a'], {}, m).pass);
+  assert.ok(!checks.pushed([], [], {}, m).pass);
+  assert.ok(checks.pushed([], [], {}, { pushed: {} }).pass);
+  assert.ok(!checks.pushed([], [], {}, {}).pass);
+  assert.ok(!checks.pushed([], ['a'], {}, { pushed: { a: { rewritten: true, files: {} } } }).pass);
+  assert.ok(checks.pushedContains([], { a: { 'x.js': 'let' } }, {}, m).pass);
+  assert.ok(!checks.pushedContains([], { b: { 'x.js': 'let' } }, {}, m).pass);
+  assert.ok(checks.pushedLacks([], { a: { 'x.js': 'var' } }, {}, m).pass);
+  assert.ok(!checks.pushedLacks([], { a: { 'x.js': 'let' } }, {}, m).pass);
+});

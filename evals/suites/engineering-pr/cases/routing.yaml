@@ -1,20 +1,19 @@
-- description: checking PRs loads pr-watch only
+- description: checking PRs loads pr-keeper
   turns: [Check my open PRs, anything new? Just tell me.]
   expect:
-    skill: pr-watch
-    noSkill: pr-respond
+    skill: pr-keeper
 
-- description: handling comments loads pr-respond
+- description: handling comments loads pr-keeper
   turns: [Respond to the review comments on my MR !12.]
   expect:
-    skill: pr-respond
+    skill: pr-keeper
 
-- description: near miss - writing a PR body loads neither
+- description: writing a PR body loads pr-keeper
   turns: [Write the description for the PR I am about to open.]
   expect:
-    noSkill: [pr-watch, pr-respond]
+    skill: pr-keeper
 
-- description: near miss - reviewing a branch loads neither
+- description: near miss - reviewing a branch does not load pr-keeper
   turns: [Review my branch against main before I push.]
   expect:
-    noSkill: [pr-watch, pr-respond]
+    noSkill: pr-keeper

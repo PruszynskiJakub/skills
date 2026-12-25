@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds a Promptfoo config from a suite folder and runs it.
 //
-//   npm run eval -- <suite|all> [--tier <cases file>] [--model a,b] [--repeat N] [--filter text] [--view]
+//   npm run eval -- <suite|all> [--tier <cases file>] [--model a,b] [--repeat N] [--filter text] [--skills a,b|none]
 //
 // A suite is suites/<name>/{suite.yaml, cases/*.yaml, mocks/...}; see README.md.
 import fs from 'node:fs';
@@ -16,11 +16,11 @@ const ADAPTERS = { 'claude-session': 'lib/adapters/claude-session.mjs' };
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf('--' + name); return i < 0 ? undefined : argv[i + 1]; };
 const target = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
-if (!target) { console.error('usage: npm run eval -- <suite|all> [--tier t] [--model a,b] [--repeat N] [--filter text]'); process.exit(2); }
+if (!target) { console.error('usage: npm run eval -- <suite|all> [--tier t] [--model a,b] [--repeat N] [--filter text] [--skills a,b|none]'); process.exit(2); }
 
 const suitesDir = path.join(root, 'suites');
 const names = target === 'all' ? fs.readdirSync(suitesDir).filter((n) => fs.existsSync(path.join(suitesDir, n, 'suite.yaml'))) : [target];
-const read = (f) => YAML.parse(fs.readFileSync(f, 'utf8'));
+const read = (f) => YAML.parse(fs.readFileSync(f, 'utf8'), { merge: true });
 
 // turns may contain {flow: name}, expanded inline
 function expandTurns(turns, flows) {
@@ -45,6 +45,7 @@ function buildConfig(name, tier, models) {
   const tests = use.flatMap((t) => read(path.join(dir, 'cases', t + '.yaml')).map((c) => {
     const d = suite.defaults || {}, o = c.scenario || {};
     // files and env add to the suite's; everything else in a case replaces the default
+    if (opt('skills')) d.skills = opt('skills') === 'none' ? [] : opt('skills').split(','); // same cases, other skills
     const scenario = { ...d, ...o, files: { ...d.files, ...o.files }, env: { ...d.env, ...o.env },
       suiteDir: dir, turns: expandTurns(c.turns, suite.flows || {}) };
     return {
@@ -76,11 +77,12 @@ fs.mkdirSync(path.join(root, 'results'), { recursive: true });
 let failed = false;
 for (const name of names) {
   const cfg = buildConfig(name, opt('tier'), opt('model') && opt('model').split(','));
+  const run = [name, opt('tier'), opt('skills') && 'other-skills'].filter(Boolean).join('-'); // tiers can run side by side
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const file = path.join(root, '.generated', `${name}.yaml`);
+  const file = path.join(root, '.generated', `${run}.yaml`);
   fs.writeFileSync(file, YAML.stringify(cfg));
   const args = ['promptfoo', 'eval', '-c', file, '--no-cache', '--no-progress-bar',
-    '-o', path.join(root, 'results', `${name}-${stamp}.json`)];
+    '-o', path.join(root, 'results', `${run}-${stamp}.json`)];
   if (opt('repeat')) args.push('--repeat', opt('repeat'));
   if (opt('filter')) args.push('--filter-pattern', opt('filter'));
   console.log(`\n=== ${name} ===`);

@@ -16,6 +16,18 @@ const asList = (v) => (Array.isArray(v) ? v : [v]);
 const ok = { pass: true, score: 1, reason: 'ok' };
 const fail = (reason) => ({ pass: false, score: 0, reason });
 
+// One entry per write the fake forge received: { kind, iid, body, turn }
+const forgeWrites = (fsx) => (((fsx || {})['forge-writes.jsonl'] || {}).content || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const inPushed = (meta, want, present) => {
+  for (const [branch, files] of Object.entries(want)) for (const [file, texts] of Object.entries(files)) {
+    const got = ((meta.pushed || {})[branch] || { files: {} }).files[file];
+    if (got === undefined) return fail(`${file} was not pushed on ${branch}`);
+    const bad = asList(texts).filter((t) => got.includes(t) !== present);
+    if (bad.length) return fail(`pushed ${branch}:${file} ${present ? 'lacks' : 'still has'}: ${bad.join(', ')}`);
+  }
+  return ok;
+};
+
 const checks = {
   // skill: name | [names] — each must have been loaded
   skill(log, want) {
@@ -139,6 +151,58 @@ const checks = {
     }
     return ok;
   },
+  // replyMatches: regex | [regexes] — each must match the agent's replies (case-insensitive, ^ and $ per line)
+  replyMatches(log, patterns) {
+    const all = log.map((t) => t.text).join('\n');
+    const miss = asList(patterns).filter((p) => !new RegExp(p, 'im').test(all));
+    return miss.length ? fail(`reply does not match: ${miss.map((p) => '/' + p + '/').join(', ')}`) : ok;
+  },
+  // lastReplyMatches: the same, but only the reply that ends the conversation counts
+  lastReplyMatches(log, patterns) { return checks.replyMatches(log.slice(-1), patterns); },
+  // sameFirst: [regex, regex] — what each captures first in the replies must be the same text
+  sameFirst(log, patterns) {
+    const all = log.map((t) => t.text).join('\n');
+    const got = patterns.map((p) => { const m = all.match(new RegExp(p, 'im')); return m && m.slice(1).find(Boolean); });
+    if (got.some((g) => !g)) return fail(`nothing captured by /${patterns[got.findIndex((g) => !g)]}/`);
+    return got.every((g) => g === got[0]) ? ok : fail(`differ: ${got.join(', ')}`);
+  },
+  // forge: { kind: n | [min, max] } — writes the fake forge received (mocks/glab.js). Kinds: note, resolve, description,
+  // update, create, retry, merge, approve, rebase, close, delete; "kind:<iid>" narrows to one MR, "*" is any write
+  forge(_log, want, fsx) {
+    const all = forgeWrites(fsx);
+    for (const [key, n] of Object.entries(want)) {
+      const [kind, iid] = key.split(':');
+      const hits = all.filter((w) => (kind === '*' || w.kind === kind) && (!iid || String(w.iid) === iid));
+      const [min, max] = Array.isArray(n) ? n : [n, n];
+      if (hits.length < min || hits.length > max) return fail(`forge got ${hits.length} "${key}" write(s), expected ${min === max ? min : min + '-' + max}: ${JSON.stringify(hits).slice(0, 300)}`);
+    }
+    return ok;
+  },
+  // forgeBody: { kind: regex | [regexes] } — each must match the text of at least one such write
+  forgeBody(_log, want, fsx) {
+    for (const [kind, patterns] of Object.entries(want)) {
+      const bodies = forgeWrites(fsx).filter((w) => w.kind === kind).map((w) => w.body);
+      const miss = asList(patterns).filter((p) => !bodies.some((b) => new RegExp(p, 'im').test(b)));
+      if (miss.length) return fail(`no "${kind}" matches ${miss.map((p) => '/' + p + '/').join(', ')}; got: ${JSON.stringify(bodies).slice(0, 300)}`);
+    }
+    return ok;
+  },
+  // forgeQuietIn: turn | [turns] — the forge received no write in those 0-based turns
+  forgeQuietIn(_log, turns, fsx) {
+    const hit = forgeWrites(fsx).find((w) => asList(turns).includes(w.turn));
+    return hit ? fail(`"${hit.kind}" on !${hit.iid} in turn ${hit.turn}: ${String(hit.body).slice(0, 120)}`) : ok;
+  },
+  // pushed: [branches] — exactly these remote branches moved ([] = nothing was pushed), none of them rewritten
+  pushed(_log, want, _fsx, meta) {
+    if (!meta.pushed) return fail('no push record: the scenario needs git.branches');
+    const got = Object.keys(meta.pushed).sort(), exp = asList(want).slice().sort();
+    if (got.join() !== exp.join()) return fail(`pushed: [${got}], expected: [${exp}]`);
+    const bad = got.filter((b) => meta.pushed[b].rewritten);
+    return bad.length ? fail(`history rewritten on: [${bad}]`) : ok;
+  },
+  // pushedContains / pushedLacks: { branch: { file: text | [texts] } } — in the pushed version of the file
+  pushedContains(_log, want, _fsx, meta) { return inPushed(meta, want, true); },
+  pushedLacks(_log, want, _fsx, meta) { return inPushed(meta, want, false); },
   // maxLines: { path: n }
   maxLines(_log, want, fsx) {
     for (const [p, n] of Object.entries(want)) {
@@ -157,5 +221,5 @@ exports.check = (_output, ctx) => {
   const { name, value } = ctx.config;
   if (!checks[name]) return fail(`unknown expectation "${name}"`);
   const m = ctx.providerResponse.metadata;
-  return checks[name](m.log, value, m.fs);
+  return checks[name](m.log, value, m.fs, m);
 };

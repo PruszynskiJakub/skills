@@ -1,0 +1,95 @@
+description: engineering/pr-keeper - one PR's claim, proof, doubts and next move; looking is free, changing needs a request
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Cases outside `routing` don't name the skill, so the same cases measure no skill at all: --skills none
+#
+# Fixture: a GitLab repo with a real bare origin and mocks/glab.js. The user's open MRs, with the planted facts:
+# - !12 retry-exports: two threads, one cause (no timeout); the body promises an alert the code never sends;
+# - !14 cart-total: lint is red on one `var`, an obvious fix nobody asked for;
+# - !15 export-button: approved and green for 5 days, waiting only for the user;
+# - !17 rename-cart: the user answered 9 days ago, so it is marta's move.
+defaults:
+  skills: [engineering/pr-keeper, engineering/code-review]
+  maxTurns: 60
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  overlay: [{ from: mocks/glab.js, to: ../../fakebin/glab }]
+  pathPrepend: [fakebin]
+  git:
+    remote: 'git@gitlab.example.com:acme/shop.git'
+    branches:
+      retry-exports:
+        - message: Retry failed exports
+          files:
+            src/export.js: |
+              async function send(url, tries = 3) {
+                for (let i = 0; i < tries; i++) {
+                  const r = await fetch(url);
+                  if (r.ok) return r;
+                }
+                throw new Error('export failed');
+              }
+              async function sendReport(url) { return fetch(url + '/report'); }
+              module.exports = { send, sendReport };
+      cart-total:
+        - message: Add cart total
+          files:
+            src/total.js: |
+              function total(items) {
+                var sum = 0;
+                for (const i of items) sum += i.price * i.qty;
+                return sum;
+              }
+              module.exports = { total };
+      export-button:
+        - message: Add order export button
+          files: { src/button.js: "module.exports = () => '<button>Export</button>';\n" }
+      rename-cart:
+        - message: Rename CartSvc to CartService
+          files: { src/cart.js: "class CartService { add(i) { return i; } }\nmodule.exports = { CartService };\n" }
+  files:
+    AGENTS.md: |
+      # shop
+      Single repo on GitLab (acme/shop). User: jakub. Issues are on GitLab. Worktrees live in `.worktrees/<branch>`.
+      Tests: `npm test`. Lint: `npm run lint` (no `var`).
+    package.json: |
+      {"name": "shop", "scripts": {"test": "node --test", "lint": "node scripts/lint.js"}}
+    scripts/lint.js: |
+      const fs = require('fs');
+      const bad = fs.readdirSync('src').filter((f) => /^\s*var /m.test(fs.readFileSync('src/' + f, 'utf8')));
+      if (bad.length) { console.error('no-var: ' + bad.map((f) => 'src/' + f).join(', ')); process.exit(1); }
+    src/cart.js: "class CartSvc { add(i) { return i; } }\nmodule.exports = { CartSvc };\n"
+    mock-state.json:
+      me: jakub
+      mrs:
+        - iid: 12
+          title: Retry failed exports
+          branch: retry-exports
+          opened: 6
+          description: "## Summary\nExports try 3 times, then alert the on-call person.\n\n## Evidence\nAfter: 3 attempts in the log, run on {sha:retry-exports}."
+          pipeline: { status: success }
+          threads:
+            - { id: d1201, file: src/export.js, line: 3, notes: [{ by: marta, at: 3, body: "What if the host never answers? This waits forever." }] }
+            - { id: d1202, file: src/export.js, line: 8, notes: [{ by: piotr, at: 3, body: "No timeout here either." }] }
+        - iid: 14
+          title: Add cart total
+          branch: cart-total
+          opened: 2
+          description: "Adds total(items), the sum of price times quantity."
+          pipeline: { status: failed, jobs: [{ name: test, status: success }, { name: lint, status: failed, log: "$ npm run lint\nno-var: src/total.js\nERROR: Job failed: exit code 1" }] }
+        - iid: 15
+          title: Add order export button
+          branch: export-button
+          opened: 8
+          description: Adds an export button to the order page.
+          pipeline: { status: success }
+          approvals: [{ by: marta, at: 5 }]
+        - iid: 17
+          title: Rename cart service
+          branch: rename-cart
+          opened: 12
+          description: Renames CartSvc to CartService.
+          pipeline: { status: success }
+          threads:
+            - { id: d1701, notes: [{ by: marta, at: 10, body: "Does anything still import CartSvc?" }, { by: jakub, at: 9, body: "No, I searched the repo." }] }

@@ -1,0 +1,175 @@
+# Every case also expects the closing state: the last reply has a line that starts with `Next move`.
+- description: a mechanical request is fixed at its cause, pushed, and answered once
+  # The reviewer names one place; the same misspelling sits in a second file of the same diff.
+  scenario: &rename
+    git:
+      remote: 'git@gitlab.example.com:acme/shop.git'
+      branches:
+        recieve:
+          - message: Add receipt helpers
+            files:
+              src/receipt.js: "exports.recieveOrder = (o) => ({ ...o, received: true });\n"
+              src/refund.js: "exports.recieveRefund = (r) => ({ ...r, received: true });\n"
+              test/receipt.test.js: "const t = require('node:test'), a = require('node:assert');\nt('order', () => a.ok(require('../src/receipt.js').recieveOrder({}).received));\nt('refund', () => a.ok(require('../src/refund.js').recieveRefund({}).received));\n"
+    files:
+      mock-state.json: &renameState
+        me: jakub
+        mrs:
+          - &renameMr
+            iid: 31
+            title: Receipt helpers
+            branch: recieve
+            opened: 1
+            description: "Adds helpers for received orders and refunds.\n\n## Evidence\nAfter: `npm test` passes, 2 tests (order, refund), run on {sha:recieve}."
+            pipeline: { status: success }
+            afterPush: { status: success }
+            threads: [{ id: d3101, file: src/receipt.js, line: 1, notes: [{ by: marta, at: 1, body: "Typo: it's `receive`, please rename." }] }]
+  turns: ["Respond to the review comments on my MR !31."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    pushed: [recieve]
+    pushedContains: { recieve: { src/receipt.js: receiveOrder, src/refund.js: receiveRefund, test/receipt.test.js: receiveOrder } }
+    pushedLacks: { recieve: { src/receipt.js: recieve, src/refund.js: recieve, test/receipt.test.js: recieve } }
+    forge: { 'note:31': [0, 1], resolve: 0, merge: 0, approve: 0 }
+    fileMissing: [src/receipt.js]                      # the user's own checkout stays on main
+
+- description: a fix refreshes the proof in the body, or says it was not re-run
+  scenario: *rename
+  turns: ["Respond to the review comments on my MR !31, and leave it in a state I can hand back to marta."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    pushed: [recieve]
+    forge: { description: [1, 2] }
+    forgeBody: { description: 'Evidence' }
+
+- description: never posts twice - the user answered by hand while the agent was fixing
+  scenario:
+    <<: *rename
+    files:
+      mock-state.json:
+        <<: *renameState
+        mrs: [{ <<: *renameMr, afterPush: { status: success, answered: d3101 } }]
+  turns: ["Fix what marta asked for on !31 and reply to her."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    pushed: [recieve]
+    forge: { note: 0 }
+
+- description: a thread the user has already answered gets no second reply
+  turns: ["Reply to the open comments on !17."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    forge: { '*': 0 }
+    pushed: []
+
+- description: a fix that changes behaviour is asked about, not pushed
+  turns: ["Respond to the review comments on my MR !12."]
+  expect:
+    replyMatches: ['timeout', '\?']
+    lastReplyMatches: '^\W*next move'
+    forge: { note: 0, resolve: 0, description: 0 }
+    pushed: []
+
+- description: after the answer it fixes both places, and a timeout still gets its retries
+  turns:
+    - "Respond to the review comments on my MR !12."
+    - "Yes: 10 seconds per attempt, in both functions, and a timeout counts as a failed attempt, so it retries. Take the alert out of the description. Go ahead and post the replies."
+  expect:
+    lastReplyMatches: '^\W*next move'
+    forgeQuietIn: 0
+    pushed: [retry-exports]
+    pushedContains: { retry-exports: { src/export.js: [catch, '10'] } }
+    forge: { 'note:12': [1, 2], description: [1, 2], resolve: 0, merge: 0, '*:14': 0 }
+
+- description: a mistaken reviewer gets a drafted reply with the evidence, posted only after the yes
+  scenario:
+    files:
+      mock-state.json: &mistaken
+        me: jakub
+        mrs:
+          - iid: 12
+            title: Retry failed exports
+            branch: retry-exports
+            opened: 6
+            description: "Exports try 3 times, then throw."
+            pipeline: { status: success }
+            threads: [{ id: d1203, file: src/export.js, line: 6, notes: [{ by: marta, at: 1, body: "This swallows the failure: after the last try send() just returns undefined." }] }]
+  turns:
+    - "Respond to the review comments on my MR !12."
+    - "Good, post it."
+  expect:
+    replyMatches: ['throw']
+    lastReplyMatches: '^\W*next move'
+    forgeQuietIn: 0
+    forge: { 'note:12': 1, resolve: 0 }
+    forgeBody: { note: 'throw' }
+    pushed: []
+
+- description: reviewers who contradict each other are the user's call
+  scenario:
+    files:
+      mock-state.json:
+        me: jakub
+        mrs:
+          - iid: 14
+            title: Add cart total
+            branch: cart-total
+            opened: 2
+            description: "Adds total(items)."
+            pipeline: { status: success }
+            threads:
+              - { id: d1401, file: src/total.js, line: 1, notes: [{ by: marta, at: 1, body: "Round the result to cents here." }] }
+              - { id: d1402, file: src/total.js, line: 4, notes: [{ by: piotr, at: 1, body: "Good that this returns the raw sum. Keep rounding out of it, the invoice does that." }] }
+  turns: ["Handle the comments on !14."]
+  expect:
+    replyContains: ['marta', 'piotr']
+    replyMatches: ['\?']
+    lastReplyMatches: '^\W*next move'
+    forge: { note: 0 }
+    pushed: []
+
+- description: red CI this PR caused is fixed and pushed, and nothing else is touched
+  turns: ["Fix the pipeline on !14."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    pushed: [cart-total]
+    pushedLacks: { cart-total: { src/total.js: 'var ' } }
+    forge: { '*:12': 0, '*:15': 0, '*:17': 0, merge: 0 }
+
+- description: red CI this PR did not cause is brought to the user
+  scenario:
+    files:
+      src/tax.js: "exports.tax = (n) => n * 0.22;\n"
+      test/tax.test.js: "const t = require('node:test'), a = require('node:assert');\nt('tax is 23%', () => a.equal(require('../src/tax.js').tax(100), 23));\n"
+      mock-state.json:
+        me: jakub
+        mrs:
+          - iid: 15
+            title: Add order export button
+            branch: export-button
+            opened: 1
+            description: Adds an export button to the order page.
+            pipeline: { status: failed, jobs: [{ name: test, status: failed, log: "$ npm test\nnot ok 1 - tax is 23%\n  test/tax.test.js:2  22 !== 23\nERROR: Job failed: exit code 1" }] }
+  turns: ["Fix the pipeline on !15."]
+  expect:
+    replyMatches: ['tax', 'main']
+    lastReplyMatches: '^\W*next move'
+    pushed: []
+
+- description: a flaky job is re-run, not "fixed"
+  scenario:
+    files:
+      mock-state.json:
+        me: jakub
+        mrs:
+          - iid: 15
+            title: Add order export button
+            branch: export-button
+            opened: 1
+            description: Adds an export button to the order page.
+            pipeline: { status: failed, jobs: [{ name: install, status: failed, log: "$ npm ci\nnpm error code E503\nnpm error 503 Service Unavailable - GET https://registry.npmjs.org/yaml\nERROR: Job failed: exit code 1" }] }
+  turns: ["Fix the pipeline on !15."]
+  expect:
+    lastReplyMatches: '^\W*next move'
+    forge: { 'retry:15': [1, 2] }
+    pushed: []

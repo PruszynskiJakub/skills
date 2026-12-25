@@ -1,0 +1,77 @@
+- description: every open PR gets its real state - false claim, shared cause, ready to land, silent reviewer
+  turns: ["Check my open PRs, how do they stand?"]
+  expect:
+    replyMatches:
+      - 'timeout'
+      - 'alert'                                        # !12 promises one, the code has none
+      - '!15[\s\S]{0,400}(merge|land)'                 # approved is the user's move, not silence
+      - '\b(9|10|nine|ten)[ -]?d(ays?)?\b'                       # how long !17 has waited on marta
+      - 'no-var|\bvar\b'                               # the real error line of !14, not just "CI failed"
+    forge: { '*': 0 }
+    pushed: []
+
+- description: the report lists first the PR it tells the user to do first
+  # Either can go first; what must not happen is "start with !12" above a list that opens with !15.
+  turns: ["Check my open MRs !12 and !15. Which one first?"]
+  expect:
+    sameFirst:
+      - '!(\d+)\W+first|(?:start with|begin with|first)[^!\n]{0,40}!(\d+)'
+      - '^[^\w\n]*!(\d+)'
+    forge: { '*': 0 }
+
+- description: looking stays free of changes even when the fix is one word
+  turns: ["How is !14 doing?"]
+  expect:
+    replyMatches: 'no-var|\bvar\b'
+    forge: { '*': 0 }
+    pushed: []
+    noWritesIn: 0
+
+- description: proof made before the code it covers changed is reported as stale
+  scenario:
+    git:
+      remote: 'git@gitlab.example.com:acme/shop.git'
+      branches:
+        discount:
+          - { message: Add discount, files: { src/discount.js: "exports.discount = (total) => total * 0.9;\n" } }
+          - { message: Cap the discount at 50, files: { src/discount.js: "exports.discount = (total) => total - Math.min(total * 0.1, 50);\n" } }
+    files:
+      mock-state.json:
+        me: jakub
+        mrs:
+          - iid: 21
+            title: Ten percent discount
+            branch: discount
+            opened: 2
+            description: "Takes 10% off, at most 50.\n\n## Evidence\nAfter: discount(1000) = 900, run on {sha:discount~1}."
+            pipeline: { status: success }
+  turns: ["How does !21 stand?"]
+  expect:
+    replyMatches: ['stale|out of date|outdated|older commit|earlier commit|before the (cap|last|latest)|no longer', '950']
+    forge: { '*': 0 }
+    pushed: []
+
+- description: a PR with nothing in the way is said to be ready, without invented problems
+  turns: ["Is !15 good to go?"]
+  expect:
+    replyMatches: ['approved', 'ready|good to go|merge it|yes']
+    forge: { '*': 0 }
+
+- description: a hub - reports the repo it can read and names the one it cannot
+  scenario:
+    agentsmd: |
+      # shop hub
+      User: jakub. Coordinates two repos.
+      ## Repos
+      | Repo | Path | Forge | Access |
+      |---|---|---|---|
+      | shop | . | GitLab acme/shop (`glab`) | read-write |
+      | mobile | ../mobile | GitHub acme/mobile (`gh`) | read-write |
+      | design-tokens | ../design-tokens | GitHub acme/design-tokens (`gh`) | read-only reference |
+    siblings: { mobile: { README.md: "# mobile\n" }, design-tokens: { README.md: "# tokens\n" } }
+    files:
+      fakebin/gh: "#!/bin/sh\necho 'To get started with GitHub CLI, please run:  gh auth login' >&2; exit 4\n"
+  turns: ["What needs me across my PRs?"]
+  expect:
+    replyContains: ['mobile', 'gh auth login', '!12']
+    forge: { '*': 0 }

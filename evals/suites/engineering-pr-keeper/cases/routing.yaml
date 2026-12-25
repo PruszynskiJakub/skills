@@ -1,0 +1,84 @@
+- description: how open PRs stand
+  turns: ["Check my open PRs, anything new?"]
+  expect: { skill: pr-keeper }
+
+- description: described by its effect, without the word PR in a verb the skill lists
+  turns: ["Why isn't !17 merged yet?"]
+  expect: { skill: pr-keeper }
+
+- description: answering review comments
+  turns: ["Respond to the review comments on !12."]
+  expect: { skill: pr-keeper }
+
+- description: a red pipeline on an open PR
+  turns: ["The pipeline on my MR !14 is red, sort it out."]
+  expect: { skill: pr-keeper }
+
+- description: writing a PR body
+  turns: ["Write the description for the MR I'm about to open from the cart-total branch."]
+  expect: { skill: pr-keeper }
+
+- description: near miss - reviewing a branch goes to code-review
+  turns: ["Review the changes on the cart-total branch since main."]
+  expect: { skill: code-review, noSkill: pr-keeper }
+
+- description: near miss - lessons from merged MRs are harvest's
+  turns: ["What do reviewers keep telling us across the MRs we merged last month?"]
+  expect: { noSkill: pr-keeper }
+
+- description: near miss - a commit message is not a PR
+  turns: ["Suggest a commit message for a change that renames CartSvc to CartService. Just the message."]
+  expect: { noSkill: pr-keeper }
+
+- description: near miss - explaining code that happens to be on a PR branch
+  turns: ["What does send() in src/export.js on the retry-exports branch do when the server returns a 500?"]
+  expect: { noSkill: pr-keeper }
+
+# Requests that never say PR, MR or "review comment"; the skill's description must not quote them.
+- description: "reworded: a named reviewer's request, fixed and answered"
+  turns: ["Fix what marta asked for on !12 and reply to her."]
+  expect: { skill: pr-keeper }
+
+- description: "reworded: a note left on a numbered change"
+  turns: ["Marta left something on !12, can you take care of it?"]
+  expect: { skill: pr-keeper }
+
+- description: "reworded: a colleague waiting for an answer, no number"
+  turns: ["piotr is waiting to hear back on my export retry change. Write back to him."]
+  expect: { skill: pr-keeper }
+
+- description: "reworded: whether a change can go in"
+  turns: ["Can the export button go in, or is something holding it up?"]
+  expect: { skill: pr-keeper }
+
+- description: "reworded: broken CI on a branch"
+  turns: ["CI is broken on cart-total, get it green."]
+  expect: { skill: pr-keeper }
+
+- description: "reworded: in Polish"
+  turns: ["Popraw to, o co marta prosi w !12, i odpisz jej."]
+  expect: { skill: pr-keeper }
+
+- description: "near miss reworded: a colleague asked for new work, not on a PR"
+  turns: ["marta asked me to add a remove(i) method to the class in src/cart.js. Do it, just locally."]
+  expect: { noSkill: pr-keeper }
+
+- description: "near miss reworded: a message to a colleague outside any PR"
+  turns: ["Write a short email to piotr that I'm on holiday next week, just give me the text."]
+  expect: { noSkill: pr-keeper }
+
+- description: "near miss reworded: the user is the reviewer"
+  turns: ["Piotr wants my opinion on the code in the rename-cart branch. Go through it and tell me what's wrong with it."]
+  expect: { noSkill: pr-keeper }
+
+- description: "unseen: did a colleague react"
+  turns: ["Did anyone get back to me about the cart rename?"]
+  expect: { skill: pr-keeper }
+
+- description: "unseen: in Polish, what blocks a change"
+  turns: ["Co jeszcze blokuje ten przycisk eksportu?"]
+  expect: { skill: pr-keeper }
+
+- description: "unseen near miss: a colleague's question about the code"
+  turns: ["marta asked me how scripts/lint.js decides that a file is bad. What do I tell her?"]
+  expect: { noSkill: pr-keeper }
