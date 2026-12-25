@@ -4,10 +4,11 @@
   "jobs": {
     "agree": {"name":"Agree","asks":"Do you get me?","without":"The agent builds the wrong thing well. You find out at the end, when changing it costs most.","settled":"What to build, and what counts as done, is written down and you would sign it.","not":"Understand. There the agent explains something to you; here you make sure it understood you."},
     "understand": {"name":"Understand","asks":"Do I get it?","without":"You nod along, or rebuild the picture alone. Then you decide on something you never really saw.","settled":"You could explain it to someone else, and you know what was left out.","not":"Trust. You can understand a claim perfectly and it can still be false."},
+    "lookup": {"name":"No guessing","asks":"Did you look it up?","without":"The agent answers from memory. The number looks right, and is last month's, or somebody else's.","settled":"The answer came from the source just now, and you can see which source.","not":"Trust. Looking it up makes an answer current; nobody has tried to break it yet."},
     "trust": {"name":"Trust","asks":"Can I believe it?","without":"The agent checks its own work, finds it good, and you learn otherwise in production or on an invoice.","settled":"Someone or something other than the author tried to break the claim, and the evidence is there to look at.","not":"Agree. That sets the bar before the work; this checks against it afterwards."},
     "delegate": {"name":"Delegate","asks":"Can I walk away?","without":"You either watch every step, or leave an agent alone with keys to everything.","settled":"The worst it could do while you are away is something you can live with, and it knows enough to carry on.","not":"Trust. That is about the result; this is about what can happen on the way."},
     "remember": {"name":"Remember","asks":"Will I have to say it again?","without":"Every session starts from zero. You repeat the same correction, and settled choices get reopened.","settled":"It is written where the next agent will look, with the reason.","not":"Agree. That is for this piece of work; this is for every one after it."},
-    "work": {"name":"Do the work","asks":"Can you just do it?","without":"You do it by hand, or the agent gets the details wrong: an id, a date, a step.","settled":"The task is done, the way it is always done.","not":"The other five. They take a worry off you; this takes a task off you."}
+    "work": {"name":"Do the work","asks":"Can you just do it?","without":"You do it by hand, or the agent gets the details wrong: an id, a date, a step.","settled":"The task is done, the way it is always done.","not":"The others. They take a worry off you; this takes a task off you."}
   },
   "artifacts": {
     "conversation": {"name":"Conversation","note":"What was said and settled in this session. Gone when it ends.","fleeting":true},
@@ -77,7 +78,8 @@
       ] },
     "count-working-days": { "seen": "0ce6c42f3c8a",
       "jobs": [
-        {"job":"work","about":"a day count","quote":"never answer from memory"}
+        {"job":"work","about":"a day count","quote":"never answer from memory"},
+        {"job":"lookup","about":"the calendar","quote":"Never count the days yourself and never answer from memory"}
       ],
       "ties": [],
       "calls": [] },
@@ -131,7 +133,7 @@
     "invoice": { "seen": "eb80190e80f6",
       "jobs": [
         {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
-        {"job":"trust","about":"ids and amounts","quote":"answer from memory and never guess one"}
+        {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
       ],
       "ties": [
         {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
@@ -234,8 +236,7 @@
       ] },
     "retrace": { "seen": "6c4666460122",
       "jobs": [
-        {"job":"understand","about":"how the agent got there","quote":"the user still can't judge the work or steer it"},
-        {"job":"trust","about":"the path to an answer","quote":"tells a tidy story made up afterwards"}
+        {"job":"understand","about":"how the agent got there","quote":"the user still can't judge the work or steer it"}
       ],
       "ties": [
         {"to":"conversation","does":"reads","what":"every step must be in it","quote":"must match something in this conversation"},
@@ -307,7 +308,7 @@
     "time-tracker": { "seen": "e9b153f3767f",
       "jobs": [
         {"job":"work","about":"logged hours","quote":"This skill holds the workflow"},
-        {"job":"trust","about":"a timesheet","quote":"a record other people bill and pay from"}
+        {"job":"lookup","about":"what is already logged","quote":"never guess what is already logged"}
       ],
       "ties": [
         {"to":"time-settings","does":"reads","what":"finds the provider","quote":"Read the `## Time tracking` section"},
