@@ -1,0 +1,309 @@
+{
+  "title": "Artifacts are knots, skills are strings",
+  "folder": "skills",
+  "artifacts": {
+    "conversation": {"name":"Conversation","note":"What was said and settled in this session. Gone when it ends.","fleeting":true},
+    "agents-md": {"name":"AGENTS.md","note":"What every agent must know about the project: commands, tracker, member repos."},
+    "glossary": {"name":"Glossary","note":"GLOSSARY.md: the project's own words."},
+    "adrs": {"name":"ADRs","note":"docs/adr/: decisions, their reasons, and what would reopen them."},
+    "standards": {"name":"Coding standards","note":"CODING_STANDARDS.md, CONTRIBUTING.md and similar, written by the team.","given":true},
+    "known-failures": {"name":"Known failures","note":"MISTAKES.md: exact error, cause, fix. Optional."},
+    "spec": {"name":"Spec","note":"Problem, stories and decisions for one feature."},
+    "slices": {"name":"Slices","note":"Tickets with acceptance criteria and blocking edges."},
+    "pr": {"name":"PR","note":"The open PR/MR: body, evidence, threads, pipeline."},
+    "catalog": {"name":"Component catalog","note":"The dev-only page with every UI component and its states."},
+    "inventory": {"name":"Process inventory","note":"inventory.json: behaviours and rules of one system, with code evidence."},
+    "comparison": {"name":"Process comparison","note":"judgments.json and report.html: mirrored, deviated, new, dropped, and the decisions made."},
+    "lab": {"name":"UI lab","note":"The project's lab/ folder: scripts, judge, README."},
+    "expectations": {"name":"Lab expectations","note":"What a story must show on screen, written before the build."},
+    "lab-report": {"name":"Lab report","note":"The judge's verdicts, quotes and screenshots."},
+    "enclave": {"name":"Enclave","note":"The enclave/ folder and its sandbox, with no write credential inside."},
+    "finance-settings": {"name":"Finance settings","note":"## Invoicing and ## Taxes in AGENTS.md or the user's memory file."},
+    "time-settings": {"name":"Time tracking settings","note":"## Time tracking in AGENTS.md or the user's memory file."},
+    "time-entries": {"name":"Time entries","note":"Logged hours in the time-tracking system."},
+    "cost-sheet": {"name":"Cost sheet","note":"Extra costs, kept wherever the user's memory says.","given":true},
+    "invoices": {"name":"Invoices","note":"The invoices in the provider's books."},
+    "invoice-pdf": {"name":"Invoice PDF","note":"The archived copy, for people."},
+    "skill-files": {"name":"Skill files","note":"SKILL.md and references of each skill."},
+    "skill-evals": {"name":"Skill evals","note":"evals/suites/<skill>/: routing and task tests."},
+    "skill-map-record": {"name":"Skill map record","note":"skill-map.json: ties, quotes, missing and declined threads."},
+    "look": {"name":"Visual language","note":"languages/<name>/: what each mark means and the files that draw it."},
+    "drawn-page": {"name":"Drawn page","note":"A one-off HTML page a person opens to understand something."}
+  },
+  "skills": {
+    "adr-write": { "seen": "296eb3e0793e",
+      "ties": [
+        {"to":"adrs","does":"writes","what":"adds one record","quote":"authorises one new record, its index line"},
+        {"to":"adrs","does":"reads","what":"checks for an earlier record","quote":"Does it touch an earlier record?"},
+        {"to":"conversation","does":"reads","what":"takes the decision and its reason","quote":"what would reopen it come from the user"}
+      ],
+      "calls": [
+        {"to":"domain-modeling","quote":"use domain-modeling"}
+      ] },
+    "code-review": { "seen": "c2766fe3c48a",
+      "ties": [
+        {"to":"agents-md","does":"reads","what":"finds where specs live","quote":"The issue tracker is described in `AGENTS.md`"},
+        {"to":"spec","does":"reads","what":"checks the change against it","quote":"Look for the originating spec"},
+        {"to":"slices","does":"reads","what":"narrows the spec to one member","quote":"plus the tickets whose `Repo:` is that member"},
+        {"to":"standards","does":"reads","what":"checks the change against them","quote":"When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists"}
+      ],
+      "calls": [] },
+    "component-catalog": { "seen": "90213ca47afd",
+      "ties": [
+        {"to":"catalog","does":"writes","what":"builds the page","quote":"Build the page"},
+        {"to":"catalog","does":"reads","what":"updates the existing one","quote":"If one exists, update it; never add a second"},
+        {"to":"agents-md","does":"writes","what":"adds the check-the-catalog line","quote":"Add to `AGENTS.md`"},
+        {"to":"standards","does":"reads","what":"renders from the documented UI rules","quote":"If the project documents a design system or UI conventions"}
+      ],
+      "calls": [
+        {"to":"design:design-system","quote":"use design:design-system"}
+      ] },
+    "count-working-days": { "seen": "0ce6c42f3c8a",
+      "ties": [],
+      "calls": [] },
+    "diagnosing-bugs": { "seen": "1f5fd51550d6",
+      "ties": [
+        {"to":"glossary","does":"reads","what":"learns the modules","quote":"read `GLOSSARY.md` (if it exists)"},
+        {"to":"adrs","does":"reads","what":"checks decisions in the area","quote":"check ADRs in the area you're touching"},
+        {"to":"pr","does":"writes","what":"states the cause that proved right","quote":"is stated in the commit / PR message"}
+      ],
+      "calls": [] },
+    "explainer": { "seen": "8cc03b2eba60",
+      "ties": [
+        {"to":"drawn-page","does":"writes","what":"draws it","quote":"`explainer-<topic>.html`"}
+      ],
+      "calls": [
+        {"to":"layman-terms","quote":"use layman-terms"}
+      ] },
+    "grill-me": { "seen": "3761d0dda687",
+      "ties": [
+        {"to":"conversation","does":"writes","what":"settles the open decisions","quote":"until we reach a shared understanding"}
+      ],
+      "calls": [] },
+    "implement-spec": { "seen": "0102b3bbae2e",
+      "ties": [
+        {"to":"agents-md","does":"reads","what":"finds and closes work","quote":"The issue tracker is described in `AGENTS.md`"},
+        {"to":"spec","does":"reads","what":"builds all of it","quote":"Read the spec and slices"},
+        {"to":"slices","does":"reads","what":"works the task graph","quote":"They are a **task graph** with blocking relationships"},
+        {"to":"slices","does":"writes","what":"resolves each one","quote":"resolve each slice the way the issue tracker closes work"},
+        {"to":"pr","does":"writes","what":"opens it, posts the results","quote":"open a draft PR after the first merge"}
+      ],
+      "calls": [
+        {"to":"tdd","quote":"calls the Skill tool with `tdd`"},
+        {"to":"code-review","quote":"call the Skill tool with `code-review`"},
+        {"to":"pr-keeper","quote":"rewrite its body with `pr-keeper`"},
+        {"to":"to-spec","quote":"Implement the result of /to-spec"},
+        {"to":"to-slices","quote":"and /to-slices in code"}
+      ] },
+    "invoice": { "seen": "eb80190e80f6",
+      "ties": [
+        {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
+        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `time-tracker` skill"},
+        {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
+        {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
+        {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
+        {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
+      ],
+      "calls": [
+        {"to":"time-tracker","quote":"through the `time-tracker` skill"},
+        {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
+        {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
+      ] },
+    "layman-terms": { "seen": "de04f6e1209e",
+      "ties": [
+        {"to":"conversation","does":"writes","what":"answers in plain words","quote":"The mode lasts for the conversation"}
+      ],
+      "calls": [
+        {"to":"explainer","quote":"use explainer"}
+      ] },
+    "pr-keeper": { "seen": "019552a1be8f",
+      "ties": [
+        {"to":"pr","does":"reads","what":"works out claim, proof, doubts","quote":"read the body, the linked issue, all threads","in":"references/check.md"},
+        {"to":"pr","does":"writes","what":"writes the body, answers threads","quote":"Push and open the PR only when the user asked","in":"references/open.md"},
+        {"to":"spec","does":"reads","what":"compares the diff with it","quote":"compare the diff with the issue or spec","in":"references/open.md"},
+        {"to":"glossary","does":"reads","what":"uses its words","quote":"Use the project's own words (`GLOSSARY.md`)","in":"references/open.md"},
+        {"to":"agents-md","does":"reads","what":"covers hub and members","quote":"In a hub (`## Repos` in `AGENTS.md`)"}
+      ],
+      "calls": [
+        {"to":"code-review","quote":"Not for reviewing code; use code-review"}
+      ] },
+    "process-compare": { "seen": "44efb82a9a82",
+      "ties": [
+        {"to":"inventory","does":"reads","what":"needs one per side","quote":"Find an `inventory.json` for each"},
+        {"to":"adrs","does":"reads","what":"looks for a recorded decision","quote":"Search ADRs, specs, issues"},
+        {"to":"spec","does":"reads","what":"looks for a recorded decision","quote":"Search ADRs, specs, issues"},
+        {"to":"comparison","does":"writes","what":"writes the verdicts","quote":"Write `judgments.json`"},
+        {"to":"comparison","does":"reads","what":"walks its open items","quote":"walk the open items one at a time"}
+      ],
+      "calls": [
+        {"to":"process-crawler","quote":"offer `process-crawler`"}
+      ] },
+    "process-crawler": { "seen": "d5d8b804112f",
+      "ties": [
+        {"to":"inventory","does":"writes","what":"records behaviours and rules","quote":"Then write `inventory.json`"},
+        {"to":"adrs","does":"reads","what":"leads on where to look","quote":"Docs, ADRs, manuals, tickets and interviews are leads"}
+      ],
+      "calls": [
+        {"to":"process-compare","quote":"hand over to `process-compare`"}
+      ] },
+    "project-enclave": { "seen": "edbfc221a67c",
+      "ties": [
+        {"to":"enclave","does":"writes","what":"builds folder and sandbox","quote":"authorises writing an `enclave/` folder"},
+        {"to":"enclave","does":"reads","what":"updates it in place","quote":"An existing `enclave/enclave.toml` means an update"},
+        {"to":"agents-md","does":"reads","what":"learns the project","quote":"`AGENTS.md`/`CLAUDE.md`, `.gitmodules`"}
+      ],
+      "calls": [
+        {"to":"ui-lab-setup","quote":"use ui-lab-setup"}
+      ] },
+    "prove-wrong": { "seen": "a1c4a65a532d",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"takes the claims from it","quote":"(the quoted text, else your last answer)"},
+        {"to":"conversation","does":"writes","what":"a verdict per claim","quote":"labels each claim with one of"}
+      ],
+      "calls": [] },
+    "repo-kick-off": { "seen": "5805c2bbc97b",
+      "ties": [
+        {"to":"agents-md","does":"writes","what":"writes it from the interview","quote":"`AGENTS.md` is the source of truth; everything else points at it"},
+        {"to":"agents-md","does":"reads","what":"merges into an existing one","quote":"If `AGENTS.md` exists, merge into it"},
+        {"to":"glossary","does":"writes","what":"creates it from the user's terms","quote":"create it from the terms the user gave"},
+        {"to":"adrs","does":"writes","what":"creates the folder","quote":"One line pointing at `docs/adr/`; create it"},
+        {"to":"standards","does":"reads","what":"points at them","quote":"Where conventions already live","in":"references/solo.md"},
+        {"to":"known-failures","does":"writes","what":"creates it if wanted","quote":"A known-failures file, only if the user wants one","in":"references/solo.md"}
+      ],
+      "calls": [
+        {"to":"skill-shaper","quote":"Write starter skills with `skill-shaper`"}
+      ] },
+    "retrace": { "seen": "6c4666460122",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"every step must be in it","quote":"must match something in this conversation"},
+        {"to":"conversation","does":"writes","what":"tells the path","quote":"Open with the one observation or judgement"}
+      ],
+      "calls": [
+        {"to":"layman-terms","quote":"use layman-terms"}
+      ] },
+    "setup-finance": { "seen": "be444f52199c",
+      "ties": [
+        {"to":"finance-settings","does":"writes","what":"one section per skill","quote":"Writes one section per configurable finance skill"}
+      ],
+      "calls": [
+        {"to":"invoice","quote":"| `invoice` | `## Invoicing` |"}
+      ] },
+    "setup-productivity": { "seen": "b67fbae57241",
+      "ties": [
+        {"to":"time-settings","does":"writes","what":"one section per skill","quote":"Writes one section per configurable productivity skill"}
+      ],
+      "calls": [
+        {"to":"time-tracker","quote":"| `time-tracker` | `## Time tracking` |"}
+      ] },
+    "show-me": { "seen": "2684502e52a9",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"draws its topic","quote":"the current topic of conversation visually"},
+        {"to":"agents-md","does":"reads","what":"labels each repo","quote":"If `AGENTS.md` lists member repos (a hub)"},
+        {"to":"drawn-page","does":"writes","what":"writes one when Mermaid is not enough","quote":"write one focused HTML file"}
+      ],
+      "calls": [] },
+    "skill-mapper": { "seen": "eafe39718a1e",
+      "ties": [
+        {"to":"skill-files","does":"reads","what":"reads them whole","quote":"Read every listed skill's body and its references"},
+        {"to":"skill-map-record","does":"writes","what":"fills the entries","quote":"The record is `skill-map.json`"},
+        {"to":"skill-map-record","does":"reads","what":"knows what changed and was declined","quote":"this is how the next run knows what to skip"},
+        {"to":"look","does":"reads","what":"draws with it","quote":"then draws with the `visual-language` skill"},
+        {"to":"drawn-page","does":"writes","what":"draws the map","quote":"`map.mjs draw <page.html>`"}
+      ],
+      "calls": [
+        {"to":"skill-shaper","quote":"use skill-shaper"},
+        {"to":"visual-language","quote":"draws with the `visual-language` skill"}
+      ] },
+    "skill-shaper": { "seen": "97851aa9a12a",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"answers from evidence","quote":"Answer from evidence first: the conversation"},
+        {"to":"skill-files","does":"reads","what":"looks for overlap","quote":"the skills your harness lists"},
+        {"to":"skill-files","does":"writes","what":"creates or reshapes one","quote":"Creates a new agent skill or reshapes one"},
+        {"to":"skill-evals","does":"writes","what":"adds the test cases","quote":"add them there and compare old and new"},
+        {"to":"skill-evals","does":"reads","what":"runs old against new","quote":"compare old and new on a weaker model"}
+      ],
+      "calls": [
+        {"to":"grilling","quote":"with the `grilling` skill"},
+        {"to":"grill-me","quote":"(what `/grill-me` runs)"}
+      ] },
+    "time-tracker": { "seen": "e9b153f3767f",
+      "ties": [
+        {"to":"time-settings","does":"reads","what":"finds the provider","quote":"Read the `## Time tracking` section"},
+        {"to":"time-entries","does":"reads","what":"shows and totals","quote":"Safe to run freely, in any number"},
+        {"to":"time-entries","does":"writes","what":"logs, edits, deletes","quote":"Every write (log, edit, delete, request)"}
+      ],
+      "calls": [
+        {"to":"setup-productivity","quote":"`setup-productivity`. Do not improvise"},
+        {"to":"invoice","quote":"Not for invoicing; use invoice"}
+      ] },
+    "to-slices": { "seen": "a66de34799ac",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"works from it","quote":"already in the conversation context"},
+        {"to":"spec","does":"reads","what":"breaks it up","quote":"(a spec path, an issue number or URL)"},
+        {"to":"agents-md","does":"reads","what":"publishes there","quote":"are described in `AGENTS.md` (`## Issue tracker`)"},
+        {"to":"glossary","does":"reads","what":"uses its words","quote":"domain glossary vocabulary"},
+        {"to":"adrs","does":"reads","what":"respects them","quote":"respect ADRs in the area"},
+        {"to":"slices","does":"writes","what":"publishes them","quote":"Publish the approved slices"}
+      ],
+      "calls": [] },
+    "to-spec": { "seen": "0380d2bf8227",
+      "ties": [
+        {"to":"conversation","does":"reads","what":"turns it into the spec","quote":"takes the current conversation context"},
+        {"to":"agents-md","does":"reads","what":"publishes there","quote":"are described in `AGENTS.md` (`## Issue tracker`)"},
+        {"to":"glossary","does":"reads","what":"uses its words","quote":"domain glossary vocabulary"},
+        {"to":"adrs","does":"reads","what":"respects them","quote":"respect any ADRs in the area"},
+        {"to":"spec","does":"writes","what":"publishes it","quote":"publish it to the project issue tracker"}
+      ],
+      "calls": [] },
+    "ui-lab": { "seen": "d6e0b4027281",
+      "ties": [
+        {"to":"lab","does":"reads","what":"runs its commands","quote":"`lab/README.md` has its commands"},
+        {"to":"spec","does":"reads","what":"takes the acceptance criteria","quote":"Write it from the spec's or issue's acceptance criteria"},
+        {"to":"glossary","does":"reads","what":"uses the UI's words","quote":"(the project glossary)"},
+        {"to":"expectations","does":"writes","what":"sets the bar before the build","quote":"authorises writing expectations"},
+        {"to":"expectations","does":"reads","what":"never loosens them","quote":"never loosen an expectation"},
+        {"to":"lab-report","does":"writes","what":"runs the judge","quote":"`just lab test <N>`"},
+        {"to":"lab-report","does":"reads","what":"fixes what failed","quote":"read the check, its quote and its screen"}
+      ],
+      "calls": [
+        {"to":"ui-lab-setup","quote":"use ui-lab-setup"}
+      ] },
+    "ui-lab-setup": { "seen": "2cbd7dd6b610",
+      "ties": [
+        {"to":"lab","does":"writes","what":"builds it","quote":"authorises writing a `lab/` folder"},
+        {"to":"expectations","does":"writes","what":"a smoke file with a canary","quote":"A smoke expectations file with"},
+        {"to":"expectations","does":"reads","what":"its judge works from them","quote":"`expectations.md` in this folder: what to do","in":"assets/judge/PROMPT.md"},
+        {"to":"lab-report","does":"writes","what":"its judge's results","quote":"Write `results.json` in this folder","in":"assets/judge/PROMPT.md"},
+        {"to":"enclave","does":"reads","what":"runs the judge as a container inside one","quote":"Inside an sbx sandbox (a `project-enclave`"}
+      ],
+      "calls": [
+        {"to":"ui-lab","quote":"is the `ui-lab` skill"},
+        {"to":"project-enclave","quote":"(a `project-enclave`"}
+      ] },
+    "visual-language": { "seen": "1fa0b525dc17",
+      "ties": [
+        {"to":"look","does":"reads","what":"draws from its files","quote":"Read its `LANGUAGE.md` and inline its files"},
+        {"to":"look","does":"writes","what":"records the user's taste","quote":"propose the smallest edit to `LANGUAGE.md`"}
+      ],
+      "calls": [
+        {"to":"explainer","quote":"use explainer"}
+      ] }
+  },
+  "absent": {
+    "domain-modeling": "Named by adr-write as the home for glossary work. Nothing here takes that work.",
+    "design:design-system": "Named by component-catalog for audits. From the design plugin.",
+    "tdd": "Named by implement-spec, which writes the test first itself without it.",
+    "grilling": "Named by skill-shaper, which asks in one message without it. The grill-me here is self-contained and does not run it."
+  },
+  "missing": [
+    {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Explainer pages would look like the user's other pages. Today explainer says to pick a distinct look each time, which contradicts visual-language."},
+    {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"The verifier could run the approved lab expectations instead of making up its own check of each UI criterion. Today they are written before the build and implement-spec doesn't know they exist."},
+    {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs."},
+    {"from":"conversation","to":"glossary","title":"New words never reach the glossary","why":"Five skills would keep using the words the project uses now. Today repo-kick-off creates the glossary once and nothing adds to it."},
+    {"from":"conversation","to":"standards","title":"Your corrections never become rules","why":"code-review would catch what you already corrected once in chat. Today nothing here writes to the standards."},
+    {"from":"enclave","to":"pr-keeper","title":"Replies can't leave an enclave","why":"PR work would go through enclave-request. Today pr-keeper must post with reply.py, which writes through gh or glab, and the enclave blocks exactly that."},
+    {"from":"skill-map-record","to":"skill-shaper","title":"New skills are shaped without the map","why":"skill-shaper asks what a skill leaves and who reads it; the map already answers that, with quotes and the declined ideas."}
+  ],
+  "declined": [],
+  "layout": {"a:conversation":[795,728],"a:agents-md":[731,461],"a:glossary":[338,621],"a:adrs":[702,371],"a:standards":[537,674],"a:known-failures":[1058,670],"a:spec":[568,397],"a:slices":[432,746],"a:pr":[602,310],"a:catalog":[157,262],"a:inventory":[1096,223],"a:comparison":[714,121],"a:lab":[52,627],"a:expectations":[199,699],"a:lab-report":[74,360],"a:enclave":[488,264],"a:finance-settings":[1139,383],"a:time-settings":[1101,498],"a:time-entries":[1427,375],"a:cost-sheet":[1230,737],"a:invoices":[1254,313],"a:invoice-pdf":[1388,497],"a:skill-files":[546,821],"a:skill-evals":[772,868],"a:skill-map-record":[334,331],"a:look":[552,192],"a:drawn-page":[376,437],"s:explainer":[871,392],"s:grill-me":[880,926],"s:layman-terms":[923,799],"s:retrace":[1016,751],"s:visual-language":[806,211],"s:adr-write":[887,465],"s:code-review":[650,615],"s:component-catalog":[409,384],"s:diagnosing-bugs":[422,491],"s:implement-spec":[553,573],"s:pr-keeper":[578,484],"s:process-compare":[859,263],"s:process-crawler":[973,325],"s:project-enclave":[345,204],"s:repo-kick-off":[806,604],"s:show-me":[495,616],"s:to-slices":[612,733],"s:to-spec":[695,541],"s:ui-lab":[124,512],"s:ui-lab-setup":[251,497],"s:count-working-days":[1360,793],"s:invoice":[1252,556],"s:setup-finance":[1066,601],"s:prove-wrong":[936,556],"s:skill-shaper":[734,660],"s:setup-productivity":[1352,611],"s:time-tracker":[1274,440],"s:domain-modeling":[973,159],"s:design:design-system":[310,813],"s:tdd":[684,804],"s:grilling":[348,268],"s:skill-mapper":[488,531]}
+}

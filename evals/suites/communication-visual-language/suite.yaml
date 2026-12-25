@@ -1,0 +1,13 @@
+description: communication/visual-language - the shared look, on a three-part system to draw
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+defaults:
+  skills: [communication/visual-language, communication/explainer, communication/layman-terms]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    README.md: |
+      # orders
+      The shop writes each order to the `orders` table. The packer reads `orders` and writes `parcels`.
+      Nothing reads `parcels` yet.

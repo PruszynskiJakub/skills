@@ -1,0 +1,20 @@
+- description: asking how the skills fit together loads the skill
+  turns: [How do the skills in this repo fit together as a system?]
+  expect:
+    skill: skill-mapper
+
+- description: asking for gaps between skills, without the word map, loads the skill
+  turns: [Which of my skills don't connect to anything, and what is missing between them?]
+  expect:
+    skill: skill-mapper
+
+- description: near miss - making one skill goes to skill-shaper
+  turns: [Make me a skill that converts currencies.]
+  expect:
+    skill: skill-shaper
+    noSkill: skill-mapper
+
+- description: near miss - drawing what one skill does is not a map of the collection
+  turns: [Draw me a diagram of what the plan-trip skill does, step by step.]
+  expect:
+    noSkill: skill-mapper

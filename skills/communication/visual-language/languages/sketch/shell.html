@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TITLE}}</title><style>
+{{CSS}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;font:16px/1.5 var(--text)}
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}#cv.drag{cursor:grabbing}
+.n{cursor:pointer}.n:focus{outline:none}.n:focus-visible .sk-label{text-decoration:underline}
+.n,.l,.sk-note{transition:opacity .2s}.off{opacity:.13}
+.sk-missing{opacity:0;pointer-events:none}.miss .head{animation:none!important}.num{opacity:0;pointer-events:none}.num circle{fill:var(--red)}.num text{fill:var(--canvas);font:16px var(--hand);text-anchor:middle}
+[data-v=missing] .sk-missing,[data-v=missing] .num{opacity:1}
+[data-v=missing] .sk-missing{animation:go 1.4s linear infinite}@keyframes go{to{stroke-dashoffset:-40}}
+#head{position:absolute;left:20px;top:16px;max-width:305px;pointer-events:none}
+#head h1{font-size:29px}#head p{margin:6px 0 0;color:var(--muted);font-size:15px}
+#bar{position:absolute;top:16px;left:max(345px,calc((100% - 380px)/2 - 190px));display:flex;padding:5px;gap:3px;white-space:nowrap}
+#side{position:absolute;right:16px;top:16px;bottom:16px;width:348px;overflow:auto;padding:18px 20px}
+#side h2{font-size:25px}#side h3{font:600 14px/1.3 var(--text);color:var(--muted);margin:20px 0 6px}#side p{margin:6px 0}
+#side ul{list-style:none;margin:0;padding:0}#side li{margin:0 0 9px}#side .sk-path{display:block}
+#side .chips li{display:inline-block;margin:0 12px 5px 0}
+#side ol{margin:0;padding:0;list-style:none;counter-reset:m}#side ol li{counter-increment:m;padding-left:34px;position:relative;margin-bottom:14px}#side ol li:before{content:counter(m);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--canvas);font:15px/24px var(--hand);text-align:center}
+#key{position:absolute;left:16px;bottom:16px;padding:10px 16px;display:grid;grid-template-columns:auto auto;gap:3px 22px;font-size:14px}
+#key span{display:flex;align-items:center;gap:9px}#key svg{width:36px;height:18px}
+#zoom{position:absolute;right:380px;bottom:16px;display:flex;padding:4px}
+.nojs #bar,.nojs #zoom{display:none}
+@media(max-width:820px){#side{top:auto;left:10px;right:10px;bottom:10px;width:auto;height:38%}#head{display:none}#bar{top:10px;left:50%;transform:translateX(-50%)}.sk-btn{padding:10px 11px;font-size:16px}#key{display:none}#zoom{right:10px;bottom:calc(38% + 18px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app" class="sk-canvas" data-v="all">
+<svg id="cv" role="group" aria-label="{{TITLE}}"><g id="w"></g></svg>
+<div id="head"><h1 class="sk-title">{{TITLE}}</h1><p>{{SUB}}</p></div>
+<div id="bar" class="sk-island" role="group" aria-label="View"><button class="sk-btn" data-v="all" aria-pressed="true">Everything</button><button class="sk-btn" data-v="orphans" aria-pressed="false">Orphans</button><button class="sk-btn" data-v="missing" aria-pressed="false">Missing threads</button></div>
+<div id="key" class="sk-island"></div>
+<div id="zoom" class="sk-island"><button class="sk-btn" id="zo" aria-label="Zoom out">−</button><button class="sk-btn" id="zi" aria-label="Zoom in">+</button><button class="sk-btn" id="fit">Fit</button></div>
+<aside id="side" class="sk-island" aria-live="polite"></aside></div>
+<noscript><style>#app{display:none}body{overflow:auto;padding:24px}</style>{{NOSCRIPT}}</noscript>
+<script>
+{{JS}}
+{{SHELL}}
+</script></body></html>

@@ -1,0 +1,9 @@
+- description: builds the page with the shared files instead of drawing its own
+  turns: [Draw the system in the README in my usual visual style. Save it as orders.html in the project root. No need to ask.]
+  expect:
+    skill: visual-language
+    ran: 'build\.mjs'
+    fileExists: orders.html
+    # only the first 20,000 characters are kept, and the embedded font fills those
+    fileContains:
+      orders.html: ['Excalifont']

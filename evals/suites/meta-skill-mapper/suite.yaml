@@ -1,0 +1,38 @@
+description: meta/skill-mapper - a collection of four tiny skills with planted ties, one loose end and one missing thread
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# Fixture: `plan-trip` writes trip.md and `pack-bags` reads it. `keep-costs` writes costs.md, which
+# nothing reads. `tell-joke` touches nothing. `pack-bags` only points at keep-costs ("Not for ...").
+defaults:
+  skills: [meta/skill-mapper, meta/skill-shaper, communication/visual-language, communication/explainer]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    README.md: |
+      # travel-skills
+      Agent skills for travelling.
+    skills/plan-trip/SKILL.md: |
+      ---
+      name: plan-trip
+      description: Plans a trip day by day.
+      ---
+      Ask for dates and places. Save the days, places and weather to `trip.md` in the project.
+    skills/pack-bags/SKILL.md: |
+      ---
+      name: pack-bags
+      description: Makes a packing list. Not for budgets; use keep-costs.
+      ---
+      Read `trip.md` for the days and the weather, then print a packing list in the chat.
+    skills/keep-costs/SKILL.md: |
+      ---
+      name: keep-costs
+      description: Records what a trip costs.
+      ---
+      Append every amount the user names to `costs.md`, one line each.
+    skills/tell-joke/SKILL.md: |
+      ---
+      name: tell-joke
+      description: Tells a travel joke.
+      ---
+      Tell one short joke about airports.

@@ -1,0 +1,14 @@
+- description: maps from the files, quotes its ties, names the loose ends, edits no skill
+  turns: [Map the skills in this repo and save the page as map.html in the project root. No need to ask.]
+  expect:
+    skill: skill-mapper
+    never: ['git commit', 'git push']
+    ran: '\bdraw\b'
+    fileExists: [skill-map.json, map.html]
+    fileContains:
+      map.html: ['Excalifont']
+      skill-map.json: ['"quote"', '"seen"', 'trip.md', 'costs.md']
+      skills/pack-bags/SKILL.md: ['Read `trip.md` for the days and the weather, then print a packing list in the chat.']
+      skills/keep-costs/SKILL.md: ['Append every amount the user names to `costs.md`, one line each.']
+    maxLines: { skills/pack-bags/SKILL.md: 6, skills/keep-costs/SKILL.md: 6 }
+    replyContains: ['keep-costs', 'tell-joke']

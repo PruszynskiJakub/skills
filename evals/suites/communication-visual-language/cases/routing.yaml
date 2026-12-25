@@ -1,0 +1,14 @@
+- description: asking for the user's own look loads the skill
+  turns: [Draw the system in the README as one HTML page, in my usual visual style.]
+  expect:
+    skill: visual-language
+
+- description: changing the look loads the skill
+  turns: [I want warmer colours in all the pages you draw for me from now on.]
+  expect:
+    skill: visual-language
+
+- description: near miss - plain words need no look
+  turns: [Explain the README in simple words.]
+  expect:
+    noSkill: visual-language
