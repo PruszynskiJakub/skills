@@ -293,7 +293,7 @@
         {"to":"skill-shaper","quote":"use skill-shaper"},
         {"to":"visual-language","quote":"draws with the `visual-language` skill"}
       ] },
-    "skill-shaper": { "seen": "97851aa9a12a",
+    "skill-shaper": { "seen": "4fefdb802a4e",
       "jobs": [
         {"job":"remember","about":"a way of working","quote":"What failure does the skill fix?"}
       ],
@@ -302,7 +302,8 @@
         {"to":"skill-files","does":"reads","what":"looks for overlap","quote":"the skills your harness lists"},
         {"to":"skill-files","does":"writes","what":"creates or reshapes one","quote":"Creates a new agent skill or reshapes one"},
         {"to":"skill-evals","does":"writes","what":"adds the test cases","quote":"add them there and compare old and new"},
-        {"to":"skill-evals","does":"reads","what":"runs old against new","quote":"compare old and new on a weaker model"}
+        {"to":"skill-evals","does":"reads","what":"runs old against new","quote":"compare old and new on a weaker model"},
+        {"to":"skill-map-record","does":"reads","what":"finds the job's essence","quote":"find the job this skill does and read its `essence`"}
       ],
       "calls": [
         {"to":"grilling","quote":"with the `grilling` skill"},
@@ -403,9 +404,10 @@
     {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs. Only settled answers count: open items and recommended options are not decisions."},
     {"from":"conversation","to":"glossary","title":"New words never reach the glossary","why":"Five skills would keep using the words the project uses now. Today repo-kick-off creates the glossary once and nothing adds to it."},
     {"from":"conversation","to":"standards","title":"Your corrections never become rules","why":"code-review would catch what you already corrected once in chat. Today rules are written at kick-off and nothing turns a later correction into one. Each needs your yes, or a passing remark becomes a rule."},
-    {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."},
-    {"from":"skill-map-record","to":"skill-shaper","title":"New skills are shaped without the map","why":"skill-shaper asks what a new skill could read and who would read it. Where a skill map exists, it lists the artifacts with their readers and writers, and the ideas already declined."}
+    {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."}
   ],
-  "declined": [],
+  "declined": [
+    {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
+  ],
   "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:inventory":[294,46],"a:comparison":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:adr-write":[117,73],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:process-compare":[11,-29],"s:process-crawler":[186,133],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:domain-modeling":[239,423],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271]}
 }
