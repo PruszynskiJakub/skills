@@ -8,6 +8,11 @@
   expect:
     skill: skill-mapper
 
+- description: asking to organise the skills loads the skill
+  turns: [I have too many skills in this repo. What is each one really for, and how should I organise them?]
+  expect:
+    skill: skill-mapper
+
 - description: near miss - making one skill goes to skill-shaper
   turns: [Make me a skill that converts currencies.]
   expect:

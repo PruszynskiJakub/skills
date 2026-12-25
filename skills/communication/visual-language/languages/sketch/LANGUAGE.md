@@ -24,8 +24,9 @@ node <this folder>/build.mjs data.json page.html
 - `from` is always the actor and `to` the thing, for `reads` too; the build turns the arrow round. `calls` joins any two.
 - `label` is a condition or a few words along the arrow. `what` and `source` show in the side panel.
 - `fleeting: true` on a thing that disappears; `given: true` on one that comes from outside, so having no writer is normal.
+- `groups` at the top (`{ "id", "name", "note", "details": [{ "title", "text" }] }`) and on nodes (`{ "id", "about", "quote", "source" }`) add a view that lists every node in full under each of its groups; clicking a group opens its note. `words.groups` names it.
 - `"singles": true` at the top also curls an actor with only one tie. For maps where a single tie is worth noticing; in a plain flow it reads as a fault.
-- `x` and `y` on every node fix the layout, for a flow with an obvious order. Otherwise the build finds one; `--layout file.json` keeps it between builds.
+- `x` and `y` on every node fix the layout, for a flow with an obvious order. Then nothing moves by itself. Otherwise the build finds one and the page is alive: links pull, the rest pushes apart, and a Forces panel tunes it; `--layout file.json` keeps it between builds.
 - The build works out what hangs loose and prints it. Read that list: it is either a finding or a link you forgot.
 
 ## Draw anything else
@@ -62,3 +63,5 @@ Arrows follow the information: a write points at the thing, a read points at the
 - 2026-12-25. Liked: artifacts kept apart from skills, artifacts as knots and skills as strings, showing what reads and writes, hunting for missing threads.
 - 2026-12-25. Rejected: an indigo cloth page with stitched lines, solid circles and boxed labels; a map that left out orphans. Asked for instead: "sth of mixed obsidian and excalidraw".
 - 2026-12-25. The redrawn skill map, on a dotted canvas with handwriting, violet things and orange actors: "It feels awesome".
+- 2026-12-25. A group that named some members in small grey text after "also": rejected, "list everything instead".
+- 2026-12-25. A frozen map with lines under the names: "Let's support gravitational force like in obsidian so we can make it a bit more readable".

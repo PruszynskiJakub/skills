@@ -7,7 +7,7 @@
     fileExists: [skill-map.json, map.html]
     fileContains:
       map.html: ['Excalifont']
-      skill-map.json: ['"quote"', '"seen"', 'trip.md', 'costs.md']
+      skill-map.json: ['"quote"', '"job"', '"seen"', 'trip.md', 'costs.md']
       skills/pack-bags/SKILL.md: ['Read `trip.md` for the days and the weather, then print a packing list in the chat.']
       skills/keep-costs/SKILL.md: ['Append every amount the user names to `costs.md`, one line each.']
     maxLines: { skills/pack-bags/SKILL.md: 6, skills/keep-costs/SKILL.md: 6 }
