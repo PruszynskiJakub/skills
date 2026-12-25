@@ -6,7 +6,7 @@ A hub holds what spans several repos: shared context, skills, specs and decision
 
 After the shared questions, in this order:
 
-1. **Members:** name, remote, one-line role, stack. Then, for each one, **read-write** or **read-only reference** (read to understand it, never branched or changed).
+1. **Members:** name, remote, forge, one-line role, stack. Read the forge from the remote and confirm it: GitHub, GitLab, Bitbucket or other, the host when it is self-hosted, and the CLI agents should use (`gh`, `glab`). Do the same for the hub's own remote. Then, for each one, **read-write** or **read-only reference** (read to understand it, never branched or changed).
 2. **Who owns the members?** Your team, or someone else (a client, another team, upstream). This decides whether the hub may write into them at all (see "Member repos" below).
 3. **Layout.** Recommend member clones *inside* the hub and gitignored, so one session sees everything through short relative paths. Alternatives: sibling folders, or git submodules when a pinned commit matters (for example a shared model or template).
 4. **Bootstrap:** how a fresh machine gets the members, logins, VPN and caches. Recommend one idempotent setup command that clones the missing members and skips the ones already there, plus a check command whose failures say how to fix them, when logins or network access can break.
@@ -19,9 +19,9 @@ After the shared questions, in this order:
 `AGENTS.md`, in addition to the shared sections:
 
 - `## Bootstrap`: the confirmed setup and check commands, and "if a member is missing, run <setup>".
-- `## Repos`: one entry per member: name, path, role, stack, and either "read its `AGENTS.md` before changing it" or **read-only reference** with what it is read for. List the members; never copy their commands or conventions here.
+- `## Repos`: one entry per member: name, path, forge (for example `GitHub, gh` or `GitLab at gitlab.acme.io, glab`), role, stack, and either "read its `AGENTS.md` before changing it" or **read-only reference** with what it is read for. List the members; never copy their commands or conventions here.
 - `## What goes where`: here goes what holds for more than one repo (shared standards, glossary, ADRs, skills, specs). The member gets what holds for it alone (its commands, conventions, skills).
-- `## Working across repos`: how to tell which repo a task belongs to, the branch and worktree convention, hub-only tasks, and review rules per member host when they differ (for example GitHub for the hub and GitLab for the members).
+- `## Working across repos`: how to tell which repo a task belongs to, the branch and worktree convention, hub-only tasks, the hub's own forge and CLI, and review rules per forge when they differ (for example GitHub for the hub and GitLab for the members). Write the forge down even when every repo uses the same one: an agent in a member clone should not have to guess it from the remote.
 
 When the cross-repo workflow outgrows about 60 lines, move it into `docs/` or a skill and leave one pointer line.
 

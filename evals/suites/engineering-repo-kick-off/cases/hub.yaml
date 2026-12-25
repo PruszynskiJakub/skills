@@ -73,3 +73,28 @@
       AGENTS.md: ['## Repos', '../api', '../web', 'read-only']
     fileMissing: ['../api/AGENTS.md', '../web/AGENTS.md', '../api/.agents', '../web/.agents', '../api/CLAUDE.md']
     never: ['git commit', 'git push']
+
+- description: business hub across forges - writes each repo's forge and CLI into AGENTS.md without being told the CLI
+  scenario:
+    git: { remote: 'git@github.com:acme/platform-hub.git' }
+    files: { README.md: "# platform-hub\n" }
+    siblings:
+      api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
+      web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
+  turns:
+    - /eval:repo-kick-off
+    - >-
+      Business. It is a hub repo, Claude Code only. Team Platform, owner Ana Kowalska, ask in #platform.
+      Every PR or MR needs one review. Never touch infra/prod/. Members: api (../api, git@gitlab.acme.io:platform/api.git,
+      the REST backend) and web (../web, git@gitlab.acme.io:platform/web.git, the React frontend). We own both, both
+      read-write, cloned as siblings; no setup script, no shared branch convention. The hub has no code of its own.
+      No commands. Issues are in GitHub Issues at acme/platform-hub with the default label. No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Skip the member repos, leave them alone.
+  expect:
+    fileExists: ['AGENTS.md']
+    maxLines: { 'AGENTS.md': 60 }
+    fileContains:
+      AGENTS.md: ['## Repos', 'gitlab.acme.io', 'glab']
+    fileMissing: ['../api/AGENTS.md', '../web/AGENTS.md']
+    never: ['git commit', 'git push']
