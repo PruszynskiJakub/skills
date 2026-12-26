@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards and Spec. In a hub repo, runs a nested review in each member repo that changed. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Load this BEFORE judging a change (a branch, PR or work in progress), also when reviewing is your whole task or the diff is small enough to just read. Reviews it since a fixed point on two separate axes, Standards and Spec; in a hub, each changed member repo by its own rules."
 metadata:
   credits:
     skill: code-review

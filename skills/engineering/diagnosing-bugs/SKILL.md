@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+description: "Load this BEFORE changing code to fix something broken, failing, flaky or slow, even when the cause looks obvious from reading. Builds a signal that goes red on the bug, proves the cause, then fixes it. Not for a failure that names its own typo."
 metadata:
   credits:
     skill: diagnosing-bugs

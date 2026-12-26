@@ -1,6 +1,6 @@
 ---
 name: pr-keeper
-description: Takes the user's own PRs/MRs from opening to ready to land - writes the body, reports what blocks each one and whose move it is, and settles review comments and failing CI. Load it BEFORE acting on the user's own open change, in any language, even when they never say PR - a reviewer or colleague commented, wants a fix or is owed a reply, CI is red on their branch, or they ask what holds a change up. Not for reviewing code; use code-review.
+description: "Load this BEFORE writing a PR or MR description, opening one, or acting on the user's own open change, even when they never say PR: a reviewer commented or is owed a reply, CI is red, or they ask what holds it up. States claim, proof, doubts and next move. Not for reviewing code; use code-review."
 metadata:
   credits:
     - skill: pr

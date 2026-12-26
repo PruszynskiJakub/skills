@@ -1,7 +1,6 @@
 ---
 name: to-slices
-description: Break a plan, spec, or the current conversation into tracer-bullet slices (tickets), each declaring its blocking edges and the one repo it belongs to, published to the configured tracker. Works in a solo repo or a hub that coordinates several.
-disable-model-invocation: true
+description: "Load this BEFORE building a spec or plan with several parts that can be built and checked on their own, even when the order seems clear. Breaks it into vertical slices (tickets) with blocking edges, in the project's tracker or files; in a hub, one repo per slice. Not for a small change."
 metadata:
   credits:
     skill: to-tickets

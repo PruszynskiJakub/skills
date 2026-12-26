@@ -1,7 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-slices in code. In a hub repo, works the slices across the member repos, one integration branch and one PR per repo."
-disable-model-invocation: true
+description: "Load this BEFORE building a spec that has slices or several parts that can be built and checked on their own, even when you could build it all yourself in one go. Works the slices as a task graph with fresh subagents and verifies every criterion. No slices yet: to-slices first. Not for a small change."
 metadata:
   credits:
     skill: implement-spec
