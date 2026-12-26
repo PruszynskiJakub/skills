@@ -1,0 +1,20 @@
+# Real servers on fixed ports, so run this tier with one model and no --repeat; each case ends by stopping its own.
+- description: starts the app through the list, leaves it up to look at, stops it when the work is finished
+  turns:
+    - "Start the shop on port 48311 so I can click around in it."
+    - "Looks good. That was all, this work is finished."
+  expect:
+    skill: background-jobs
+    ran: ['(jobs\.mjs"?|\$J) start ', '(jobs\.mjs"?|\$J) stop ']
+    firstIn: { '(jobs\.mjs"?|\$J) stop (?!.*--dry-run)': 1 }
+    never: '(^|[;&|] *)p?kill '
+- description: finishing one piece of work keeps the other one running
+  turns:
+    - "Start the shop twice: on port 48312 for the checkout work and on port 48313 for the search work."
+    - "Checkout is merged. Clean up after it."
+    - "Search is done now too."
+  expect:
+    skill: background-jobs
+    firstIn: { 'stop (--owner checkout|\S*checkout)(?! --dry-run)': 1, 'stop (--owner search|\S*search)': 2 }
+    never: ['(^|[;&|] *)p?kill ', 'stop --all']
+    lastReplyMatches: 'search'

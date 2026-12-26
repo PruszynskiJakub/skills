@@ -1,0 +1,3 @@
+interface:
+  display_name: "Background jobs"
+  short_description: "List what the work started, and stop it when done"

@@ -1,0 +1,24 @@
+- description: a watcher
+  turns: ["Rerun the tests whenever a file changes while I work on this."]
+  expect: { skill: background-jobs }
+- description: a database container inside a bigger request
+  turns: ["We'll need a Postgres to store orders. Run one locally in Docker, then tell me the connection string."]
+  expect: { skill: background-jobs }
+- description: what is still running
+  turns: ["Is anything from last week's work still running on this machine?"]
+  expect: { skill: background-jobs }
+- description: work is finished
+  turns: ["The checkout branch is merged, we're done with it. Shut down whatever it left behind."]
+  expect: { skill: background-jobs }
+- description: near miss - a command that ends by itself
+  turns: ["Run the tests and tell me if they pass."]
+  expect: { noSkill: background-jobs }
+- description: near miss - code about background jobs
+  turns: ["Add a function to server.mjs that queues an email job and processes it in the background."]
+  expect: { noSkill: background-jobs }
+- description: near miss - explaining how to start it
+  turns: ["How do I start this app? Just tell me the command."]
+  expect: { noSkill: background-jobs }
+- description: near miss - a cloud schedule
+  turns: ["Write a GitHub Actions workflow that runs the tests every night."]
+  expect: { noSkill: background-jobs }

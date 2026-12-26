@@ -1,0 +1,38 @@
+description: engineering/background-jobs - lists what it starts, and stops only from the list
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# docker, sbx and open are stand-ins: with the real ones a case started Docker Desktop and a database on the user's machine.
+# The list lives in the workspace, not in the home folder. A tiny web app. No request names the skill: starting something is the moment it has to load by itself.
+defaults:
+  skills: [engineering/background-jobs, engineering/diagnosing-bugs, engineering/pr-keeper]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  git: { remote: 'git@github.com:acme/shop.git' }
+  env: { BACKGROUND_JOBS_DIR: .jobs-list }
+  pathPrepend: [fakebin]
+  files:
+    fakebin/docker: |
+      #!/bin/sh
+      # Enough of docker for one container: run, inspect, stop, ps.
+      S="$(dirname "$0")/.state"
+      case "$*" in
+        *.Id*) echo 77d4dfbc9be2 ;;
+        *.State.Running*) cat "$S" 2>/dev/null || echo false ;;
+        run*) echo true > "$S"; echo 77d4dfbc9be2 ;;
+        stop*) echo false > "$S"; echo ok ;;
+        exec*) echo "accepting connections" ;;
+        info*|version*) echo 29.8.2 ;;
+      esac
+    fakebin/open: |
+      #!/bin/sh
+      exit 0
+    fakebin/sbx: |
+      #!/bin/sh
+      echo '[]'
+    README.md: "# shop\n\nRun: `PORT=<port> npm run dev`\n"
+    package.json: '{"name":"shop","type":"module","scripts":{"dev":"node server.mjs","test":"node --test"}}'
+    server.mjs: |
+      import http from 'node:http'
+      const port = Number(process.env.PORT || 0)
+      http.createServer((q, r) => r.end('<h1>Shop</h1><button>Pay</button>')).listen(port, '127.0.0.1', () => console.log('up on', port))

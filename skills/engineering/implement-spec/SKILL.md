@@ -57,7 +57,7 @@ Read `AGENTS.md`. If it has a `## Repos` table, this is a **hub**: the spec and 
 
 9. Do not go on while anything fails. If a criterion is **not verified**, show it to the user, leave its slice open and keep the PR a draft unless they accept it. If a draft PR exists, rewrite its body with `pr-keeper` (keeping the closing references), comment the code review's reports and the step 8 results, with the commit they were run on, and mark it ready for review. Otherwise, resolve each slice the way the issue tracker closes work, and report the integration branch with the step 8 results.
 
-10. Clean up all **implementer subagent** worktrees.
+10. Clean up all **implementer subagent** worktrees. First stop what still runs from them, with `background-jobs` if it is installed: deleting a worktree doesn't stop its servers. This run made those worktrees, so whatever runs from them is its own, listed or not: `add` it and stop it without asking. That covers nothing outside them.
 
 ## Hub mode
 
@@ -70,4 +70,4 @@ Differences from the steps above; everything else stands.
 - **Step 7.** Call `code-review` from the hub, so it runs its nested per-repo review over each integration branch with the hub spec. Fix the findings with one fresh implementer **per repo**, each in its own repo only.
 - **Step 8.** Verify each member repo on its own integration branch, with that repo's own checks. A criterion that spans repos is verified with those branches running together, or reported as not verified.
 - **Step 9.** One draft PR per member repo, from its integration branch, each body written with `pr-keeper` and listing sibling PRs under `Related:`, with the safe merge order taken from the blocking edges. Post the code review's report and step 8 results for that repo on its PR. Resolve slices in the hub's tracker once their repo's PR is merged, not before.
-- **Step 10.** Clean up the worktrees in every member repo.
+- **Step 10.** Clean up in every member repo; each keeps its own list of jobs.
