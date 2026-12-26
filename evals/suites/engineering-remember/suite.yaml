@@ -1,0 +1,15 @@
+description: engineering/remember - notices what was decided, named or corrected, puts it where it will be read, and writes only after a yes
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# The ADR tiers (records, generalization, scaffold) install the skill as the local plugin "eval" and open with
+# /eval:remember. `notice` installs it normally and never asks for anything to be remembered. Assertions read the final filesystem snapshot.
+defaults:
+  skills: [engineering/remember]
+  plugin: true
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  git: { remote: 'git@github.com:acme/shop.git' }
+  files:
+    README.md: "# shop\n"
+    src/flags.ts: "export const flags = { newCheckout: false };\n"

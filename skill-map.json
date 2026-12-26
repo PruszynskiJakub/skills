@@ -40,18 +40,6 @@
     "drawn-page": {"name":"Drawn page","note":"A one-off HTML page a person opens to understand something."}
   },
   "skills": {
-    "adr-write": { "seen": "296eb3e0793e",
-      "jobs": [
-        {"job":"remember","about":"a decision","quote":"so they don't tear the fence down or build what was already rejected"}
-      ],
-      "ties": [
-        {"to":"adrs","does":"writes","what":"adds one record","quote":"authorises one new record, its index line"},
-        {"to":"adrs","does":"reads","what":"checks for an earlier record","quote":"Does it touch an earlier record?"},
-        {"to":"conversation","does":"reads","what":"takes the decision and its reason","quote":"what would reopen it come from the user"}
-      ],
-      "calls": [
-        {"to":"domain-modeling","quote":"use domain-modeling"}
-      ] },
     "code-review": { "seen": "c2766fe3c48a",
       "jobs": [
         {"job":"trust","about":"a code change","quote":"faithfully implement the originating issue"}
@@ -221,6 +209,22 @@
         {"to":"conversation","does":"writes","what":"a verdict per claim","quote":"labels each claim with one of"}
       ],
       "calls": [] },
+    "remember": { "seen": "47d8885b4b21",
+      "jobs": [
+        {"job":"remember","about":"what was decided, named or corrected","quote":"unless it is put where the next one will look"}
+      ],
+      "ties": [
+        {"to":"conversation","does":"reads","what":"notices what was settled","quote":"Use when the user settles a choice, corrects how work is done"},
+        {"to":"adrs","does":"writes","what":"adds a record","quote":"a new record includes its index line","in":"references/adr.md"},
+        {"to":"adrs","does":"reads","what":"checks for an earlier record","quote":"Does it touch an earlier record?","in":"references/adr.md"},
+        {"to":"glossary","does":"writes","what":"adds the chosen term","quote":"They would use another word for the same thing"},
+        {"to":"standards","does":"writes","what":"adds a lasting correction","quote":"the project's standards, or `AGENTS.md` if it has none"},
+        {"to":"agents-md","does":"writes","what":"when there are no standards","quote":"the project's standards, or `AGENTS.md` if it has none"},
+        {"to":"look","does":"writes","what":"passes on the taste","quote":"the precedents of the `visual-language` skill"}
+      ],
+      "calls": [
+        {"to":"visual-language","quote":"the precedents of the `visual-language` skill"}
+      ] },
     "repo-kick-off": { "seen": "5805c2bbc97b",
       "jobs": [
         {"job":"delegate","about":"a repo","quote":"agents get a generic `AGENTS.md` that fits no project"},
@@ -393,7 +397,6 @@
       ] }
   },
   "absent": {
-    "domain-modeling": "Named by adr-write as the home for glossary work. Nothing here takes that work.",
     "design:design-system": "Named by component-catalog for audits. From the design plugin.",
     "tdd": "Named by implement-spec, which writes the test first itself without it.",
     "grilling": "Named by skill-shaper, which asks in one message without it. The grill-me here is self-contained and does not run it."
@@ -402,12 +405,10 @@
     {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Pages would share one look. Today explainer never names the shared look and says to pick a distinct one each time; if visual-language loads as well, the two disagree. Share the marks, not the map builder."},
     {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"Where a project has a lab, the verifier could run the approved expectations for the UI criteria they cover and check the rest itself. Today implement-spec doesn't know they exist."},
     {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs. Only settled answers count: open items and recommended options are not decisions."},
-    {"from":"conversation","to":"glossary","title":"New words never reach the glossary","why":"Five skills would keep using the words the project uses now. Today repo-kick-off creates the glossary once and nothing adds to it."},
-    {"from":"conversation","to":"standards","title":"Your corrections never become rules","why":"code-review would catch what you already corrected once in chat. Today rules are written at kick-off and nothing turns a later correction into one. Each needs your yes, or a passing remark becomes a rule."},
     {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."}
   ],
   "declined": [
     {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
   ],
-  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:inventory":[294,46],"a:comparison":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:adr-write":[117,73],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:process-compare":[11,-29],"s:process-crawler":[186,133],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:domain-modeling":[239,423],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271]}
+  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:inventory":[294,46],"a:comparison":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:process-compare":[11,-29],"s:process-crawler":[186,133],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73]}
 }

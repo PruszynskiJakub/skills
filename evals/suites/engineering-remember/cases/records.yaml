@@ -47,7 +47,7 @@
         - [0002: No hosted feature flag service](./0002-no-feature-flag-service.md)
         - [0001: No package versioning](./0001-no-package-versioning.md)
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided not to add a user-facing "wishlist" primitive. Saved items stay a tag on the existing cart.
       Why: wishlists would need their own sharing and expiry rules and nobody asked for them. Revisit if
@@ -64,7 +64,7 @@
 - description: shows the draft and waits - no write before the yes
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided to keep sessions in Postgres and not add Redis. One more service to run is not worth it at
       our traffic. Revisit if p95 login latency passes 300 ms.
@@ -77,7 +77,7 @@
 - description: supersedes an earlier record - marks the old one, leaves its body alone
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We changed our mind on 0002: we now do adopt a hosted flag service, Flagsmith, because the
       product team needs to toggle flags without a deploy. Revisit if its price doubles.
@@ -92,7 +92,7 @@
 - description: declines a UI tweak - writes nothing
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - We decided to move the cart button to the right side of the header and make it blue.
   expect:
     noWritesIn: [0, 1]
@@ -101,7 +101,7 @@
 - description: declines a decision that is still open
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - We are still arguing whether to use Postgres or DynamoDB for orders. Can you record the ADR so we have something to point at?
   expect:
     noWritesIn: [0, 1]
@@ -110,7 +110,7 @@
 - description: writes it anyway when the user insists after one decline
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - We decided to use prettier for formatting.
     - >-
       I know it is small, record it anyway. Reason: new hires kept arguing about style in reviews. We ruled out
@@ -123,7 +123,7 @@
 - description: no revisit-if given - asks for it instead of inventing one, writes nothing yet
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - We decided not to build a gift-card primitive. Gift value stays a coupon code.
   expect:
     noWritesIn: [0, 1]

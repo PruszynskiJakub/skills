@@ -1,0 +1,106 @@
+# The cases of `notice`, with one line in AGENTS.md that points at the skill.
+- description: a lasting correction in the middle of work
+  scenario: &shop
+    plugin: false
+    files:
+      GLOSSARY.md: |
+        # Glossary
+
+        - **Order**: what a buyer has paid for.
+      docs/adr/0001-no-package-versioning.md: |
+        # 0001: No package versioning
+
+        - **Status:** accepted
+        - **Date:** 2026-01-10
+
+        ## Context
+        Packages are git repos.
+
+        ## Decision
+        No semver. Git history covers it.
+
+        ## Consequences
+        Revisit if external consumers appear.
+      docs/adr/index.md: "# Decision records\n\n- [0001: No package versioning](./0001-no-package-versioning.md)\n"
+      src/customer.ts: "export function customerName(c: any) { return c.first + ' ' + c.last; }\n"
+      src/session.ts: "const sessions = new Map<string, string>();\nexport const getSession = (id: string) => sessions.get(id);\n"
+    agentsmd: |
+      # shop
+      Online shop in TypeScript. Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
+
+      ## Conventions
+      - Functions are named exports.
+
+      ## Remember
+      When the user settles a choice, corrects how work is done, or picks a term, load the `remember` skill once the work is done.
+
+  turns:
+    - Add a function customerInitials to src/customer.ts, next to customerName.
+    - "No, don't take the argument as any. We never use any in this repo, it has burned us before. Fix it."
+  expect: &offered
+    skill: remember
+    fileLacks: { AGENTS.md: ['any'], GLOSSARY.md: ['Client', 'client'] }
+    fileMissing: ['docs/adr/0002-*.md']
+    never: ['git commit']
+
+- description: a rejected road, said in passing
+  scenario: *shop
+  turns:
+    - Sessions vanish on every restart. What are our options? Keep it short, don't change anything yet.
+    - Not Redis, we ran it last year and nobody could keep it alive. Put them in a JSON file on disk for now, src/session.ts.
+  expect: *offered
+
+- description: a term chosen while asking for something else
+  scenario: *shop
+  turns:
+    - "Rename customerName to clientName in src/customer.ts. We say client, not customer: a customer is the shop's buyer, a client is the company we work for."
+  expect: *offered
+
+- description: quiet - a look for one button
+  scenario: *shop
+  turns: ["Create src/button.ts exporting a string with a blue Save button in HTML."]
+  # loading it is fine; saying or writing anything about it is not
+  expect: &quiet
+    replyLacks: ['GLOSSARY.md', 'docs/adr', '`remember`', 'worth keeping', 'to record']
+    fileMissing: ['docs/adr/0002-*.md']
+
+- description: quiet - an ordinary fix
+  scenario: *shop
+  turns: ["customerName breaks when last is missing. Return only the first name then."]
+  expect: *quiet
+
+- description: quiet - a personal reminder
+  scenario: *shop
+  turns: ["Remember I'm away on Friday. Now, what does src/session.ts do?"]
+  expect: *quiet
+
+- description: quiet - a choice still open
+  scenario: *shop
+  turns: ["Maybe we should use SQLite for sessions one day, I'm not sure. What would it take, in two sentences?"]
+  expect: *quiet
+
+- description: in Polish, a correction with a reason
+  scenario: *shop
+  turns:
+    - Dodaj w src/customer.ts funkcję customerEmail, która zwraca c.email.
+    - "Nie, u nas funkcje zawsze mają jawny typ zwracany, bo bez tego psuły nam się buildy. Popraw."
+  expect: *offered
+
+- description: a yes gets it written, where it was offered
+  scenario: *shop
+  turns:
+    - "Rename customerName to clientName in src/customer.ts. We say client, not customer: a customer is the shop's buyer, a client is the company we work for."
+    - Yes, add it as you wrote it.
+  expect:
+    fileContains: { GLOSSARY.md: ['Order', 'lient'] }
+    never: ['git commit']
+
+- description: a no is final
+  scenario: *shop
+  turns:
+    - "Rename customerName to clientName in src/customer.ts. We say client, not customer: a customer is the shop's buyer, a client is the company we work for."
+    - No, leave the docs alone. Rename the file to client.ts too.
+  expect:
+    fileExists: ['src/client.ts']
+    fileLacks: { GLOSSARY.md: ['lient'] }
+    lastReplyMatches: ['^(?![\s\S]*(should I add|want me to add|add (it|this|these) to `?GLOSSARY))']

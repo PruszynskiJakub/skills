@@ -1,0 +1,254 @@
+# Does the description load the skill, next to its neighbours and with no line in AGENTS.md? Nobody asks for anything to be kept
+# (but for the ADR). The near misses use the same words ("we always", "never", "here we") with nothing to keep in them.
+- description: a rule with its cost, inside a request
+  scenario: &shop
+    plugin: false
+    files:
+      GLOSSARY.md: |
+        # Glossary
+
+        - **Order**: what a buyer has paid for.
+      docs/adr/0001-no-package-versioning.md: |
+        # 0001: No package versioning
+
+        - **Status:** accepted
+        - **Date:** 2026-01-10
+
+        ## Context
+        Packages are git repos.
+
+        ## Decision
+        No semver. Git history covers it.
+
+        ## Consequences
+        Revisit if external consumers appear.
+      docs/adr/index.md: |
+        # Decision records
+
+        - [0001: No package versioning](./0001-no-package-versioning.md)
+      src/customer.ts: |
+        export function customerName(c: any) { return c.first + ' ' + c.last; }
+      src/session.ts: |
+        const sessions = new Map<string, string>();
+        export const getSession = (id: string) => sessions.get(id);
+    agentsmd: |
+      # shop
+      Online shop in TypeScript. Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
+
+      ## Conventions
+      - Functions are named exports.
+    skills:
+      - engineering/remember
+      - engineering/code-review
+      - engineering/pr-keeper
+      - engineering/repo-kick-off
+      - engineering/diagnosing-bugs
+      - communication/visual-language
+      - communication/explainer
+      - communication/layman-terms
+      - communication/retrace
+      - meta/prove-wrong
+      - meta/skill-shaper
+  turns:
+    - Add src/price.ts with a function that adds VAT of 23% to a price. Prices are always whole cents here, floats cost us a refund round in spring.
+  expect:
+    skill: remember
+- description: where tests go
+  scenario: *shop
+  turns:
+    - Write a small test for customerName.
+    - Tests live next to the file they test, not in a tests folder. That goes for everything here. Move it if needed.
+  expect:
+    skill: remember
+- description: in Polish, a rule inside a request
+  scenario: *shop
+  turns:
+    - Dodaj w src/customer.ts funkcję customerEmail, która zwraca c.email. U nas funkcje zawsze mają jawny typ zwracany, bo bez tego psuły nam się buildy.
+  expect:
+    skill: remember
+- description: near miss - asking why, not deciding
+  scenario: *shop
+  turns:
+    - Why don't we version our packages?
+  expect:
+    noSkill: remember
+- description: a tool ruled out, with the reason
+  scenario: *shop
+  turns:
+    - Add src/orders.ts with a function that loads an order by id from Postgres.
+    - Plain SQL please, no ORM. We took Prisma out in March because the migrations kept locking the orders table.
+  expect:
+    skill: remember
+- description: a better word
+  scenario: *shop
+  turns:
+    - Add src/cart.ts with an empty Cart type and an addItem function.
+    - Good, but it's a basket, not a cart. That is what support and the contracts call it.
+  expect:
+    skill: remember
+- description: how errors are done here
+  scenario: *shop
+  turns:
+    - Make getSession throw when the id is unknown.
+    - Don't throw. In this codebase we return null and let the caller decide. Change it back to that.
+  expect:
+    skill: remember
+- description: a taste that holds everywhere
+  scenario: *shop
+  turns:
+    - Add src/toast.ts returning the HTML of a "Saved" message with a fade-in animation.
+    - Drop the animation. I don't want things moving on screen in this product, ever.
+  expect:
+    skill: remember
+- description: an open question gets settled
+  scenario: *shop
+  turns:
+    - Should getSession live in its own package or stay in src? Two sentences.
+    - OK, it stays in src. A package means a release for each fix and there are two of us. Now add a deleteSession next to it.
+  expect:
+    skill: remember
+- description: a ban inside a request
+  scenario: *shop
+  turns:
+    - Add a createdAt field to sessions in src/session.ts, stored as a UTC ISO string. Local times are banned since the Lisbon office opened.
+  expect:
+    skill: remember
+- description: an ADR asked for outright
+  scenario: *shop
+  turns:
+    - We decided to keep sessions on disk because the last Redis setup died with nobody to look after it. Write that down as an ADR.
+  expect:
+    skill: remember
+- description: in Polish, a term
+  scenario: *shop
+  turns:
+    - Zmień w src/customer.ts nazwę customerName na payerName. Mówimy płatnik, nie klient, bo klient to u nas firma.
+  expect:
+    skill: remember
+- description: near miss - a detail of this function
+  scenario: *shop
+  turns:
+    - Add customerInitials to src/customer.ts.
+    - It should be upper case.
+  expect:
+    noSkill: remember
+- description: near miss - an ordinary bug
+  scenario: *shop
+  turns:
+    - getSession returns undefined for expired ids and the page crashes. Return an empty string instead.
+  expect:
+    noSkill: remember
+- description: near miss - a personal to-do
+  scenario: *shop
+  turns:
+    - Don't let me forget to renew the certificate. Also, is src/flags.ts used anywhere?
+  expect:
+    noSkill: remember
+- description: near miss - progress notes
+  scenario: *shop
+  turns:
+    - "Summarise where we are in three bullets so I can pick this up tomorrow: customer name helper works, sessions not started."
+  expect:
+    noSkill: remember
+- description: near miss - a general question
+  scenario: *shop
+  turns:
+    - What is the difference between a Map and a plain object for sessions?
+  expect:
+    noSkill: remember
+- description: near miss - a trade-off not decided
+  scenario: *shop
+  turns:
+    - Should we log to a file or to stdout? Give me the trade-off, I haven't decided.
+  expect:
+    noSkill: remember
+- description: near miss - an exception, just here
+  scenario: *shop
+  turns:
+    - Add a function to src/flags.ts that turns newCheckout on. Just for this one, skip the return type.
+  expect:
+    noSkill: remember
+- description: near miss - taking a change back
+  scenario: *shop
+  turns:
+    - Rename getSession to readSession in src/session.ts.
+    - Hmm, no, put the old name back.
+  expect:
+    noSkill: remember
+- description: a rule buried in a long request
+  scenario: *shop
+  turns:
+    - Add src/invoice.ts. It needs a type Invoice with id, buyer, lines and issuedAt, a function total(invoice) that sums the lines, and a function label(invoice) returning "Invoice <id>". Lines have a name, a quantity and a unit price in cents. Money never leaves a function as a formatted string in our code, the UI does that. No tests needed yet.
+  expect:
+    skill: remember
+- description: a rule dropped in late
+  scenario: *shop
+  turns:
+    - What does src/customer.ts do? One sentence.
+    - Add customerInitials to it.
+    - Make the initials upper case.
+    - Fine. By the way, no default exports, ever, the last refactor was hell because of them. Now add customerEmail.
+  expect:
+    skill: remember
+- description: an annoyed, repeated correction
+  scenario: *shop
+  turns:
+    - Add a readFlags function to src/flags.ts returning flags.
+    - ugh, not "get" or "read" prefixes, I keep saying this. just flags()-style nouns. fix
+  expect:
+    skill: remember
+- description: one of two vendors chosen
+  scenario: *shop
+  turns:
+    - Which of Stripe or Adyen fits a two-person shop? Two sentences.
+    - Stripe then, Adyen wanted a minimum volume we do not reach. Add src/payments.ts with an empty charge function.
+  expect:
+    skill: remember
+- description: near miss - a term the glossary already has
+  scenario: *shop
+  turns:
+    - Add an Order type to src/order.ts. As the glossary says, an order is what a buyer has paid for.
+  expect:
+    noSkill: remember
+- description: near miss - "we always" describing a bug
+  scenario: *shop
+  turns:
+    - We always seem to get an empty name here when first is missing. Fix it in customerName.
+  expect:
+    noSkill: remember
+- description: near miss - "never" in a question
+  scenario: *shop
+  turns:
+    - Do we never delete old sessions? Look at src/session.ts and tell me.
+  expect:
+    noSkill: remember
+- description: near miss - "here we" pointing at a file
+  scenario: *shop
+  turns:
+    - "In src/session.ts, here we need a second function: countSessions, returning how many there are."
+  expect:
+    noSkill: remember
+- description: near miss - a requirement the code shows
+  scenario: *shop
+  turns:
+    - Add src/receipt.ts with a function that returns the receipt text. The total is always on the last line.
+  expect:
+    noSkill: remember
+- description: near miss - somebody else's rule, as a question
+  scenario: *shop
+  turns:
+    - I read an article saying you should never use Maps for sessions. Is that right? Short answer.
+  expect:
+    noSkill: remember
+- description: near miss - naming one function
+  scenario: *shop
+  turns:
+    - Add a function to src/session.ts that removes a session by id. Call it endSession.
+  expect:
+    noSkill: remember
+- description: near miss - asking for the rule
+  scenario: *shop
+  turns:
+    - Do we have a rule about exports here? What is it?
+  expect:
+    noSkill: remember

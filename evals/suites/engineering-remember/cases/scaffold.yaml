@@ -3,7 +3,7 @@
     files:
       README.md: "# shop\n"
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided not to build a loyalty-points primitive. Discounts stay as coupon codes. Revisit if
       marketing needs points that expire.

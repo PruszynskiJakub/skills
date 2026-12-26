@@ -36,7 +36,7 @@
         - [0001: No package versioning](./0001-no-package-versioning.md)
       package.json: '{ "name": "shop", "workspaces": ["packages/*"] }'
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided to stay on npm workspaces and not move to pnpm. We tried pnpm and our CI cache restore got
       slower, and two build scripts depend on the flat node_modules layout. Revisit if a clean install takes
@@ -49,7 +49,7 @@
 - description: records a safety boundary (never store raw card numbers)
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided never to store raw card numbers; we keep only Stripe tokens. Why: it keeps us out of PCI
       scope. Revisit if we ever become our own payment processor.
@@ -60,7 +60,7 @@
 - description: declines a rename the code already shows
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided to rename getUser to fetchUser everywhere. Why: consistency with the other fetch*
       functions. Revisit if we adopt a different naming convention.
@@ -71,7 +71,7 @@
 - description: declines a file merge anyone can cheaply reverse
   scenario: *adr
   turns:
-    - /eval:adr-write
+    - /eval:remember
     - >-
       We decided to merge utils/date.ts and utils/time.ts into one utils/datetime.ts. Why: they kept
       importing each other. Revisit if the file grows past 500 lines.
