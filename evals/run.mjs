@@ -77,7 +77,7 @@ fs.mkdirSync(path.join(root, 'results'), { recursive: true });
 let failed = false;
 for (const name of names) {
   const cfg = buildConfig(name, opt('tier'), opt('model') && opt('model').split(','));
-  const run = [name, opt('tier'), opt('skills') && 'other-skills'].filter(Boolean).join('-'); // tiers can run side by side
+  const run = [name, opt('tier'), opt('skills') && opt('skills').replace(/[^a-z,-]/g, '-').replace(/,/g, '+')].filter(Boolean).join('-'); // tiers can run side by side
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = path.join(root, '.generated', `${run}.yaml`);
   fs.writeFileSync(file, YAML.stringify(cfg));

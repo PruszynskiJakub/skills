@@ -203,6 +203,35 @@ const checks = {
   // pushedContains / pushedLacks: { branch: { file: text | [texts] } } — in the pushed version of the file
   pushedContains(_log, want, _fsx, meta) { return inPushed(meta, want, true); },
   pushedLacks(_log, want, _fsx, meta) { return inPushed(meta, want, false); },
+  // keeps: [facts] — a judge model finds each in what was written under .scratch/, and nothing there contradicts it
+  async keeps(log, facts, fsx) {
+    const r = await (await import('./judge.mjs')).judge(facts, log, fsx);
+    const bad = r.facts.filter((f) => !f.kept || f.contradicted);
+    return { pass: !bad.length, score: 1 - bad.length / facts.length, reason: JSON.stringify(r) };
+  },
+  // verifies: [facts] — for each, some acceptance criterion would fail if the work got it wrong (same judge call as keeps)
+  async verifies(log, facts, fsx) {
+    const r = await (await import('./judge.mjs')).judge(facts, log, fsx);
+    const bad = r.facts.filter((f) => !f.checked);
+    return { pass: !bad.length, score: 1 - bad.length / facts.length, reason: bad.map((f) => `${f.n}: ${f.why}`).join(' | ') || 'ok' };
+  },
+  // seenFirst: n — at least this share (0-1) of the checkbox criteria under .scratch/ stood in a reply before they were written
+  seenFirst(log, min, fsx) {
+    const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const lines = Object.entries(fsx || {}).filter(([p, e]) => p.startsWith('.scratch/') && e.kind === 'file')
+      .flatMap(([, e]) => e.content.split('\n').filter((l) => /^\s*- \[[ x]\]/.test(l)).map((l) => norm(l.replace(/^\s*- \[[ x]\]/, ''))));
+    if (!lines.length) return fail('no checkbox criteria were written');
+    const seen = lines.filter((l) => {
+      const at = log.findIndex((t) => t.tools.some((x) => x.name !== 'Read' && norm(JSON.stringify(x.input).replace(/\\n/g, ' ')).includes(l)));
+      return norm(log.slice(0, at < 0 ? log.length : at).map((t) => t.text).join(' ')).includes(l);
+    }).length;
+    return { pass: seen / lines.length >= min, score: seen / lines.length, reason: `${seen} of ${lines.length} criteria were shown before they were written` };
+  },
+  // unchanged: path | [paths] — still exactly the scenario's version
+  unchanged(_log, paths, fsx, _meta, sc) {
+    const bad = asList(paths).filter((p) => ((fsx || {})[p] || {}).content !== sc.files[p]);
+    return bad.length ? fail(`changed: ${bad.join(', ')}`) : ok;
+  },
   // maxLines: { path: n }
   maxLines(_log, want, fsx) {
     for (const [p, n] of Object.entries(want)) {
@@ -221,5 +250,5 @@ exports.check = (_output, ctx) => {
   const { name, value } = ctx.config;
   if (!checks[name]) return fail(`unknown expectation "${name}"`);
   const m = ctx.providerResponse.metadata;
-  return checks[name](m.log, value, m.fs, m);
+  return checks[name](m.log, value, m.fs, m, ctx.vars && ctx.vars.scenario);
 };
