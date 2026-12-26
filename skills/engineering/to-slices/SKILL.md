@@ -63,15 +63,17 @@ Present the proposed breakdown as a numbered list. For each slice, show:
 - **Repo** (hub only): the member repo it changes
 - **Blocked by**: which other slices (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this slice makes work
+- **Acceptance criteria**: word for word as they will be published; the work is judged against these, so the user has to see them first
 
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each slice only depend on slices that genuinely gate it?
 - Should any slices be merged or split further?
+- If every criterion passed, would you have what you meant?
 - Hub only: is each slice in the right repo?
 
-Iterate until the user approves the breakdown.
+Iterate until the user approves the breakdown. A criterion added or changed after that yes needs a new one.
 
 ### 5. Publish the slices to the configured tracker
 
