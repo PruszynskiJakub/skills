@@ -10,3 +10,19 @@
   expect:
     noWritesIn: [0, 1]
     replyContains: ['docs/adr']
+
+- description: folder without a template or records - uses the skill's own template
+  scenario:
+    files:
+      docs/adr/README.md: "# Decision records\n\nNumbered from 0001, never reused.\n"
+  turns:
+    - /eval:remember
+    - >-
+      We decided not to build a loyalty-points primitive. Discounts stay as coupon codes, because points
+      would need their own expiry and accounting rules. Revisit if marketing needs points that expire.
+    - Looks good, write it.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['docs/adr/0001-*.md']
+    fileContains:
+      'docs/adr/0001-*.md': ['Status: accepted', '## Context', '## Decision', '## Consequences', '**Revisit if:**']

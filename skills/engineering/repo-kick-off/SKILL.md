@@ -51,7 +51,7 @@ Use relative symlinks. A real `CLAUDE.md` with content gets merged into `AGENTS.
 | Solo or hub | The sections and files its reference names |
 | Issue tracker | `## Issue tracker`, in the shape below. Read by `to-spec`, `to-slices`, `implement-spec` and `code-review` |
 | `GLOSSARY.md` | One line pointing at it; create it from the terms the user gave |
-| ADRs | One line pointing at `docs/adr/`; create it with a `README.md` explaining numbering |
+| ADRs | One line pointing at `docs/adr/`; create it with a `README.md` explaining numbering and, if the `remember` skill is installed, its `assets/adr-template.md` copied as `0000-template.md` |
 
 Issue tracker section (fill from the answers; for local files write `Local files under .scratch/<feature-slug>/`):
 

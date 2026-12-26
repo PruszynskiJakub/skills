@@ -9,6 +9,6 @@ An ADR is the sign on a **Chesterton's fence**: it tells whoever comes later why
 
 ## Where it goes
 
-List the repo's decisions folder and read its template and index before you draft, then use them as they are; a new record includes its index line. With no folder yet, propose `docs/adr/` with a template (title, Status, Date, Context, Decision, Consequences ending in a revisit-if) and an index, and wait for a yes.
+List the repo's decisions folder and read its template and index before you draft, then use them as they are; a new record includes its index line. With no template but earlier records, follow their form. With neither, use [../assets/adr-template.md](../assets/adr-template.md) and offer to add it as `0000-template.md`. With no folder yet, propose `docs/adr/` with that template and an index, and wait for a yes.
 
 Take the number after the highest one on the main branch, on this branch and on any other branch you can see. Two branches can still pick the same one, so say which number you took.
