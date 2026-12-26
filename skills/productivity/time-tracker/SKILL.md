@@ -2,7 +2,7 @@
 name: time-tracker
 description: Logs, reads, edits and deletes the user's work time in the configured time-tracking system. Use for "log 3h", "how much did I log this week", "godziny w HRnest", "delete that entry". Run setup-productivity first if no provider is configured. Not for invoicing; use invoice.
 argument-hint: "[log 2h ... | show | edit <id> | delete <id> | ...]"
-allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py:*)
+allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js whoami:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js budgets:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js projects:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js services:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js tasks:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js time:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py status:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py show:*)
 ---
 
 # Time tracker
@@ -66,5 +66,6 @@ the rule is and who can lift it; do not look for a way around it.
 ## Adding a provider
 
 Create `providers/<name>/PROVIDER.md` (env vars, command table, the system's rules and
-quirks, any script alongside it) honouring the contract above, and add the provider's
-`allowed-tools` line to this file's frontmatter. Nothing else in this file changes.
+quirks, any script alongside it) honouring the contract above, and add its commands
+that only read to `allowed-tools` in this file's frontmatter, one by one. Never the whole script: that would let a
+write or delete through without a permission prompt. Nothing else in this file changes.
