@@ -18,7 +18,7 @@ Run each command as `node <this skill's folder>/scripts/jobs.mjs …`, from the 
 | `add db --owner checkout --stop container:shop-db` | lists something already started by this work |
 | `found 7731 --owner none --stop pid:7731 --note "holds port 3000"` | lists something you came across and did not start |
 | `list` (`--all`: every project) | what runs, for how long, whose, from which folder |
-| `stop <id>` or `stop --owner checkout` (`--dry-run`) | stops, checks it is gone, prints how to start it again |
+| `stop --owner checkout` or `stop <id> --owner checkout` (`--dry-run`) | stops, checks it is gone, prints how to start it again. `--owner` is the work you are doing; a job that belongs to other work is refused |
 | `forget <id>` | drops a line without stopping anything |
 
 `--project <folder>` reaches another project's list, also when that folder is gone.

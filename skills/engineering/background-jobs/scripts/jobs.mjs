@@ -12,7 +12,7 @@ import { basename, dirname, join } from 'node:path';
 const USAGE = `usage: jobs.mjs start <id> --owner <who> [--note <text>] -- <command> [args]
        jobs.mjs add|found <id> --owner <who|none> --stop <method> [--start <line>] [--note <text>]
        jobs.mjs list [--all]
-       jobs.mjs stop <id> | --owner <who> | --all   [--dry-run] [--yes]
+       jobs.mjs stop [<id>] --owner <who> | --all   [--dry-run] [--yes]   (--owner: the work you are doing)
        jobs.mjs forget <id>
        --project <folder>: act on another project's list, also when its folder is gone
 stop methods: pid:<n> container:<name> compose:<project> sandbox:<name> url:<https://...>`;
@@ -207,17 +207,18 @@ async function main(argv) {
 
   if (cmd === 'forget') { if (!id) throw usage('forget needs an id'); drop(pick()); return out(`forgot ${id}; nothing was stopped`); }
 
-  if ([id, o.owner, o.all].filter(Boolean).length !== 1) throw usage('stop needs one of: an id, --owner or --all');
+  if (o.all ? id || o.owner : !id && !o.owner) throw usage('stop needs an id, --owner, or both; or --all alone');
   const chosen = id ? [pick()] : o.all ? mine : mine.filter((j) => j.owner === o.owner);
   if (!chosen.length) return out('nothing on the list to stop');
   const t = table();
   let failed = false;
   for (const j of chosen) {
     const st = state(j, t), no = refusal(j, st, chosen, t, listed);
-    const ask = (j.found || o.all) && !o.yes && st !== 'gone';
+    const theirs = j.owner !== o.owner || j.owner === 'none';
+    const ask = (j.found || o.all || theirs) && !o.yes && st !== 'gone';
     if (no) { failed = true; out(`refused ${line(j, st)}: ${clean(no)}`); continue; }
     if (o['dry-run']) { out(`${ask ? 'would ask the user first' : st === 'gone' ? 'already gone' : 'would stop'} ${line(j, st)}`); continue; }
-    if (ask) { failed = true; out(`needs the user's yes (--yes) ${line(j, st)}`); continue; }
+    if (ask) { failed = true; out(`needs the user's yes (--yes)${theirs && !j.found && !o.all ? `: it belongs to ${clean(j.owner)}, ${o.owner ? `not ${clean(o.owner)}` : 'and no --owner was given'}` : ''} ${line(j, st)}`); continue; }
     try { if (st !== 'gone') await stopOne(j); drop(j); rmSync(fileOf(j).replace(/json$/, 'log'), { force: true }); out(`${st === 'gone' ? 'already gone' : 'stopped'} ${clean(j.id)}${j.start ? ` · start again in ${clean(j.folder)}: ${clean(j.start)}` : ''}`); }
     catch (e) { failed = true; out(`failed ${line(j, st)}: ${clean(why(e))}`); }
   }
