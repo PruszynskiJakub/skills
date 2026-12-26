@@ -41,6 +41,8 @@ Use the lightest steering that works.
 
 - **Description:** one or two sentences, about 250 characters at most: what the skill does and when to use it, third person, in the words a user would type. No lists of examples, file types or features; the model generalizes from one clear phrase. Add "Not for X" only for a near miss the wording would otherwise catch, and name the skill that should take it. It's the only text an agent sees when choosing a skill.
 
+  When the user won't ask for the skill (it should notice something, or step in before a reply), saying what it does isn't enough: the agent does the task and stops. Open with the moment to load it, and name the excuse it would skip it with, taken from what it said in a run where it missed. `remember` went from 10 to 23 of 24 this way: "Load this AS SOON AS a message says how things are done here… Following it in the code isn't enough".
+
   Slop: "Transcribes local audio and video recordings, such as meetings, calls, interviews, lectures, podcasts and voice memos, into well-formatted Markdown with named speakers and correct spelling of terms… (.mp3, .m4a, .wav…) … Not for live dictation, reading text aloud, subtitle files…"
   Clean: "Transcribes audio and video recordings with the `transcribe` CLI. Use when the user wants a transcript, notes or quotes from a recording."
 - **Spec:** `name` is lowercase letters, digits and hyphens, at most 64 characters, and matches the folder. `description` is at most 1,024 characters, with no XML. Avoid names already listed or built in (`skill-creator`, `create-skill`).
