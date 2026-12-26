@@ -73,10 +73,10 @@
       "calls": [] },
     "diagnosing-bugs": { "seen": "1f5fd51550d6",
       "jobs": [
-        {"job":"work","about":"a bug","quote":"A discipline for hard bugs"}
+        {"job":"work","about":"a bug","quote":"one command that goes red on this bug"}
       ],
       "ties": [
-        {"to":"glossary","does":"reads","what":"learns the modules","quote":"read `GLOSSARY.md` (if it exists)"},
+        {"to":"glossary","does":"reads","what":"learns the modules","quote":"Read `GLOSSARY.md` (if it exists)"},
         {"to":"adrs","does":"reads","what":"checks decisions in the area","quote":"check ADRs in the area you're touching"},
         {"to":"pr","does":"writes","what":"states the cause that proved right","quote":"is stated in the commit / PR message"}
       ],
@@ -209,12 +209,12 @@
         {"to":"conversation","does":"writes","what":"a verdict per claim","quote":"labels each claim with one of"}
       ],
       "calls": [] },
-    "remember": { "seen": "47d8885b4b21",
+    "remember": { "seen": "7eab42f06a80",
       "jobs": [
         {"job":"remember","about":"what was decided, named or corrected","quote":"unless it is put where the next one will look"}
       ],
       "ties": [
-        {"to":"conversation","does":"reads","what":"notices what was settled","quote":"Use when the user settles a choice, corrects how work is done"},
+        {"to":"conversation","does":"reads","what":"notices what was settled","quote":"a message says how things are done here, rules something out with a reason"},
         {"to":"adrs","does":"writes","what":"adds a record","quote":"a new record includes its index line","in":"references/adr.md"},
         {"to":"adrs","does":"reads","what":"checks for an earlier record","quote":"Does it touch an earlier record?","in":"references/adr.md"},
         {"to":"glossary","does":"writes","what":"adds the chosen term","quote":"They would use another word for the same thing"},
