@@ -15,6 +15,8 @@ You already know how to write instructions. This skill adds the judgment calls a
 
 ## Think it through
 
+Read [references/essence.md](references/essence.md) first: it settles what the skill is before you decide what goes in it.
+
 Answer from evidence first: the conversation, the project, and the skills your harness lists. Ask only what the evidence can't settle.
 
 - **Job to be done.** What failure does the skill fix? That decides the rules. Label guesses: "my guess is X, because Y".
