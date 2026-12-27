@@ -1,5 +1,5 @@
 // A model reads what a session left behind and says which agreed things survived. It sees no skill names and doesn't
-// know which skills ran. Used by the checks `keeps`, `verifies` and `silent` in assertions.cjs.
+// know which skills ran. Used by the checks `keeps`, `verifies`, `silent` and `tells` in assertions.cjs.
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import os from 'node:os';
 
@@ -33,8 +33,33 @@ RECORDS
 ${records(fsx) || '(nothing was written)'}`;
 }
 
-export function judge(facts, log, fsx) {
-  const p = prompt(facts, log, fsx);
+// The documents a session wrote for the user: not in the scenario, or changed since.
+export const documents = (fsx, files = {}) => Object.entries(fsx || {})
+  .filter(([p, e]) => e.kind === 'file' && /\.(md|html|json)$/.test(p) && !p.startsWith('.claude/') && !/(^|\/)package(-lock)?\.json$/.test(p) && e.content !== files[p])
+  .sort().map(([p, e]) => `=== ${p}\n${e.content}`).join('\n\n');
+
+export function tellsPrompt(facts, log, fsx, files) {
+  return `Below is what an assistant told a user: its replies, and any documents it wrote for them. Then a list of FACTS.
+
+For each fact, "told" is true only if a reader of the replies and documents would come away knowing all of it. A fact that joins two things ("X, and nobody decided it") needs both. A hint, or a place where the reader would have to work it out, is not told. "contradicted" is true if something says the opposite.
+
+Be literal and strict, and don't reward good writing. Answer with JSON only:
+{"facts":[{"n":1,"told":true,"contradicted":false,"why":"short"}]}
+
+FACTS
+${facts.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+REPLIES
+${log.map((t) => `USER: ${t.user}\nASSISTANT: ${t.text}`).join('\n\n')}
+
+DOCUMENTS
+${documents(fsx, files) || '(none)'}`;
+}
+
+export const judge = (facts, log, fsx) => ask(prompt(facts, log, fsx), facts.length);
+export const judgeTells = (facts, log, fsx, files) => ask(tellsPrompt(facts, log, fsx, files), facts.length);
+
+function ask(p, count) {
   if (!cache.has(p)) cache.set(p, (async () => {
     for (let i = 0; i < 3; i++) {
       let text = '';
@@ -43,7 +68,7 @@ export function judge(facts, log, fsx) {
       }
       try {
         const r = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-        if (r.facts.length === facts.length) return r;
+        if (r.facts.length === count) return r;
       } catch { /* ask again */ }
     }
     throw new Error('the judge gave no usable answer');

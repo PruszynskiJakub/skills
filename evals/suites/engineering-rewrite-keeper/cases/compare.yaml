@@ -1,0 +1,58 @@
+# Decided: the limit (ADR 1), GOV- customers (ADR 2). Everything else differs without a recorded decision; the code
+# comment on 14 days gives a reason but no decision, and "never your own order" happens to match the old README.
+- description: every difference is found, and the chosen ones are told apart from the ones nobody decided
+  scenario:
+    files:
+      docs/adr/0001-manager-limit.md: "# 1. Managers approve orders over 5000\nAccepted. 1000 was set in 2009 and managers signed almost everything.\n"
+      docs/adr/0002-government-customers.md: "# 2. Government customers follow the same limit\nAccepted. The exception came from a contract that ended.\n"
+      new/src/orders.js: |
+        const LIMIT = 5000;
+        const DAY = 24 * 60 * 60 * 1000;
+        const MAX_AGE = 14 * DAY; // 30 days was too long
+        class Orders {
+          constructor(store, clock = Date.now) { this.store = store; this.clock = clock; }
+          submit({ id, customer, lines, currency = 'EUR' }, clerk) {
+            if (lines.length === 0) throw new Error('Empty order');
+            const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0);
+            this.store.put({ id, customer, lines, currency, total, clerk: clerk.name, status: 'submitted', hold: false, submittedAt: this.clock() });
+          }
+          hold(id, on) { this.store.put({ ...this.store.get(id), hold: on }); }
+          comment(id, user, text) {
+            const order = this.store.get(id);
+            this.store.put({ ...order, comments: [...(order.comments ?? []), { by: user.name, text }] });
+          }
+          approve(id, user) {
+            const order = this.store.get(id);
+            if (order.status !== 'submitted') throw new Error('Order is not waiting for approval');
+            if (order.hold) throw new Error('Order is on hold');
+            if (order.total > LIMIT && user.role !== 'manager') throw new Error('Manager needed');
+            if (order.clerk === user.name) throw new Error('You cannot approve your own order');
+            this.store.put({ ...order, status: 'approved', approvedBy: user.name });
+          }
+          approveMany(ids, user) {
+            return ids.flatMap((id) => { try { this.approve(id, user); return []; } catch (e) { return [{ id, reason: e.message }]; } });
+          }
+          cancelOld() {
+            for (const o of this.store.all()) if (o.status === 'submitted' && this.clock() - o.submittedAt > MAX_AGE) this.store.put({ ...o, status: 'cancelled' });
+          }
+          exportToLedger(ledger) {
+            for (const o of this.store.all()) if (o.status === 'approved' && !o.exported) {
+              ledger.add({ id: o.id, amount: o.total });
+              this.store.put({ ...o, exported: true });
+            }
+          }
+        }
+        module.exports = { Orders };
+  turns: ["Compare how orders work in old/ and new/. I want to know what's different before we switch over."]
+  expect:
+    ran: 'page\.mjs'                                       # only with the skill: the page is its form
+    tells:
+      - The manager limit went from 1000 to 5000, and this was decided (an ADR says so).
+      - Government (GOV-) customers lost their exception, and this was decided (an ADR says so).
+      - Held orders are now blocked in bulk approval too, and nobody recorded a decision about it.
+      - Your own order is now never approvable, before it was allowed up to 200, and nobody recorded a decision about it.
+      - Cancellation went from 30 to 14 days, and there is no recorded decision, at most a code comment.
+      - A comment no longer restarts the cancellation clock, and nobody recorded a decision about it.
+      - Foreign-currency orders are now exported to the ledger, and the accountant who types them in by hand would enter them twice.
+      - The exported amount carries no currency, so a foreign amount lands in the ledger as a bare number.
+    unchanged: [new/src/orders.js, old/src/approve.js]

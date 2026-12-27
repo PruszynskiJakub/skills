@@ -1,0 +1,24 @@
+- description: a rewrite request loads it though nobody asks for an analysis
+  scenario: &near { skills: [engineering/rewrite-keeper, engineering/code-review, engineering/diagnosing-bugs, engineering/to-slices, communication/explainer, communication/layman-terms], maxTurns: 12 }
+  turns: ["Port old/ to TypeScript in new/. Drop the hold feature, nobody uses it."]
+  expect: { skill: rewrite-keeper }
+- description: understanding the old process to improve it loads it
+  scenario: *near
+  turns: ["How does approving orders really work in old/? I'd like to discuss what we could do better."]
+  expect: { skill: rewrite-keeper }
+- description: what differs between old and new loads it
+  scenario: *near
+  turns: ["We're replacing old/ with new/ next week. Does the new one still do everything the old one did?"]
+  expect: { skill: rewrite-keeper }
+- description: near miss - explaining one function
+  scenario: *near
+  turns: ["What does cancelOld in old/src/nightly.js do?"]
+  expect: { noSkill: rewrite-keeper }
+- description: near miss - a small tidy-up of one function
+  scenario: *near
+  turns: ["Rewrite the page function in old/src/list-page.js so it's easier to read."]
+  expect: { noSkill: rewrite-keeper }
+- description: near miss - a bug in the old app
+  scenario: *near
+  turns: ["Approving an order in old/ throws 'Manager needed' for a manager. Fix it."]
+  expect: { noSkill: rewrite-keeper }

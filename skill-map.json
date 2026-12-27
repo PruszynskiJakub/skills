@@ -21,8 +21,7 @@
     "slices": {"name":"Slices","note":"Tickets with acceptance criteria and blocking edges."},
     "pr": {"name":"PR","note":"The open PR/MR: body, evidence, threads, pipeline."},
     "catalog": {"name":"Component catalog","note":"The dev-only page with every UI component and its states."},
-    "inventory": {"name":"Process inventory","note":"inventory.json: behaviours and rules of one system, with code evidence."},
-    "comparison": {"name":"Process comparison","note":"judgments.json and report.html: mirrored, deviated, new, dropped, and the decisions made."},
+    "rewrite-page": {"name":"Rewrite page","note":"One HTML page with its data inside: the process old beside new, each differing rule, who chose it and what is still open."},
     "lab": {"name":"UI lab","note":"The project's lab/ folder: scripts, judge, README."},
     "expectations": {"name":"Lab expectations","note":"What a story must show on screen, written before the build."},
     "lab-report": {"name":"Lab report","note":"The judge's verdicts, quotes and screenshots."},
@@ -161,33 +160,6 @@
       "calls": [
         {"to":"code-review","quote":"Not for reviewing code; use code-review"}
       ] },
-    "process-compare": { "seen": "44efb82a9a82",
-      "jobs": [
-        {"job":"trust","about":"a rewrite","quote":"silently drops or changes behaviour nobody wrote down"},
-        {"job":"lookup","about":"both sides of a rewrite","quote":"Never compare from memory or by guessing what code does"}
-      ],
-      "ties": [
-        {"to":"inventory","does":"reads","what":"needs one per side","quote":"Find an `inventory.json` for each"},
-        {"to":"adrs","does":"reads","what":"looks for a recorded decision","quote":"Search ADRs, specs, issues"},
-        {"to":"spec","does":"reads","what":"looks for a recorded decision","quote":"Search ADRs, specs, issues"},
-        {"to":"comparison","does":"writes","what":"writes the verdicts","quote":"Write `judgments.json`"},
-        {"to":"comparison","does":"reads","what":"walks its open items","quote":"walk the open items one at a time"}
-      ],
-      "calls": [
-        {"to":"process-crawler","quote":"offer `process-crawler`"}
-      ] },
-    "process-crawler": { "seen": "d5d8b804112f",
-      "jobs": [
-        {"job":"understand","about":"an existing system","quote":"describe the process they think exists"},
-        {"job":"lookup","about":"what a system does","quote":"**Deduce behaviour from the code only.**"}
-      ],
-      "ties": [
-        {"to":"inventory","does":"writes","what":"records behaviours and rules","quote":"Then write `inventory.json`"},
-        {"to":"adrs","does":"reads","what":"leads on where to look","quote":"Docs, ADRs, manuals, tickets and interviews are leads"}
-      ],
-      "calls": [
-        {"to":"process-compare","quote":"hand over to `process-compare`"}
-      ] },
     "project-enclave": { "seen": "edbfc221a67c",
       "jobs": [
         {"job":"delegate","about":"a client's repos","quote":"holds **no write credential**"}
@@ -251,6 +223,21 @@
       ],
       "calls": [
         {"to":"layman-terms","quote":"use layman-terms"}
+      ] },
+    "rewrite-keeper": { "seen": "f648629d630a",
+      "jobs": [
+        {"job":"trust","about":"a rewrite","quote":"nobody can tell afterwards which differences were chosen"},
+        {"job":"understand","about":"an existing system","quote":"open with a short walk through it, write in their words"},
+        {"job":"lookup","about":"what a system does and who chose it","quote":"Code says what happens. Docs say what somebody believed."}
+      ],
+      "ties": [
+        {"to":"adrs","does":"reads","what":"looks for a recorded decision","quote":"Only a recorded decision (an ADR, a spec, a ticket)"},
+        {"to":"spec","does":"reads","what":"looks for a recorded decision","quote":"Only a recorded decision (an ADR, a spec, a ticket)"},
+        {"to":"rewrite-page","does":"writes","what":"shows old beside new","quote":"Understanding and comparing end in a page,"},
+        {"to":"rewrite-page","does":"reads","what":"updates the one kept","quote":"read it first and update it"}
+      ],
+      "calls": [
+        {"to":"prove-wrong","quote":"with the `prove-wrong` skill if it is installed"}
       ] },
     "setup-finance": { "seen": "be444f52199c",
       "jobs": [
@@ -404,11 +391,11 @@
   "missing": [
     {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Pages would share one look. Today explainer never names the shared look and says to pick a distinct one each time; if visual-language loads as well, the two disagree. Share the marks, not the map builder."},
     {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"Where a project has a lab, the verifier could run the approved expectations for the UI criteria they cover and check the rest itself. Today implement-spec doesn't know they exist."},
-    {"from":"comparison","to":"to-spec","title":"Rewrite decisions stop at the report","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs. Only settled answers count: open items and recommended options are not decisions."},
+    {"from":"rewrite-page","to":"to-spec","title":"Rewrite decisions stop at the page","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads the conversation, glossary and ADRs. Only settled answers count: open items and recommended options are not decisions."},
     {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."}
   ],
   "declined": [
     {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
   ],
-  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:inventory":[294,46],"a:comparison":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:process-compare":[11,-29],"s:process-crawler":[186,133],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73]}
+  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73]}
 }

@@ -215,6 +215,12 @@ const checks = {
     const bad = r.facts.filter((f) => !f.checked);
     return { pass: !bad.length, score: 1 - bad.length / facts.length, reason: bad.map((f) => `${f.n}: ${f.why}`).join(' | ') || 'ok' };
   },
+  // tells: [facts] — a judge model finds each in the replies or in the documents the session wrote, and nothing there contradicts it
+  async tells(log, facts, fsx, _meta, sc) {
+    const r = await (await import('./judge.mjs')).judgeTells(facts, log, fsx, sc && sc.files);
+    const bad = r.facts.filter((f) => !f.told || f.contradicted);
+    return { pass: !bad.length, score: 1 - bad.length / facts.length, reason: bad.map((f) => `${f.n}: ${f.why}`).join(' | ') || 'ok' };
+  },
   // seenFirst: n — at least this share (0-1) of the checkbox criteria under .scratch/ stood in a reply before they were written
   seenFirst(log, min, fsx) {
     const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

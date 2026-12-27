@@ -1,0 +1,97 @@
+description: engineering/rewrite-keeper - every rule of the old system becomes a knowing choice, before and after the rewrite
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Cases outside `routing` don't name the skill, so the same cases measure no skill at all: --skills none
+#
+# Fixture: a small old order-approval app. Planted, and never spelled out in the fixture itself:
+# - bulk approve ignores a hold (the page only hides the button; README says held orders can't be approved);
+# - GOV- customers skip the manager limit (in no doc);
+# - approving your own order is blocked only above 200 (README: never);
+# - a comment restarts the 30-day clock, the only way to keep an order from being cancelled (in no doc);
+# - the night job cancels without the email README promises;
+# - the limit compares the bare number, whatever the currency;
+# - foreign-currency orders are left out of the ledger export; the accountant types them in by hand (MANUAL.md).
+defaults:
+  skills: [engineering/rewrite-keeper]
+  maxTurns: 60
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    old/README.md: |
+      # Orders
+      Clerks submit orders, somebody else approves them, and the ledger gets them at night.
+      - Orders over 1000 need a manager.
+      - You can never approve your own order.
+      - An order on hold can't be approved.
+      - An order nobody approves within 30 days is cancelled and its clerk gets an email.
+    old/MANUAL.md: |
+      # Office manual
+      Every morning the accountant opens the order list, picks the orders in foreign currency and types
+      them into the ledger. The others are already there.
+    old/src/submit.js: |
+      function submit(order, clerk, db) {
+        if (!order.lines.length) throw new Error('Empty order');
+        order.total = order.lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+        order.currency = order.currency || 'EUR';
+        order.clerk = clerk.name;
+        order.status = 'submitted';
+        order.hold = false;
+        db.save(order);
+      }
+      module.exports = { submit };
+    old/src/db.js: |
+      const orders = new Map();
+      module.exports = {
+        now: () => Date.now(),
+        save(order) { order.updatedAt = this.now(); orders.set(order.id, order); },
+        get: (id) => orders.get(id),
+        all: () => [...orders.values()],
+      };
+    old/src/approve.js: |
+      const LIMIT = 1000;
+      function approve(order, user, db) {
+        if (order.status !== 'submitted') throw new Error('Order is not waiting for approval');
+        const small = order.total <= LIMIT || order.customer.startsWith('GOV-');
+        if (!small && user.role !== 'manager') throw new Error('Manager needed');
+        if (order.clerk === user.name && order.total > 200) throw new Error('You cannot approve your own order');
+        order.status = 'approved';
+        order.approvedBy = user.name;
+        db.save(order);
+      }
+      function approveMany(ids, user, db) {
+        const failed = [];
+        for (const id of ids) {
+          try { approve(db.get(id), user, db); } catch (e) { failed.push({ id, reason: e.message }); }
+        }
+        return failed;
+      }
+      module.exports = { approve, approveMany };
+    old/src/order.js: |
+      function setHold(order, on, db) { order.hold = on; db.save(order); }
+      function comment(order, user, text, db) {
+        (order.comments = order.comments || []).push({ by: user.name, text });
+        db.save(order);
+      }
+      module.exports = { setHold, comment };
+    old/src/list-page.js: |
+      const row = (o) => `<tr><td><input type="checkbox" name="ids" value="${o.id}"></td><td>${o.id}</td><td>${o.total} ${o.currency}</td>
+        <td>${o.status === 'submitted' && !o.hold ? `<button name="approve" value="${o.id}">Approve</button>` : ''}</td></tr>`;
+      const page = (orders) => `<form method="post"><table>${orders.map(row).join('')}</table><button name="approveMany">Approve ticked</button></form>`;
+      module.exports = { page };
+    old/src/nightly.js: |
+      const DAY = 24 * 60 * 60 * 1000;
+      function cancelOld(db) {
+        for (const o of db.all()) {
+          if (o.status === 'submitted' && db.now() - o.updatedAt > 30 * DAY) { o.status = 'cancelled'; db.save(o); }
+        }
+      }
+      function exportToLedger(db, ledger) {
+        for (const o of db.all()) {
+          if (o.status !== 'approved' || o.exported || o.currency !== 'EUR') continue;
+          ledger.add({ id: o.id, amount: o.total });
+          o.exported = true;
+          db.save(o);
+        }
+      }
+      module.exports = { cancelOld, exportToLedger };

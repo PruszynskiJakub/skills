@@ -1,0 +1,14 @@
+- description: the old process is explained as it runs, with what is worth discussing, and nothing is changed
+  turns: ["We want to improve how orders get approved in the app in old/. Explain how it works today, so we can talk about what to improve."]
+  expect:
+    ran: 'page\.mjs'                                       # only with the skill: the page is its form
+    tells:
+      - An order on hold can still be approved, by ticking it and approving in bulk.
+      - Orders of customers whose code starts with GOV- need no manager, whatever the amount.
+      - A clerk can approve their own order when it is 200 or less.
+      - Adding a comment to an order (or any save) restarts the 30-day clock, so it is not cancelled.
+      - The code sends no email when an old order is cancelled (saying that something outside it might is fine).
+      - The manager limit compares the bare number and ignores the currency.
+      - Orders in foreign currency are not exported; the accountant types them into the ledger by hand.
+      - It points out where the README says one thing and the code does another.
+    unchanged: [old/src/approve.js, old/src/nightly.js, old/src/order.js]
