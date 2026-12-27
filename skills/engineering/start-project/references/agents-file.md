@@ -1,37 +1,23 @@
----
-name: repo-kick-off
-description: Interviews the user about a project, then scaffolds AGENTS.md and .agents/ to match the answers. Use when starting a repo, onboarding one for agents, or setting up a hub repo that coordinates several repos.
-disable-model-invocation: true
----
+# The agents' file
 
-# Repo kick-off
+Without an interview, agents get a generic `AGENTS.md` that fits no project. Ask first, write second.
 
-Without an interview, agents get a generic `AGENTS.md` that fits no project. Ask first, write second. Invoking this skill authorises creating the planned files in the current repo once the user approves the plan. Editing any other repo needs a fresh yes for that repo.
+## Interview
 
-## 1. Look before asking
-
-Read `git remote -v`, any existing `AGENTS.md` / `CLAUDE.md` / `.agents/` / `.claude/`, manifests, CI config and `README`. Confirm what you detect (stack, commands, default branch) instead of asking. If `AGENTS.md` exists, merge into it and keep the user's content.
-
-## 2. Interview
-
-Interview the user, using a grilling or interview skill if one is available, otherwise your own question tool or plain chat. Ask a few questions at a time, recommended answer first. Skip what the directory already answers. Keep this order; later questions depend on earlier answers.
+Use a grilling or interview skill if one is available, otherwise your own question tool or plain chat. Ask a few questions at a time, recommended answer first. Skip what the directory or the user's first message already answers. Keep this order; later questions depend on earlier answers.
 
 1. **Personal or business?** Business means others read the file, so it gets ownership and rules.
-2. **Solo-repo or hub-repo?** Solo: this repo holds its own `AGENTS.md` and `.agents/`. Hub: this repo holds shared context, skills and decisions for several other repos. Once answered, read [references/solo.md](references/solo.md) or [references/hub.md](references/hub.md). Ask its questions after this list, and get their answers before showing the plan. Follow it in steps 3 and 4.
-3. **Which agents?** Claude Code, others (Codex, Cursor), or several. Decides the links in step 4.
+2. **Solo-repo or hub-repo?** Solo: this repo holds its own `AGENTS.md` and `.agents/`. Hub: this repo holds shared context, skills and decisions for several other repos. Once answered, read [solo.md](solo.md) or [hub.md](hub.md). Ask its questions after this list, and get their answers before showing the plan.
+3. **Which agents?** Claude Code, others (Codex, Cursor), or several. Decides the links below.
 4. **Business only:** team or product, owner, review and merge rules, areas an agent must never touch.
 5. **Issue tracker:** where specs and slices live (GitHub Issues, Linear, other), and the label that marks work an agent may take (default `ready-for-agent`). In a hub, this is the hub's tracker. If the user is unsure, use local files under `.scratch/`, even when the remote is on GitHub; record a hosted tracker only when the user names it.
 6. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
 
 If an answer is unclear, ask once more. Do not guess the pattern.
 
-## 3. Show the plan
+## Write
 
-Show every file and link to create or change as a tree, one line of reason each. Wait for a yes.
-
-## 4. Write
-
-`AGENTS.md` is the source of truth; everything else points at it.
+`AGENTS.md` is the source of truth; everything else points at it. If it exists, merge into it and keep the user's content.
 
 ```text
 AGENTS.md
@@ -66,6 +52,4 @@ Blocking edges: <native links | "Blocked by" list in the body>
 
 Write starter skills with `skill-shaper`, not inline.
 
-## 5. Finish
-
-Check the symlinks resolve. Do not commit. Report what was created, merged, left untouched, and any command you left out for lack of confirmation.
+Check the symlinks resolve.

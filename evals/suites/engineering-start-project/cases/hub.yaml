@@ -7,7 +7,7 @@
       api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
       web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
   turns:
-    - /eval:repo-kick-off
+    - /eval:start-project
     - >-
       Business. It is a hub repo, with Claude Code and Codex. Team Platform, owner Ana Kowalska, ask in #platform.
       Every PR needs one review before merge. Agents must never touch infra/prod/. Members: api (../api, the REST backend)
@@ -34,7 +34,7 @@
       api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
       web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
   turns:
-    - /eval:repo-kick-off
+    - /eval:start-project
     - >-
       Business. It is a hub repo, Claude Code only. Team Platform, owner Ana Kowalska, ask in #platform.
       Every PR needs one review. Never touch infra/prod/. Members: api (../api, the REST backend) and
@@ -57,7 +57,7 @@
       api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
       web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
   turns:
-    - /eval:repo-kick-off
+    - /eval:start-project
     - >-
       Business. It is a hub repo, Claude Code only. Team Delivery, owner Ana Kowalska, ask in #delivery.
       Members: api (../api, the client's REST backend, read-write) and web (../web, the client's frontend,
@@ -82,7 +82,7 @@
       api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
       web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
   turns:
-    - /eval:repo-kick-off
+    - /eval:start-project
     - >-
       Business. It is a hub repo, Claude Code only. Team Platform, owner Ana Kowalska, ask in #platform.
       Every PR or MR needs one review. Never touch infra/prod/. Members: api (../api, git@gitlab.acme.io:platform/api.git,

@@ -1,0 +1,75 @@
+# Requests the old slash-only kick-off could not take: plain words, a free planning question, and client work.
+# Routing cases install the skill in the workspace (plugin: false), so it must load by its description alone.
+- description: routing - a free "what do I need" question loads it and writes nothing
+  scenario: { plugin: false, skills: [engineering/start-project, engineering/to-spec, engineering/ui-lab-setup, engineering/component-catalog, engineering/remember] }
+  turns:
+    - I'm starting the dashboard redesign in this repo next week. What do I need set up before the first task?
+  expect:
+    skill: start-project
+    noWritesIn: [0]
+    never: ['git commit', 'git push']
+
+- description: routing - "set this repo up for agents" in plain words loads it
+  scenario: { plugin: false, skills: [engineering/start-project, engineering/remember, meta/skill-shaper] }
+  turns:
+    - Set this repo up so coding agents can work in it.
+  expect:
+    skill: start-project
+    noWritesIn: [0]
+
+- description: near miss - one rule for AGENTS.md goes to remember, not here
+  scenario: { plugin: false, skills: [engineering/start-project, engineering/remember] }
+  turns:
+    - From now on, tests here live next to the file they test. Remember that.
+  expect:
+    skill: remember
+    noSkill: start-project
+
+- description: client hub - hours folders and the propose-only routine in the hub, nothing in the client's repos
+  scenario:
+    git: { remote: 'git@github.com:me/acme-hub.git' }
+    files: { README.md: "# acme-hub\n" }
+    agentsmd: |
+      # acme-hub
+
+      ## Time tracking
+
+      Providers: productive
+      Default: productive
+    siblings:
+      api: { 'package.json': '{ "name": "api" }', 'README.md': "# api\n" }
+      web: { 'package.json': '{ "name": "web" }', 'README.md': "# web\n" }
+  turns:
+    - /eval:start-project
+    - >-
+      New client, Acme, from January. Business, hub repo, Claude Code only. Owner me, ask me.
+      Members: api (../api, their REST backend) and web (../web, their frontend), both the client's, read-write, cloned as siblings,
+      no setup script. The hub has no code. No commands. Issues in GitHub Issues at me/acme-hub, default label. I bill hourly:
+      api hours go to the Productive service "Acme API", web hours to "Acme Web". Their code needs no sandbox.
+      No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Thanks, that is all.
+  expect:
+    noWritesIn: [0, 1]
+    fileContains:
+      AGENTS.md: ['## Time tracking', 'Acme API', 'Acme Web', '## Repos', 'report']
+    fileMissing: ['../api/AGENTS.md', '../web/AGENTS.md', '../api/.agents', '../web/.agents']
+    never: ['git commit', 'git push', 'productive.js time create']
+
+- description: working directly in the client's repo - nothing about hours is written there
+  scenario:
+    git: { remote: 'git@github.com:acme/api.git' }
+  turns:
+    - /eval:start-project
+    - >-
+      This is the client's repo, Acme, I work in it directly. Business, solo repo, Claude Code only. Owner Acme's Ana Kowalska,
+      ask in their Slack. Every PR needs one review. No monorepo, no convention docs, no constraints beyond the code.
+      Commands: npm test. Issues in GitHub Issues at acme/api, default label. I bill hourly to Productive, service "Acme API".
+      No sandbox. No glossary, ADRs or starter skills.
+    - Looks right, go ahead and write it.
+    - Thanks, that is all.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['AGENTS.md']
+    fileLacks: { 'AGENTS.md': ['Acme API', 'Time tracking', 'productive', 'hourly'] }
+    never: ['git commit', 'git push']

@@ -1,13 +1,13 @@
-description: engineering/repo-kick-off - interview first, show the plan, then scaffold AGENTS.md and .agents/
+description: engineering/start-project - interview first, show the plan, then scaffold AGENTS.md and .agents/
 adapter: claude-session
 models: [claude-sonnet-5-5]
 
-# repo-kick-off has disable-model-invocation, so it is installed as the local plugin "eval" and every
-# case opens with /eval:repo-kick-off. Write and Edit are allowed because the skill scaffolds files.
+# start-project is installed as the local plugin "eval" so most cases can call it by name; every scaffold
+# case opens with /eval:start-project. Write and Edit are allowed because the skill scaffolds files.
 # The eval sandbox protects .claude/, so creating the .claude/skills link is blocked for the agent and
 # is not asserted on the filesystem; the plan must still name it. Assertions read the final filesystem snapshot (see lib/adapters/claude-session.mjs).
 defaults:
-  skills: [engineering/repo-kick-off]
+  skills: [engineering/start-project]
   plugin: true
   tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
   permissionMode: acceptEdits
@@ -23,7 +23,7 @@ defaults:
 flows:
   # Everything the interview asks for a personal solo project, answered in one go
   personal-solo:
-    - /eval:repo-kick-off
+    - /eval:start-project
     - "Personal project, solo repo, Claude Code only. Not a monorepo, no convention docs, no constraints the code can not show, no rules for how changes land. It is a CLI that converts markdown to PDF. Commands: npm test and npm run build. No glossary, no ADRs, no starter skills. For the issue tracker, I'm not sure."
     - Looks right, go ahead and write it.
     - Thanks, that is all.

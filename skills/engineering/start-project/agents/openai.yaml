@@ -1,0 +1,5 @@
+interface:
+  display_name: "Start a project"
+  short_description: "Work out what a project needs before its first task, then set it up"
+policy:
+  allow_implicit_invocation: true
