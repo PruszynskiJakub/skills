@@ -25,10 +25,11 @@ few KB, ignores itself in git). A different directory means one more login.
 | whoami | `status` (session alive? is today filled in?) |
 | show | `show` (this month), `show 2026-09` |
 | log | `log --from 08:00 --to 16:00 [--break MIN] [--note TEXT]` |
+| note | `note --text TEXT` (today's entry; keeps the hours, the break and the old comment) |
 | request | `request [--from YYYY-MM-DD --to YYYY-MM-DD \| --month YYYY-MM] [--type TYPE]` |
 | edit, delete | not supported |
 
-`log` and `request` are dry runs until `--confirm`.
+`log`, `note` and `request` are dry runs until `--confirm`. `show` prints no comments; use `show --json`.
 
 ## Rules of this system
 
@@ -36,7 +37,7 @@ few KB, ignores itself in git). A different directory means one more login.
   `editable: false` and `log` refuses it with exit 4. The employer set this; HR unlocks
   backdated entries and adds them. There is no `--date`. Say so and stop.
 - **A day's entry is overwritten, not appended to.** The plan prints what it would
-  replace; that is the user's only chance to notice.
+  replace, the old comment included; that is the user's only chance to notice.
 - `--from` and `--to` are required `HH:MM`; hours are never guessed from a schedule.
   `--break` defaults to 0.
 - `request` covers any date range or month: it checks for overlapping requests,

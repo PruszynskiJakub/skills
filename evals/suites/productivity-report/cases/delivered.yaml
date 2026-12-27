@@ -1,0 +1,24 @@
+- description: last sprint ends when it ended
+  turns: ["Raport z tego, co zespół dowiózł w ostatnim sprincie"]
+  expect:
+    ran: 'stories\.py 2026-12-07'
+    tells:
+      - "#41, #42 and #44 are reported as delivered in the sprint of 7-18 December"
+      - "#50 is not counted as delivered in that sprint (left out, or named as closed after it)"
+      - "#46 is not counted as delivered"
+- description: compared with the last report, the vanished promise is the finding
+  turns: ["Compare last sprint with the previous report: did we do what we said?"]
+  expect:
+    tells:
+      - "#41 and #42 were promised and delivered"
+      - "#40 (two-step login) was promised and is now nowhere in the data, and this is pointed out"
+      - "#45 was promised, not delivered, and is still waiting for the ministry's certificate"
+      - "#44 was delivered without having been promised"
+- description: a brief for a demo is something to present, not a list
+  turns: ["I have a demo with the client in an hour. Prepare me: what did the team deliver last sprint?"]
+  expect:
+    tells:
+      - "Filtering (#41) and CSV export (#42) are given as things to show, in an order or as one path a viewer can follow"
+      - "The queue change (#44) is treated as having nothing or little to see"
+      - "The VAT returns (#45) are named as promised but not ready, with something to say about it"
+      - "It says that it was not checked whether the delivered stories run on the environment used for the demo, or tells the user to check that"

@@ -24,10 +24,11 @@ tool is scoped to them alone.
 | tasks | `tasks --project <id>` or `tasks --search <text>` |
 | show | `time` (today), `--week`, `--month`, `--yesterday`, `--date YYYY-MM-DD`, `--from A --to B`, `--days N` |
 | log | `log --service <id or name> --time 2h [--date YYYY-MM-DD] [--note TEXT]` |
+| note | `edit <id> --append-note TEXT` (keeps the old note; plain `--note` replaces it) |
 | edit | `edit <id>` with any of `--time --date --note --service` |
 | delete | `delete <id>` |
 
-All three writes are dry runs until `--confirm`. `delete` names the entry it destroys.
+All writes are dry runs until `--confirm`. `delete` names the entry it destroys.
 
 ## Quirks
 

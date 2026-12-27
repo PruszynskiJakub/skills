@@ -31,7 +31,7 @@ missing, tell the user which and never print it.
 When the request gives no hours or amounts, derive them; never ask the user for what a
 system can tell you, and never invent a number.
 
-- **Hours:** the user's time-tracking system, through the `time-tracker` skill (load it,
+- **Hours:** the user's time-tracking system, through the `report` skill (load it,
   don't read its provider files by hand). The billed hours are what is logged for the
   month, unless the user says otherwise.
 - **Cross-check:** compare those hours with the month's working days × 8, using a

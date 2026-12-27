@@ -1,12 +1,12 @@
-description: monthly B2B invoice across invoice + time-tracker + count-working-days (modelled on real sessions)
+description: monthly B2B invoice across invoice + report + count-working-days (modelled on real sessions)
 adapter: claude-session
 models: [claude-sonnet-5-5]
 
 defaults:
-  skills: [finance/invoice, finance/count-working-days, finance/setup-finance, productivity/time-tracker]
+  skills: [finance/invoice, finance/count-working-days, finance/setup-finance, productivity/report]
   overlay:
     - { from: mocks/intaxo.js,     to: invoice/providers/intaxo/intaxo.js }
-    - { from: mocks/productive.js, to: time-tracker/providers/productive/productive.js }
+    - { from: mocks/productive.js, to: report/providers/productive/productive.js }
   # Stand-in for the monthly Google Sheet the real user keeps in Drive.
   files:
     invoice_data_2026_11.csv: |

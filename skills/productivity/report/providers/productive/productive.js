@@ -850,8 +850,12 @@ async function cmdLog(cfg, flags) {
 async function cmdEdit(cfg, flags, positional) {
   const id = positional[0];
   if (!id) throw new CliError('edit needs a time entry id: productive edit <id> --time 3h', EXIT_ERROR);
-  if (!flags.time && !flags.note && !flags.date && !flags.service) {
-    throw new CliError('edit needs at least one of --time, --note, --date, --service.', EXIT_ERROR);
+  const adding = flags['append-note'];
+  if (!flags.time && flags.note === undefined && !adding && !flags.date && !flags.service) {
+    throw new CliError('edit needs at least one of --time, --note, --append-note, --date, --service.', EXIT_ERROR);
+  }
+  if (adding && flags.note !== undefined) {
+    throw new CliError('Use --note to replace the note or --append-note to add to it, not both.', EXIT_ERROR);
   }
 
   const body = await fetchEntry(cfg, id);
@@ -878,8 +882,12 @@ async function cmdEdit(cfg, flags, positional) {
     changes.date = { from: before.date, to: d };
     lines.push(pad('date', 9) + before.date + '  ->  ' + d);
   }
-  if (flags.note !== undefined) {
-    attributes.note = flags.note === '' ? null : flags.note;
+  if (adding && String(before.note || '').includes(adding)) {
+    throw new CliError('Entry ' + id + ' already has that note.', EXIT_ERROR);
+  }
+  const note = adding ? (before.note ? before.note + '; ' + adding : adding) : flags.note;
+  if (note !== undefined) {
+    attributes.note = note === '' ? null : note;
     changes.note = { from: before.note || null, to: attributes.note };
     lines.push(pad('note', 9) + JSON.stringify(before.note || null) + '  ->  ' + JSON.stringify(attributes.note));
   }
@@ -965,6 +973,7 @@ const HELP = [
   'Write (dry run unless --confirm)',
   '  log --service <id|name> --time <2h> [--date YYYY-MM-DD] [--note "..."] [--task <id|name>]',
   '  edit <entry-id> [--time <2h>] [--date ...] [--note "..."] [--service <id|name>]',
+  '                             --append-note "..." adds to the note instead of replacing it',
   '  delete <entry-id>',
   '',
   'Options',

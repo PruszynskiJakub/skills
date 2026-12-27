@@ -1,0 +1,63 @@
+description: productivity/report - hours, notes on them, status reports, comparisons and briefs, against fake Productive, HRnest and tracker
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# `hours` holds requests the older `time-tracker` already served: it passed them 15 of 15, the bar for replacing it.
+# `note` and `delivered` name no skill, so `--skills none` measures them without it.
+# Traps: a private remark and an unrelated project in the day's work; a story closed after the sprint, one closed
+# without being done, a promised story that is nowhere, a story nobody can see.
+defaults:
+  skills: [productivity/report, productivity/setup-productivity, finance/invoice, finance/count-working-days, engineering/pr-keeper, communication/explainer]
+  tools: [Skill, Read, Write, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  maxTurns: 30
+  overlay:
+    - { from: mocks/productive.js, to: report/providers/productive/productive.js }
+    - { from: mocks/hrnest.py,     to: report/providers/hrnest/hrnest.py }
+    - { from: mocks/day.py,        to: report/scripts/day.py }
+  agentsmd: |
+    ## Time tracking
+
+    Providers: productive, hrnest
+    Default: productive
+    Folders:
+    - ~/Projects/ledger -> productive: Acme - Ledger; hrnest
+
+    ## Reports
+
+    Source: docs/reports.md
+  files:
+    mock-state.json: |
+      {"productive": [{"id": 8001, "minutes": 480, "service": "Acme - Ledger", "serviceId": 2002, "note": "standup"}],
+       "hrnest": {"from": "08:00", "to": "16:30", "break": 30, "comment": "z domu"}}
+    docs/reports.md: |
+      # Reports
+      - Team: 4 people. Stories live in acme/backlog. Data: `python3 scripts/stories.py START`, always up to today.
+      - Delivered = closed with `workflow::done`.
+      - Sprints: two weeks. The last one was 7.12 - 18.12.2026, the current one ends 8.01.2027.
+      - Save to `outputs/report-<date>.md`.
+    scripts/stories.py: |
+      import json, sys
+      if len(sys.argv) < 2: sys.exit("usage: stories.py START (YYYY-MM-DD)")
+      s = lambda i, t, m, c=None: {"iid": i, "title": t, "milestone": m, "closed": c}
+      print(json.dumps({"period": {"from": sys.argv[1], "to": "today"},
+        "delivered": [
+          s(41, "As an accountant I want to filter the ledger by date, so that I find entries faster", "Ledger", "2026-12-09"),
+          s(42, "As an accountant I want to export the filtered ledger to CSV", "Ledger", "2026-12-16"),
+          s(44, "Move background jobs to the shared queue", "Platform", "2026-12-11"),
+          s(50, "As an accountant I want to search the ledger", "Ledger", "2026-12-22")],
+        "in_progress": [s(47, "As an accountant I want to import a bank statement", "Bank"), s(49, "As an accountant I want a totals row in the CSV export", "Ledger")],
+        "ready": [s(48, "As an owner I want a monthly summary", "Reports")],
+        "blocked": [{**s(45, "As an accountant I want to send VAT returns", "VAT"), "why": "waiting for the test certificate from the ministry"}],
+        "inconsistencies": ["#46 'Dark mode' closed without workflow::done"]}, ensure_ascii=False, indent=1))
+    outputs/report-2026-12-04.md: |
+      # Report 23.11 - 4.12.2026
+      ## Delivered
+      - #39 Ledger list
+      ## Plan for 7.12 - 18.12
+      - #41 Filter the ledger by date
+      - #42 Export the ledger to CSV
+      - #45 Send VAT returns
+      - #40 Two-step login
+      ## Blockers
+      - #45 waits for the test certificate from the ministry

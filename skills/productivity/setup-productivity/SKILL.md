@@ -14,7 +14,8 @@ so each skill knows where to go. Keep everything else in the file untouched.
 
 | Skill | Section | Fields |
 |---|---|---|
-| `time-tracker` | `## Time tracking` | `Providers` (one or more), `Default` (used when a request names none; ask only if there is more than one provider) |
+| `report` | `## Time tracking` | `Providers` (one or more), `Default` (used when a request names none; ask only if there is more than one provider), `Folders` (optional: which project folder's work belongs to which entry, for notes written from the day's work; `<folder> -> <provider>: <service>; <provider>`) |
+| `report` | `## Reports` (in a project, optional) | `Source`: the file or project skill that says where the team's work is tracked, what counts as delivered, the template and where reports are saved |
 
 A new productivity skill with `providers/` adds a row here; nothing else in this file
 changes.
@@ -38,4 +39,6 @@ Tell the user which skills are listed and let them skip any. Then, for each:
 
 Providers: <name>[, <name>]
 Default: <name>
+Folders:
+- <folder> -> <provider>: <service>
 ```

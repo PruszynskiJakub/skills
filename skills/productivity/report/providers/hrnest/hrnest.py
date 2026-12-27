@@ -638,6 +638,7 @@ def cmd_log(session: Session, args) -> int:
         "note": args.note or "",
         "overwrites": ({"from": day["from"], "to": day["to"],
                         "break_minutes": day["break_minutes"],
+                        "comment": day["comment"],
                         "realwork_id": day["realwork_id"]} if day["from"] else None),
         "request": day["request"],
         "committed": False,
@@ -667,6 +668,24 @@ def cmd_log(session: Session, args) -> int:
     return EXIT_OK
 
 
+def cmd_note(session: Session, args) -> int:
+    """Add to today's comment. The panel saves a day as a unit, so the hours are
+    read back and sent again unchanged rather than retyped by the caller."""
+    day = day_view(day_row(session, date.today()))
+    if not day["from"]:
+        raise CliError("Dziś nie ma wpisu, więc nie ma do czego dodać komentarza. "
+                       "Najpierw zapisz godziny (log).", EXIT_INPUT)
+    text = args.text.strip()
+    if not text:
+        raise CliError("--text nie może być puste.", EXIT_INPUT)
+    if text in day["comment"]:
+        raise CliError("Dzisiejszy wpis ma już ten komentarz.", EXIT_INPUT)
+    args.start, args.end = day["from"], day["to"]
+    args.break_minutes = day["break_minutes"]
+    args.note = f'{day["comment"]}; {text}' if day["comment"] else text
+    return cmd_log(session, args)
+
+
 def _print_plan(plan: dict, day: dict) -> None:
     when = datetime.fromisoformat(plan["date"])
     print(f'PLAN  {when.strftime("%d.%m.%Y")} ({day["weekday"]})')
@@ -678,6 +697,8 @@ def _print_plan(plan: dict, day: dict) -> None:
         was = plan["overwrites"]
         print(f'  NADPISZE:  {was["from"]}-{was["to"]}, przerwa '
               f'{was["break_minutes"]} min (realworkId {was["realwork_id"]})')
+        if was["comment"] and not plan["note"].startswith(was["comment"]):
+            print(f'  ZNIKNIE KOMENTARZ: {was["comment"]}')
     else:
         print("  dzień pusty, nic nie nadpiszę")
     if plan["request"]:
@@ -958,6 +979,14 @@ def build_parser() -> argparse.ArgumentParser:
                      help="naprawdę wyślij; bez tego skrypt tylko drukuje plan")
     log.set_defaults(func=cmd_log)
 
+    note = subparsers.add_parser(
+        "note", help="dopisz komentarz do dzisiejszego wpisu, bez zmiany godzin "
+                     "(bez --confirm tylko plan)")
+    note.add_argument("--text", required=True, help="treść do dopisania")
+    note.add_argument("--confirm", action="store_true",
+                      help="naprawdę wyślij; bez tego skrypt tylko drukuje plan")
+    note.set_defaults(func=cmd_note)
+
     req = subparsers.add_parser(
         "request",
         help="złóż wniosek w HRnest (dowolny termin i rodzaj, bez --confirm tylko plan)")
@@ -994,6 +1023,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if "--json" in argv:  # accepted after the command too, like every other provider
+        argv = ["--json", *(a for a in argv if a != "--json")]
     args = build_parser().parse_args(argv)
     session = Session(timeout=args.timeout, login_timeout=args.login_timeout,
                       window=args.window)

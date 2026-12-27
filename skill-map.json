@@ -30,6 +30,7 @@
     "finance-settings": {"name":"Finance settings","note":"## Invoicing and ## Taxes in AGENTS.md or the user's memory file."},
     "time-settings": {"name":"Time tracking settings","note":"## Time tracking in AGENTS.md or the user's memory file."},
     "time-entries": {"name":"Time entries","note":"Logged hours in the time-tracking system."},
+    "status-report": {"name":"Status report","note":"What a team delivered and what is next, saved where the project says."},
     "cost-sheet": {"name":"Cost sheet","note":"Extra costs, kept wherever the user's memory says.","given":true},
     "invoices": {"name":"Invoices","note":"The invoices in the provider's books."},
     "invoice-pdf": {"name":"Invoice PDF","note":"The archived copy, for people."},
@@ -130,21 +131,21 @@
         {"to":"to-slices","quote":"No slices yet: to-slices first"},
         {"to":"background-jobs","quote":"with `background-jobs` if it is installed"}
       ] },
-    "invoice": { "seen": "eb80190e80f6",
+    "invoice": { "seen": "95b5ace64957",
       "jobs": [
         {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
         {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
       ],
       "ties": [
         {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
-        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `time-tracker` skill"},
+        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `report` skill"},
         {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
         {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
         {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
         {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
       ],
       "calls": [
-        {"to":"time-tracker","quote":"through the `time-tracker` skill"},
+        {"to":"report","quote":"through the `report` skill"},
         {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
         {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
       ] },
@@ -237,6 +238,24 @@
       "calls": [
         {"to":"layman-terms","quote":"use layman-terms"}
       ] },
+    "report": { "seen": "ed6e30ed7836",
+      "jobs": [
+        {"job":"work","about":"work done, for whoever needs to hear about it","quote":"A report is worth only what its reader can do next."},
+        {"job":"lookup","about":"what is logged and what was delivered","quote":"Every line has a source you opened:"}
+      ],
+      "ties": [
+        {"to":"time-settings","does":"reads","what":"finds the provider and whose folder is whose","quote":"Read the `## Time tracking` section","in":"references/hours.md"},
+        {"to":"time-entries","does":"reads","what":"shows and totals","quote":"Safe to run freely, in any number","in":"references/hours.md"},
+        {"to":"time-entries","does":"writes","what":"logs, notes, edits, deletes","quote":"Every write (log, edit, note, delete, request)","in":"references/hours.md"},
+        {"to":"agents-md","does":"reads","what":"where the team's work is tracked","quote":"The project's `## Reports` section","in":"references/delivered.md"},
+        {"to":"status-report","does":"reads","what":"compares with last time","quote":"Read the last saved report before you save a new one","in":"references/delivered.md"},
+        {"to":"status-report","does":"writes","what":"delivered, next, blocked","quote":"where reports are saved","in":"references/delivered.md"}
+      ],
+      "calls": [
+        {"to":"setup-productivity","quote":"`setup-productivity`. Do not improvise","in":"references/hours.md"},
+        {"to":"invoice","quote":"the `invoice` skill, read-only"},
+        {"to":"pr-keeper","quote":"Not for a PR; use pr-keeper"}
+      ] },
     "rewrite-keeper": { "seen": "f648629d630a",
       "jobs": [
         {"job":"trust","about":"a rewrite","quote":"nobody can tell afterwards which differences were chosen"},
@@ -262,7 +281,7 @@
       "calls": [
         {"to":"invoice","quote":"| `invoice` | `## Invoicing` |"}
       ] },
-    "setup-productivity": { "seen": "b67fbae57241",
+    "setup-productivity": { "seen": "5f17adfd6a55",
       "jobs": [
         {"job":"work","about":"provider settings","quote":"so each skill knows where to go"}
       ],
@@ -270,7 +289,7 @@
         {"to":"time-settings","does":"writes","what":"one section per skill","quote":"Writes one section per configurable productivity skill"}
       ],
       "calls": [
-        {"to":"time-tracker","quote":"| `time-tracker` | `## Time tracking` |"}
+        {"to":"report","quote":"| `report` | `## Time tracking` |"}
       ] },
     "show-me": { "seen": "2684502e52a9",
       "jobs": [
@@ -331,20 +350,6 @@
       "calls": [
         {"to":"grilling","quote":"with the `grilling` skill"},
         {"to":"grill-me","quote":"(what `/grill-me` runs)"}
-      ] },
-    "time-tracker": { "seen": "553c6ddc3281",
-      "jobs": [
-        {"job":"work","about":"logged hours","quote":"This skill holds the workflow"},
-        {"job":"lookup","about":"what is already logged","quote":"never guess what is already logged"}
-      ],
-      "ties": [
-        {"to":"time-settings","does":"reads","what":"finds the provider","quote":"Read the `## Time tracking` section"},
-        {"to":"time-entries","does":"reads","what":"shows and totals","quote":"Safe to run freely, in any number"},
-        {"to":"time-entries","does":"writes","what":"logs, edits, deletes","quote":"Every write (log, edit, delete, request)"}
-      ],
-      "calls": [
-        {"to":"setup-productivity","quote":"`setup-productivity`. Do not improvise"},
-        {"to":"invoice","quote":"Not for invoicing; use invoice"}
       ] },
     "to-slices": { "seen": "00c6bb8cbd4b",
       "jobs": [
@@ -430,5 +435,5 @@
   "declined": [
     {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
   ],
-  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:time-tracker":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73],"a:job-list":[-520,520],"s:background-jobs":[-420,600],"s:skill-lifter":[640,-80]}
+  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:repo-kick-off":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:report":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73],"a:job-list":[-520,520],"s:background-jobs":[-420,600],"s:skill-lifter":[640,-80]}
 }
