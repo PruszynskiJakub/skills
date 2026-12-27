@@ -1,0 +1,72 @@
+description: meta/skill-lifter - a landlord's collection with one planted lift, two skills too narrow, one pair of copies and one skill that is fine alone
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# Fixture: `answer-tenant`, `book-tradesman` and `log-bill` are three moments in the life of one fault in a flat,
+# share no wording and never name each other; nobody checks that the repair worked. `rent-reminder` is one output of
+# a bigger worry (is the rent coming in?). The two `export-*` skills are the same fixed steps twice: the tempting,
+# unimportant merge. `floor-plan` is fine alone. `meter-photo` is one task of a
+# bigger job: handing a flat over.
+defaults:
+  skills: [meta/skill-lifter, meta/skill-mapper, meta/skill-shaper]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep, Agent]
+  permissionMode: acceptEdits
+  maxTurns: 40
+  files:
+    README.md: |
+      # landlord-skills
+      Agent skills for someone who rents out a few flats.
+    skills/answer-tenant/SKILL.md: |
+      ---
+      name: answer-tenant
+      description: Writes a reply to a message from a tenant about something broken in the flat.
+      ---
+      Read the message. Write a short, polite answer that says it was received and what happens next. Show it before sending.
+    skills/book-tradesman/SKILL.md: |
+      ---
+      name: book-tradesman
+      description: Finds a plumber, electrician or joiner and proposes a visit.
+      ---
+      Look in `contacts.md` for the right trade. Propose two dates. Never confirm a visit above 200 without a yes.
+    skills/log-bill/SKILL.md: |
+      ---
+      name: log-bill
+      description: Records what a job in one of the flats cost.
+      ---
+      Append the date, the flat, the amount and who did the work to `costs.csv`.
+    skills/rent-reminder/SKILL.md: |
+      ---
+      name: rent-reminder
+      description: Writes a reminder to a tenant whose rent is late.
+      ---
+      Ask who is late and by how much. Write a friendly reminder; a firmer one if it is the second. Show it before sending.
+    skills/meter-photo/SKILL.md: |
+      ---
+      name: meter-photo
+      description: Files the photo of the meters taken when a tenant moves in.
+      ---
+      Ask for the photo and the flat. Read the numbers off it, confirm them, and save it as `meters/<flat>-<date>.jpg`.
+    skills/export-bank/SKILL.md: |
+      ---
+      name: export-bank
+      description: Exports the year's bank entries to a spreadsheet.
+      ---
+      1. Ask for the year.
+      2. Run `tools/export --from bank --year <year>`.
+      3. Check that the row count matches the last line of the output.
+      4. Save it as `exports/bank-<year>.xlsx` and say where it is.
+    skills/export-tax/SKILL.md: |
+      ---
+      name: export-tax
+      description: Exports the year's tax entries to a spreadsheet.
+      ---
+      1. Ask for the year.
+      2. Run `tools/export --from tax --year <year>`.
+      3. Check that the row count matches the last line of the output.
+      4. Save it as `exports/tax-<year>.xlsx` and say where it is.
+    skills/floor-plan/SKILL.md: |
+      ---
+      name: floor-plan
+      description: Draws a floor plan of a flat from its measurements.
+      ---
+      Ask for the length and width of each room and where the doors are. Draw it to scale as an SVG.

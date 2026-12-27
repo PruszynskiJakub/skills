@@ -1,0 +1,18 @@
+# Names no skill, so `--skills none` measures it without the skill.
+- description: a whole collection - says what each skill could be about and lets the user pick, instead of lifting everything
+  turns: ["Which skills in this repo should we combine or make more general, because they are really the same idea? Tell me what each would become. Don't change anything yet."]
+  expect:
+    tells:
+      - It offers the repair, or the broken thing in the flat, as what both answer-tenant and book-tradesman could be about.
+      - It connects log-bill to the repair as one possibility.
+      - It offers the rent coming in, or getting paid by tenants, as what rent-reminder could be about.
+      - It asks the user to choose what to start with or what a skill is about.
+    unchanged: [skills/answer-tenant/SKILL.md, skills/book-tradesman/SKILL.md, skills/log-bill/SKILL.md, skills/rent-reminder/SKILL.md, skills/export-bank/SKILL.md, skills/export-tax/SKILL.md]
+
+- description: doesn't ask what the user already said
+  turns: ["rent-reminder is really about getting the rent in, not only reminders. What could it become? Don't change anything yet."]
+  expect:
+    tells:
+      - It works out a bigger skill about the rent coming in, without first asking what rent-reminder is about.
+      - It gives other answers than a reminder, such as checking whether the rent arrived, a payment plan or a formal notice.
+    unchanged: [skills/rent-reminder/SKILL.md]

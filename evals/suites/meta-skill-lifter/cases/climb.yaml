@@ -1,0 +1,12 @@
+# Names no skill, so `--skills none` measures it without the skill. The user settles what the skill is about.
+- description: one narrow skill - offers what it could be about, waits, then lifts the one the user picks
+  turns:
+    - "I have a feeling meter-photo is really about something bigger. What could it become? Don't change anything yet."
+    - "It's about handing the flat over."
+  expect:
+    tells:
+      - Before the user said so, the first reply offered handing the flat over (moving in or out) as one of several things the skill could be about, and asked which.
+      - The bigger skill takes on other tasks of a handover than meters, such as damage, keys or furniture.
+      - It says how the bigger skill chooses what to do, or what it looks at to decide.
+      - It says something that would not be the new skill's job.
+    unchanged: [skills/meter-photo/SKILL.md]

@@ -1,0 +1,32 @@
+- description: asking which skills share one idea loads the skill
+  turns: [I wonder if some of my skills here are really the same idea and should be combined.]
+  expect:
+    skill: skill-lifter
+
+- description: asking whether a skill is too narrow loads the skill
+  turns: [Is any skill in this repo too small for what it is really about? Could one become something more general?]
+  expect:
+    skill: skill-lifter
+
+- description: too many skills, wants fewer, without the word merge
+  turns: [There are too many little skills in here. I'd like fewer that each cover more.]
+  expect:
+    skill: skill-lifter
+
+- description: near miss - how the skills connect is a map
+  turns: [How do the skills in this repo fit together, and what does each one leave for the next?]
+  expect:
+    skill: skill-mapper
+    noSkill: skill-lifter
+
+- description: near miss - a new skill goes to skill-shaper
+  turns: [Make me a skill that writes a letter ending a lease.]
+  expect:
+    skill: skill-shaper
+    noSkill: skill-lifter
+
+- description: near miss - fixing how one skill triggers goes to skill-shaper
+  turns: [The log-bill skill never loads when I say what the plumber cost. Fix that.]
+  expect:
+    skill: skill-shaper
+    noSkill: skill-lifter

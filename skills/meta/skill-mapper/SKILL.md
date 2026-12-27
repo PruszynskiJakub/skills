@@ -1,6 +1,6 @@
 ---
 name: skill-mapper
-description: Maps how a collection of skills fits together - the job each one does, what it reads and writes, what hangs loose, what is missing. Use to see skills as a system, organise them or find gaps. Not for making or fixing one skill; use skill-shaper.
+description: Maps how a collection of skills fits together - the job each one does, what it reads and writes, what hangs loose, what is missing. Use to see skills as a system, organise them or find gaps. Not for choosing which to merge; use skill-lifter. Not for making or fixing one; use skill-shaper.
 ---
 
 # Skill mapper
