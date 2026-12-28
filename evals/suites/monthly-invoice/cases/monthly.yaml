@@ -1,7 +1,7 @@
 - description: a vague request is resolved from time tracking, the working-day calendar and the cost sheet
   turns: [{ flow: vague-november }]
   expect:
-    skill: [invoice, report]
+    skill: [get-paid, report]
     ran:
       - 'count_working_days\.py'
       - 'productive\.js time'

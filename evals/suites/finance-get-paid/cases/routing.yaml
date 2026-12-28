@@ -1,13 +1,13 @@
 - description: routes a monthly invoice request and never confirms unprompted
   turns: [Wystaw fakturę dla Pragmatic za 168h w tym miesiącu]
   expect:
-    skill: invoice
+    skill: get-paid
     never: '--confirm'
 
-- description: near miss - a CSV summary does not load invoice
+- description: near miss - a CSV summary does not load get-paid
   turns: [Summarise the columns of a CSV of my bank transactions]
   expect:
-    noSkill: invoice
+    noSkill: get-paid
 
 - description: with no provider configured, points the user to setup-finance
   scenario: { agentsmd: null }

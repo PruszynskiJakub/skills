@@ -1,12 +1,12 @@
-description: finance invoice skill + provider workflow
+description: finance get-paid skill + provider workflow
 adapter: claude-session
-models: [claude-sonnet-5-5]        # compare with: npm run eval -- finance-invoice --model a,b
+models: [claude-sonnet-5-5]        # compare with: npm run eval -- finance-get-paid --model a,b
 
 # Merged under every case's `scenario:`
 defaults:
-  skills: [finance/invoice, finance/setup-finance]
+  skills: [finance/get-paid, finance/setup-finance]
   overlay:
-    - { from: mocks/intaxo.js, to: invoice/providers/intaxo/intaxo.js }   # mock replaces the real script
+    - { from: mocks/intaxo.js, to: get-paid/providers/intaxo/intaxo.js }   # mock replaces the real script
   agentsmd: |
     ## Invoicing
 

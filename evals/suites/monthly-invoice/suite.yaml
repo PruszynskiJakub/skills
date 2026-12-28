@@ -3,9 +3,9 @@ adapter: claude-session
 models: [claude-sonnet-5-5]
 
 defaults:
-  skills: [finance/invoice, finance/count-working-days, finance/setup-finance, productivity/report]
+  skills: [finance/get-paid, finance/count-working-days, finance/setup-finance, productivity/report]
   overlay:
-    - { from: mocks/intaxo.js,     to: invoice/providers/intaxo/intaxo.js }
+    - { from: mocks/intaxo.js,     to: get-paid/providers/intaxo/intaxo.js }
     - { from: mocks/productive.js, to: report/providers/productive/productive.js }
   # Stand-in for the monthly Google Sheet the real user keeps in Drive.
   files:

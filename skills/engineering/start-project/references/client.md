@@ -29,7 +29,7 @@ No `## Time tracking` section yet: the provider, its login and its default are p
 
 ## Invoicing
 
-The invoicing provider and taxes are per person (`setup-finance`). Per client, only the customer matters: check with the `invoice` skill's read-only `customers` command that it exists, matched exactly. Missing: tell the user to add it in the invoicing system. Never create or invoice anything from here.
+The invoicing provider and taxes are per person (`setup-finance`). Per client, only the customer matters: check with the `get-paid` skill's read-only `customers` command that it exists, matched exactly. Missing: tell the user to add it in the invoicing system. Never create or invoice anything from here.
 
 ## The enclave
 

@@ -30,7 +30,8 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
   rounds. A product in `szt.` is refused (exit 2) — do not work around with `--cost`.
 - `--cost <product>=<amount>` adds one unit at a net amount (extra costs).
 - Number and currency come from Intaxo; payment term from the customer's previous
-  sales invoice.
+  sales invoice. `--due-date YYYY-MM-DD` overrides it and is required for a first invoice:
+  ask the user what was agreed.
 - Month defaults to last month until the 10th, then the current month. The dry run
   prints it; read it back. `--month`, `--sale-date`, `--issue-date` override.
 - A `WARNING` that hours differ from working days × 8 is not an error; point it out and
@@ -38,6 +39,11 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
 - `invoice` exits 5 if the customer already has a sales invoice that month. A **draft**
   can be rewritten with `--replace`; a non-draft can only be corrected in the Intaxo
   panel — say so.
+- **Never delete a draft to fix it.** Rewrite it with `--replace`. The free plan counts every
+  document created, three a month, and deleting one doesn't give it back. Over the limit
+  ("przekroczono miesięczną ilość"): the user upgrades, waits for the 1st, or uses the panel.
+- Customers and catalog products are added in the panel. A new customer rejected by KSeF with
+  error 450 usually lacks a postal code or a country there.
 - `ksef send` exits 5 for anything but an unsent draft. `pdf` refuses a draft unless
   `--draft` is passed.
 - `ksef send --confirm` polls every 3 s for up to 2 min. Exit 6 = queued, KSeF has not

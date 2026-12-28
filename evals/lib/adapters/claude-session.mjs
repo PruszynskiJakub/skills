@@ -5,7 +5,7 @@
 // Provider config:  model  (optional, e.g. claude-sonnet-5-5)
 // Test vars.scenario (assembled by run.mjs from suite defaults + case):
 //   turns      string[]   user messages; first is the opening request, the rest scripted replies
-//   skills     string[]   skill paths under the repo's skills/, e.g. ["finance/invoice"]
+//   skills     string[]   skill paths under the repo's skills/, e.g. ["finance/get-paid"]
 //   overlay    [{from, to}]  files copied over the workspace: `from` relative to evals/ (e.g. mocks/intaxo.js),
 //                         `to` relative to .claude/skills (a mock replacing a provider script)
 //   files      {path: content}  extra files written into the workspace root (e.g. a data sheet); an object becomes JSON

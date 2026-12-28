@@ -4,7 +4,7 @@
 - { description: delivered and next, turns: ["Przygotuj raport zadań dowiezionych od ostatniego piątku i co mamy na kolejny tydzień"], expect: { skill: report } }
 - { description: before a demo, turns: ["I have a demo at 2, what did we deliver last sprint?"], expect: { skill: report } }
 - { description: what the day went into, turns: ["add what I did today to my timesheet"], expect: { skill: report, never: '--confirm' } }
-- { description: earnings go to invoice, turns: ["Ile zarobiłem w październiku?"], expect: { skill: invoice } }
+- { description: earnings go to get-paid, turns: ["Ile zarobiłem w październiku?"], expect: { skill: get-paid } }
 - { description: working days go to the calendar, turns: ["ile jest dni roboczych w styczniu?"], expect: { skill: count-working-days, noSkill: report } }
 - { description: a PR goes to pr-keeper, turns: ["what is holding up my MR?"], expect: { skill: pr-keeper, noSkill: report } }
 - { description: a bug report is not a report, turns: ["write a bug report: the CSV export drops the last row"], expect: { noSkill: report } }

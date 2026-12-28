@@ -1,10 +1,10 @@
 ---
-name: invoice
-description: Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Also answers read-only earnings questions — what was invoiced or billed per month, comparing months, forecasts, gross with VAT, take-home after tax. Run setup-finance first if no provider is configured.
+name: get-paid
+description: Gets the user paid for their work. Issues the recurring sales invoice through the configured invoicing provider — builds a draft from customer and billed hours, clears it with the tax authority if required, and archives the PDF. Use for "invoice <customer> for 168h", "wystaw fakturę", "send the invoice", "download invoice PDF". Also answers read-only earnings questions — what was invoiced or billed per month, comparing months, forecasts, gross with VAT, take-home after tax. Run setup-finance first if no provider is configured.
 argument-hint: "[customer and hours | send <id> | pdf <id> | ...]"
 ---
 
-# Invoice
+# Get paid
 
 Invoice ids, customer ids and product ids are just numbers and look alike; never
 answer from memory and never guess one. The provider's tool is the only source of
@@ -31,14 +31,23 @@ missing, tell the user which and never print it.
 When the request gives no hours or amounts, derive them; never ask the user for what a
 system can tell you, and never invent a number.
 
-- **Hours:** the user's time-tracking system, through the `report` skill (load it,
-  don't read its provider files by hand). The billed hours are what is logged for the
-  month, unless the user says otherwise.
+- **Hours:** the user's time-tracking system, through the `report` skill. Load that skill
+  before anything else about hours, the same way this one was loaded, and follow it. Opening
+  its files or running its script yourself is not loading it: you would miss its checks. The
+  billed hours are what is logged for the month, unless the user says otherwise.
 - **Cross-check:** compare those hours with the month's working days × 8, using a
   working-day count for the period (the `count-working-days` skill for Poland). Show the
   comparison and any difference (leave, overtime, a missing entry); the user decides.
-- **Extra costs and project-to-product rules:** wherever the user's `AGENTS.md` /
-  `CLAUDE.md` memory says they live. If nothing says, ask once.
+  Two full entries on one day, or a note about a trip, is a question before the draft: the
+  first may be a duplicate, the second may mean travel costs to add.
+- **Rules per customer:** the `## Invoicing` section, or the file it points to, says which
+  project is billed as which product, where extra costs are listed, what to do after the
+  invoice is sent, and any yearly revenue limit. If nothing says, ask once. A rule with an end
+  date stops applying after it. A cost sheet wins over a remembered amount; a sheet for
+  another month doesn't count.
+- **A yearly limit:** add what was invoiced this year to the draft and show the room left. If
+  the draft would cross it, say so before the dry run is approved; the user decides whether to
+  bill now or later.
 - **Customer:** the one the request names, else the customer of the previous invoice,
   shown for confirmation. Never infer between several.
 
@@ -82,6 +91,8 @@ which; do not fall back to an estimate.
    directory you were started in, not the skill folder: resolve it before running the
    provider's command, which is run from inside the skill folder. Give the user the
    PDF's absolute path. A draft's PDF has no official number and must not be archived.
+6. **Follow up** (only if the customer's rules list steps, such as an upload form): only for
+   that customer, and each step that others will see waits for its own yes.
 
 Rate, unit, VAT, number, currency and payment term come from the provider's catalog and
 history; do not override them. Hours are billed at the catalog hourly rate. If a product

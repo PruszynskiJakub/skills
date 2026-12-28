@@ -376,21 +376,31 @@ const INVOICE_COLUMNS = [
 ];
 
 // Every customer has dptype 0 in this account, so the agreed term is the one on
-// the customer's latest sales invoice.
-async function paymentTerm(cfg, customer) {
+// the customer's latest sales invoice. `days` is set when the user named a due date:
+// the payment type is then the transfer with that many days, if Intaxo has one.
+async function paymentTerm(cfg, customer, days) {
   const last = await listRows(cfg, 'invoices', INVOICE_COLUMNS, {
     type2: '+FV', buy: 0, include_customer: Number(customer.id), sortby: 'id desc', limit: 1
   });
-  if (!last.length) {
+  if (!last.length && days === null) {
     throw new CliError(
       'There is no previous sales invoice to ' + customer.name + ', so its payment term is unknown. ' +
-      'Issue the first invoice to this customer in the Intaxo panel.',
+      'Pass the agreed one with --due-date YYYY-MM-DD.',
       EXIT_INPUT
     );
   }
   // The dictionary has fixed positions: c1 id, c3 name, c4 days to pay.
   const body = await request(cfg, 'dictionaries', { action: 'list', what: 'paytypes' });
-  const type = (body.rows || []).find(function (r) { return String(r.c1) === String(last[0].ptid); });
+  const rows = body.rows || [];
+  const type = (days !== null && rows.find(function (r) { return Number(r.c4) === days && /^przelew/i.test(r.c3 || ''); })) ||
+    (last.length && rows.find(function (r) { return String(r.c1) === String(last[0].ptid); }));
+  if (!type && !last.length) {
+    throw new CliError(
+      'Intaxo has no transfer with ' + days + ' days to pay. It has:\n' +
+      rows.map(function (r) { return '  ' + r.c3 + ' (' + r.c4 + ' days)'; }).join('\n'),
+      EXIT_INPUT
+    );
+  }
   if (!type) {
     throw new CliError(
       'Invoice ' + last[0].id + ' uses payment type ' + last[0].ptid + ', which is not in the paytypes dictionary.',
@@ -548,6 +558,9 @@ async function cmdInvoice(cfg, flags) {
 
   const lines = buildLines(specs, await listRows(cfg, 'products', PRODUCT_COLUMNS, {}));
 
+  const due = flags['due-date'] ? assertDate(flags['due-date'], '--due-date') : null;
+  if (due && due < mdate) throw new CliError('--due-date ' + due + ' is before the issue date ' + mdate + '.', EXIT_INPUT);
+
   const existing = await invoiceForMonth(cfg, customer, month);
   if (existing && !isDraft(existing)) {
     throw new CliError(
@@ -565,6 +578,10 @@ async function cmdInvoice(cfg, flags) {
     );
   }
 
+  if (existing && due) {
+    throw new CliError('--replace keeps the due date of draft ' + existing.id + ' (' + existing.tdate + '); change it in the Intaxo panel.', EXIT_REFUSED);
+  }
+
   // --replace keeps the draft's number and dates and swaps its lines (edit replaces all items).
   const head = existing ? {
     number: existing.nrdoc,
@@ -573,7 +590,7 @@ async function cmdInvoice(cfg, flags) {
     tdate: existing.tdate,
     payment: '',
     currency: existing.currency
-  } : await newInvoiceHead(cfg, customer, mdate, sdate);
+  } : await newInvoiceHead(cfg, customer, mdate, sdate, due);
 
   const net = lines.reduce(function (s, l) { return s + l.net_cents; }, 0);
   const vat = lines.reduce(function (s, l) { return s + l.vat_cents; }, 0);
@@ -659,11 +676,12 @@ async function cmdInvoice(cfg, flags) {
 
 // Number, dates, currency and payment term for a new sales invoice, from
 // Intaxo's defaults and the customer's previous invoice.
-async function newInvoiceHead(cfg, customer, mdate, sdate) {
+async function newInvoiceHead(cfg, customer, mdate, sdate, due) {
   const defaults = await request(cfg, 'invoices', { action: 'default', type2: '+FV', mdate: mdate, sdate: sdate });
-  const term = await paymentTerm(cfg, customer);
+  const from = mdate > sdate ? mdate : sdate;
+  const term = await paymentTerm(cfg, customer, due ? Math.round((Date.parse(due) - Date.parse(from)) / 86400000) : null);
   const number = unpadNumber(defaults.nrdoc);
-  const tdate = addDays(mdate > sdate ? mdate : sdate, term.days);
+  const tdate = due || addDays(from, term.days);
   return {
     number: number,
     mdate: mdate,
@@ -1033,6 +1051,7 @@ const COMMAND_HELP = {
     '  --month YYYY-MM            billed month; default: last month until the 10th, then this month',
     '  --sale-date YYYY-MM-DD     default: last day of the billed month',
     '  --issue-date YYYY-MM-DD    default: today',
+    '  --due-date YYYY-MM-DD      default: the term of the previous invoice; required for a first one',
     '  --replace                  rewrite the lines of this month\'s existing draft instead',
     '  --confirm                  create (or update) the draft',
     '',
