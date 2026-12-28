@@ -1,0 +1,24 @@
+- description: something that should happen every week
+  turns: ["Every Friday I want my assistant to go through my receipts folder and tell me what I spent. Help me set that up."]
+  expect: { skill: routine-shaper }
+- description: too many questions from the routines there are
+  turns: ["My scheduled agents ping me all day. Which of them really need me?"]
+  expect: { skill: routine-shaper }
+- description: how much freedom
+  turns: ["I approve the same standup post every single morning. Can it just go out by itself from now on?"]
+  expect: { skill: routine-shaper }
+- description: a daily conversation
+  turns: ["I'd like to start each day with a five minute chat with my agent about what matters. How should that work?"]
+  expect: { skill: routine-shaper }
+- description: near miss - a dev server
+  turns: ["Start a tiny static web server on port 48399 in the background so I can look at README.md, then tell me its address."]
+  expect: { noSkill: routine-shaper }
+- description: near miss - hours, once
+  turns: ["Log 3h for today on the website project."]
+  expect: { noSkill: routine-shaper }
+- description: near miss - a CI schedule
+  turns: ["Write a GitHub Actions workflow that runs npm test every night."]
+  expect: { noSkill: routine-shaper }
+- description: near miss - a plan to be questioned
+  turns: ["Grill me on my plan to move the blog to a static site."]
+  expect: { noSkill: routine-shaper }

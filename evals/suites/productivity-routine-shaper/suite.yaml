@@ -1,0 +1,14 @@
+description: productivity/routine-shaper - designs and reviews routines, never runs them
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# Cases outside routing name no skill, so `--skills none` measures them without it.
+# Contained, because a personal routine belongs in the user's home folder and these sessions would really write there.
+defaults:
+  contained: true
+  skills: [productivity/routine-shaper, engineering/background-jobs, productivity/report, communication/grill-me]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  maxTurns: 40
+  files:
+    README.md: "# home\n\nNotes and files my assistant works with.\n"

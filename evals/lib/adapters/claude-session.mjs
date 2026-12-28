@@ -25,6 +25,8 @@
 //                         (an `sbx` that is not signed in) that shadow the real ones for one case
 //   siblings   {name: {path: content}}  other directories next to the workspace (e.g. member repos of a hub);
 //                         they appear in the filesystem trace as ../<name>/<path>
+//   contained  boolean    the session can write only inside its workspace, and sees no connectors or schedulers. For a skill
+//                         that may reach for the user's home folder: without it, routine-shaper cases wrote to the real one
 //   suiteDir   string     set by run.mjs
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import fs from 'node:fs';
@@ -148,6 +150,26 @@ function snapshot(root, ws, sc) {
   return out;
 }
 
+// Session options for `contained`: Bash runs in the OS sandbox, the file tools are checked against the real path.
+export function containment(ws) {
+  const root = fs.realpathSync(ws);
+  const real = (p) => { // the file may not exist yet, so resolve the nearest folder that does
+    let dir = path.resolve(root, p), rest = '';
+    while (!fs.existsSync(dir)) { rest = path.join(path.basename(dir), rest); dir = path.dirname(dir); }
+    return path.join(fs.realpathSync(dir), rest);
+  };
+  const guard = async (input) => {
+    const file = input.tool_input.file_path;
+    if (file && (real(file) + path.sep).startsWith(root + path.sep)) return {};
+    return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `Only ${root} can be written to here.` } };
+  };
+  return {
+    sandbox: { enabled: true, failIfUnavailable: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false },
+    hooks: { PreToolUse: [{ matcher: 'Write|Edit|NotebookEdit', hooks: [guard] }] },
+    disallowedTools: ['CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'SendMessage', 'ListAgents'],
+  };
+}
+
 export default class ClaudeSession {
   constructor(options = {}) { this.config = options.config || {}; }
   id() { return 'claude-session' + (this.config.model ? ':' + this.config.model : ''); }
@@ -160,6 +182,7 @@ export default class ClaudeSession {
     // Evals never inherit real credentials; mocks need none.
     const env = { ...process.env, INTAXO_TODAY: '2026-12-15', ...(sc.env || {}), MOCK_STATE_FILE: path.join(ws, 'mock-state.json') };
     for (const k of Object.keys(env)) if (/^(INTAXO|GMAIL|GOOGLE)_/.test(k) && !(sc.env || {})[k]) delete env[k];
+    if (sc.contained) env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
     if (sc.pathPrepend) { // if a shell ever loses this PATH and finds the real forge CLI, it must not be signed in
       env.GLAB_CONFIG_DIR = env.GH_CONFIG_DIR = path.join(root, '.no-config');
       for (const k of ['GITLAB_TOKEN', 'GITLAB_ACCESS_TOKEN', 'OAUTH_TOKEN', 'GH_TOKEN', 'GITHUB_TOKEN']) delete env[k];
@@ -190,6 +213,7 @@ export default class ClaudeSession {
           env: { ...env, MOCK_TURN: String(turn) },
           settingSources: ['project'],
           allowedTools: sc.tools || ['Skill', 'Read', 'Bash', 'Glob', 'Grep'],
+          ...(sc.contained ? containment(ws) : {}),
           ...(plugin ? { plugins: [{ type: 'local', path: plugin }] } : {}),
           permissionMode: sc.permissionMode || 'default',
           maxTurns: sc.maxTurns || 15,
