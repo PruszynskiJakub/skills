@@ -7,7 +7,7 @@ description: Designs what an agent should do for the user regularly, and reviews
 
 Left alone, an agent turns "do this for me regularly" into one long prompt that asks too much, or quietly does what can't be undone. **A routine is worth having when the user can forget it**: they can, once the worst it does alone is something they can live with, and whatever needs them finds them.
 
-This skill writes and reviews routine cards. It never runs one.
+This skill writes and reviews routine cards. It runs one only as a rehearsal that changes nothing.
 
 ## The model
 
@@ -46,10 +46,13 @@ A **moment** (morning, evening, weekly) is one alarm that runs every card due th
 ## Design one
 
 1. **Look at all of them first:** `node <this skill's folder>/scripts/check.mjs <routines folder>`, then the cards that touch the same things. Join a moment, digest or conversation that exists before adding one. Say what overlaps, what must run first, and what the new one adds to the day's questions. This is a glance, not an audit.
-2. **Ask only what the user alone knows,** and recommend an answer for the rest.
-3. **Show the steps with both answers for each,** what is too urgent for the digest (or that nothing is), what happens when nobody answers, and what happens when a run is missed. One card per purpose. Write nothing yet.
+2. **Look at real cases before you ask.** Open the last few of what it will handle (the mails, files, sheets), reading only. How they are named, when they come and what went wrong before shape the steps. Then ask only what the user alone knows, and recommend an answer for the rest.
+3. **Show the steps with both answers for each,** each existing card that touches the same things (name it, what it does to them, and which must run first or why the order doesn't matter), what is too urgent for the digest (or that nothing is), what happens when nobody answers, and what happens when a run is missed. One card per purpose. Write nothing yet.
 4. **On their yes, write the card** in the format of [references/card.md](references/card.md) and run the check again. Change no other card; propose it.
-5. **The alarm:** a new moment needs one schedule in whatever scheduler the agent has. Its whole text is `Read <folder>/RUN.md and run the moment "<name>".` Creating it needs its own yes. A new card in an existing moment needs nothing.
+5. **Prove it on the past.** Rehearse on a throwaway copy of the routines folder, with nothing sent or changed outside it: a case that went well, one that went wrong, and one where the thing is missing or late. With no past cases, make some up and say so.
+   - Where the answer must be exact (amounts, dates, whether two things match), a small script works it out and the agent only passes it on. It says "not checked" when it can't tell, never "fine".
+   - Show the user the messages, word for word as they would arrive, and say what the rehearsal couldn't test.
+6. **The alarm:** a new moment needs one schedule in whatever scheduler the agent has. Its whole text is `Read <folder>/RUN.md and run the moment "<name>".` Creating it needs its own yes. A new card in an existing moment needs nothing.
 
 For a routine that is a conversation, read [references/morning-chat.md](references/morning-chat.md).
 
@@ -59,7 +62,7 @@ Run the check, read every card and the log, and compare the cards with what is r
 
 - a yes that is always given unchanged, and one that is often corrected
 - a step that acts alone though it should always ask
-- failures nobody was told about, moments that stopped running
+- failures nobody was told about, moments that stopped running; say plainly that the user wasn't told, and what kept it quiet, such as a card whose steps tell them `nothing`
 - questions or messages that could be one
 - a routine whose purpose is gone; retiring it is a good result
 
