@@ -43,6 +43,10 @@ few KB, ignores itself in git). A different directory means one more login.
 - `request` covers any date range or month: it checks for overlapping requests,
   computes working days and hours via the panel, and prints the plan. Default is next
   month, `Praca z domu`.
+- One day in the range that already has a request or a day off makes HRnest refuse the whole
+  range (HTTP 400, "istnieje już wniosek"). Run `show YYYY-MM` first and pick `--from`/`--to`
+  around that day.
+- A submitted request can't be withdrawn from here; the user does it in the panel.
 - Request types: `zdalna` / `PracaZdalna` ("Praca z domu"), `okazjonalna`, `urlop` /
   `wypoczynkowy`, `nazadanie` ("Urlop na żądanie"), `okolicznosciowy`, `opieka`,
   `delegacja`. `request-remote` is an alias for `--type PracaZdalna`.

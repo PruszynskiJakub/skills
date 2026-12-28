@@ -14,7 +14,7 @@ so each skill knows where to go. Keep everything else in the file untouched.
 
 | Skill | Section | Fields |
 |---|---|---|
-| `report` | `## Time tracking` | `Providers` (one or more), `Default` (used when a request names none; ask only if there is more than one provider), `Folders` (optional: which project folder's work belongs to which entry, for notes written from the day's work; `<folder> -> <provider>: <service>; <provider>`) |
+| `report` | `## Time tracking` | `Providers` (one or more), `Default` (used when a request names none; ask only if there is more than one provider), `Folders` (optional: which project folder's work belongs to which entry, for notes written from the day's work; `<folder> -> <provider>: <service>; <provider>`), `Rules` (optional: habits per provider, such as usual hours, the current assignment and its end date, calendars that show days off, when requests are due) |
 | `report` | `## Reports` (in a project, optional) | `Source`: the file or project skill that says where the team's work is tracked, what counts as delivered, the template and where reports are saved |
 
 A new productivity skill with `providers/` adds a row here; nothing else in this file
@@ -41,4 +41,6 @@ Providers: <name>[, <name>]
 Default: <name>
 Folders:
 - <folder> -> <provider>: <service>
+Rules:
+- <provider>: <habit> [until YYYY-MM-DD]
 ```

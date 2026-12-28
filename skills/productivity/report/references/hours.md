@@ -4,7 +4,7 @@ A timesheet is a record other people bill and pay from, and ids, services and bu
 
 ## Find the provider
 
-Read the `## Time tracking` section of `AGENTS.md` / `CLAUDE.md` in the project (or the user's global memory). It lists `Providers:` and a `Default:`. Then read `../providers/<provider>/PROVIDER.md` and use only the commands it lists. Use the provider the request names, else the `Default`; if neither exists, ask.
+Read the `## Time tracking` section of `AGENTS.md` / `CLAUDE.md` in the project (or the user's global memory). It lists `Providers:`, a `Default:` and sometimes `Rules:`, the user's own habits per provider (usual hours, current assignment, calendars, when requests are due). A rule with an end date stops applying after it; then ask. Then read `../providers/<provider>/PROVIDER.md` and use only the commands it lists. Use the provider the request names, else the `Default`; if neither exists, ask.
 
 No section, or no matching `providers/<name>/` folder → stop and point the user to `setup-productivity`. Do not improvise against an API.
 
@@ -15,6 +15,8 @@ Safe to run freely, in any number. Add `--json` when you compute on the result (
 ## Writing: dry run first, always
 
 Every write (log, edit, note, delete, request) does nothing without `--confirm` and prints the exact change instead. **Run it without `--confirm`, show the user the output, and add `--confirm` only after they approve.** This holds even when the request sounded decisive: the dry run is how they catch a wrong service, date or overwritten day. For delete, always show it; the deletion cannot be undone.
+
+**Propose hours only for a day the user works, checked for each provider on its own.** Working for one payer says nothing about another. Look for a public holiday (the `count-working-days` skill, if installed), leave or a closed day in the provider, an entry already there, and days off in the calendars `Rules:` names. Can't check one? Say so. When the user names the day themselves, it is their call: show the dry run as usual, with what you found next to it.
 
 Durations, dates and times are whatever the provider's script accepts; do not convert them yourself. Never guess a missing hour count, date or service; ask.
 
