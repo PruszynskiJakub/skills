@@ -12,8 +12,11 @@ year and Wigilia became a holiday only in 2025. Run the script; it is the single
 source of truth for the calendar.
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/count_working_days.py [YYYY-MM ...] [YYYY]
+python3 scripts/count_working_days.py [YYYY-MM ...] [YYYY]
 ```
+
+The path is relative to this skill's folder, the one holding this file. Run the script by
+its full path from there.
 
 No arguments → current month. Several `YYYY-MM` tokens or a bare `YYYY` → a line per
 month plus `RAZEM`. `--json` for machine-readable output (use when another skill or a
