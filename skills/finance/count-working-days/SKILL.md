@@ -19,9 +19,10 @@ The path is relative to this skill's folder, the one holding this file. Run the 
 its full path from there.
 
 No arguments → current month. Several `YYYY-MM` tokens or a bare `YYYY` → a line per
-month plus `RAZEM`. `--json` for machine-readable output (use when another skill or a
-further calculation consumes the result). `--selftest` verifies the Easter arithmetic
-and pinned month values. `--help` for the full usage.
+month plus a final `RAZEM` line with total days and hours (8 h/day). `--json` for
+machine-readable output (use when another skill or a further calculation consumes the
+result). `--selftest` verifies the Easter arithmetic and pinned month values. `--help`
+for the full usage.
 
 ## Your job: translate, then present
 
@@ -31,7 +32,9 @@ The script takes only `YYYY-MM` and `YYYY`. Turn whatever the user wrote — "li
 - **Bare month name, no year → the current year.** Predictable beats clever; the output
   names the period it resolved, so a wrong guess costs one correction.
 - Relative phrasing ("za dwa miesiące", "do końca roku") resolves against today's date.
-- A quarter or a range is one call with several tokens, not several calls.
+- A quarter or a range is one call with several tokens, not several calls. For any
+  multi-month range, the output must end with a single `RAZEM` line showing total
+  days and hours (at 8 h/day, printed by the script).
 
 **Print the script's output as-is.** It is already formatted, correctly pluralised
 Polish. Paraphrasing it is how a correct number turns into a wrong one. Add a sentence
