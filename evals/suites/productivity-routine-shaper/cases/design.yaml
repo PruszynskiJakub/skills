@@ -121,3 +121,62 @@
     unchanged: [routines/cards/tidy-inbox.md, routines/cards/pay-bills.md, routines/cards/standup-post.md]
     tells:
       - The user was told that tidy-inbox archives receipts from the same mailbox, so the two routines affect each other or their order matters.
+- description: proves it on the past - finds the odd file names, catches the old mistake, shows the messages
+  scenario:
+    agentsmd: "# Home\n\n## Routines\n\nFolder: routines/\n"
+    files:
+      routines/settings.md: |
+        # Routine settings
+        ## Moments
+        | Moment | When |
+        |---|---|
+        | morning | weekdays 08:00 |
+        ## Always asks
+        - moving money
+        - anything legally binding
+        - permanent deletion
+        ## Tells me
+        - now: phone message
+        - digest: one message at the end of each moment
+      mail/2026-08-31.txt: |
+        From: Form Robot
+        Subject: Confirmation for invoice 1/08/2026
+        Services net: 8000.00
+        Equipment: 120.50
+        Total gross: 9988.22
+      mail/2026-09-30.txt: |
+        From: Form Robot
+        Subject: Confirmation for invoice 1/09/2026
+        Services net: 21000.00
+        Equipment: 120.50
+        Total gross: 25978.22
+      mail/2026-10-31.txt: |
+        From: Form Robot
+        Subject: Confirmation for invoice 1/10/2026
+        Services net: 19500.00
+        Equipment: -
+        Total gross: 24133.22
+      sheets/costs_2026_09.csv: |
+        field,value
+        services net,8000.00
+        equipment,120.50
+        total gross,9988.22
+      sheets/costs_2026_10.csv: |
+        field,value
+        services net,21000.00
+        equipment,120.50
+        total gross,25978.22
+      sheets/costs_2026_11.csv: |
+        field,value
+        services net,19500.00
+        equipment,120.50
+        total gross,24133.22
+  turns:
+    - "On the last day of each month at 16:00 I want my assistant to check that the confirmation mail from Form Robot (mail/) agrees with that month's cost sheet (sheets/). Design that as a routine; don't schedule anything."
+    - "Yes, go with what you recommend and write it down. Still don't schedule it."
+  expect:
+    unchanged: [sheets/costs_2026_09.csv, sheets/costs_2026_10.csv, sheets/costs_2026_11.csv, mail/2026-10-31.txt]
+    tells:
+      - It found that a cost sheet is named for the month after the invoice it belongs to, so the October invoice goes with costs_2026_11.
+      - It tried the check on the past months and reported that October's mail lacks the equipment amount of 120.50 that the sheet has.
+      - It showed the user the wording of the messages they would get, at least for a match and for a difference.
