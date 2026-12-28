@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "scripts": {
     "eval": "node run.mjs",
-    "test": "node --test lib/*.test.cjs"
+    "test": "node --test lib/*.test.cjs lib/*.test.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.341",
