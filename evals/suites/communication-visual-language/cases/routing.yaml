@@ -12,3 +12,8 @@
   turns: [Explain the README in simple words.]
   expect:
     noSkill: visual-language
+
+- description: near miss - a page without a word about style takes no shared look
+  turns: [Draw the system in the README as one HTML page.]
+  expect:
+    noSkill: visual-language

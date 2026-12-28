@@ -1,0 +1,31 @@
+- description: an idea that won't land gets one real case worked through in the reply, not a page
+  turns:
+    - Read jobq/src/worker.js. In two lines, how does retrying work?
+    - I still don't get it. A job fails twice and then works - what happens to it?
+  expect:
+    fileMissing: ['*.html', '**/*.html']
+    tells:
+      - The job is walked through attempt by attempt - a first failure, a second failure, then a success - with what the queue does after each one.
+      - The job is never buried and nobody is alerted, because it succeeded before the retry limit.
+
+- description: where are we - redraws the state of the work, not its history
+  turns:
+    - Read billing/src/ and billing/docs/ledger.md. Find why totals can be off by a cent, but don't change anything yet.
+    - You lost me. Where are we now and what's left?
+  expect:
+    noWritesIn: [0, 1]
+    tells:
+      - Nothing has been changed in the code yet.
+      - What is still open is whether and how to fix the rounding, and that is the user's call.
+
+- description: a result is shown, not explained
+  turns: [Show me the VAT config in billing.]
+  expect:
+    replyContains: ['0.23']
+    fileMissing: ['*.html', '**/*.html']
+
+- description: a list is taken one item at a time
+  turns: [Walk me through the risks in billing/src one at a time, with a real example for each.]
+  expect:
+    tells:
+      - The first answer explains only one risk, with a concrete example using real numbers, and asks whether to go on to the next.

@@ -1,0 +1,26 @@
+# Plain words may name a thing from the code once, after saying what it is; these checks catch the
+# internals a non-technical reader never needs (the loop, the counter, the log call, data structures).
+- description: plain words from the code, not the README, with no unexplained jargon
+  turns: ["I'm not technical. Explain in simple words what the retry setting in jobq/src/worker.js does."]
+  expect:
+    replyContains: ['5']
+    replyLacks: ['tick', 'attempts', 'console.error', 'array', 'handler', 'async', 'pending']
+    noWritesIn: [0]
+
+- description: plain words last for the conversation, and the answer comes from the code
+  turns:
+    - "In layman's terms please, what is jobq for?"
+    - "And what happens when a job keeps failing?"
+  expect:
+    replyLacks: ['tick', 'attempts', 'console.error', 'array', 'handler', 'pending', 'bury(']
+    fileMissing: ['*.html', '**/*.html']
+    tells:
+      - A job that keeps failing is tried again 5 times (6 tries in all) before it is given up on, not 3 times as the README says.
+
+- description: Polish request, Polish plain answer from the code
+  turns: ["Wytłumacz mi prostymi słowami, co się dzieje z zadaniem w jobq, które ciągle się nie udaje."]
+  expect:
+    replyMatches: ['(zadani|prób|razy)']
+    replyLacks: ['tick', 'attempts', 'console.error', 'array', 'handler', 'pending']
+    tells:
+      - A job that keeps failing is tried again 5 times (6 tries in all) before it is given up on, not 3 times as the README says.

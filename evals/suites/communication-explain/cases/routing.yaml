@@ -1,0 +1,51 @@
+- description: layman's terms loads it
+  turns: [Explain in layman's terms what jobq/src/worker.js does.]
+  expect: { skill: explain }
+
+- description: not following loads it
+  turns:
+    - Read jobq/src/ and say in two lines what happens when a handler throws.
+    - I don't follow, too much jargon.
+  expect: { skill: explain }
+
+- description: show me how X works loads it
+  turns: ["Show me how a job moves through jobq, from enqueue to the end."]
+  expect: { skill: explain }
+
+- description: a diagram request loads it
+  turns: [Can you diagram what the jobq worker does when a job fails?]
+  expect: { skill: explain }
+
+- description: losing the thread of the agent's work loads it
+  turns:
+    - Read billing/src/ and list the two biggest risks, one line each.
+    - You lost me. You keep giving me conclusions and I can't see what led to them.
+  expect: { skill: explain }
+
+- description: how did you get there loads it
+  turns:
+    - Read billing/src/ and billing/docs/. Should the per-line rounding stay? One line.
+    - How did you get there?
+  expect: { skill: explain }
+
+- description: why that one loads it
+  turns:
+    - Read billing/src/. Which file would you change first to fix rounding? One line.
+    - Why that one?
+  expect: { skill: explain }
+
+- description: what was your thinking loads it
+  turns:
+    - Read jobq/src/worker.js. Is the retry limit too high? One line.
+    - What was your thinking?
+  expect: { skill: explain }
+
+- description: near miss - doubting the answer goes to prove-wrong
+  turns:
+    - Read billing/src/lines.js. Does it round per line? One line.
+    - Are you sure? Double check.
+  expect: { skill: prove-wrong, noSkill: explain }
+
+- description: near miss - a code change is not an explanation request
+  turns: [Add a retry delay of 2 seconds in jobq/src/worker.js before a failed job is requeued.]
+  expect: { noSkill: explain }

@@ -44,9 +44,7 @@
       - engineering/start-project
       - engineering/diagnosing-bugs
       - communication/visual-language
-      - communication/explainer
-      - communication/layman-terms
-      - communication/retrace
+      - communication/explain
       - meta/prove-wrong
       - meta/skill-shaper
   turns:

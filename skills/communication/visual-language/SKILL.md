@@ -1,6 +1,6 @@
 ---
 name: visual-language
-description: Holds the user's visual languages, the look every generated page, diagram or report shares. Use before styling anything visual for the user, or when they want to add or change a look. Not for deciding what to draw; use explainer.
+description: Holds the user's own visual languages and draws in them. Use when the user asks for their style or look, or wants to add or change one. Not for how an explanation or page should look otherwise; use explain.
 ---
 
 # Visual language
@@ -11,7 +11,7 @@ A language is a folder in `languages/`: a `LANGUAGE.md` with what each mark mean
 
 | Language | For |
 |---|---|
-| [sketch](languages/sketch/LANGUAGE.md) (default) | maps, systems, flows, explanations: thinking still in motion |
+| [sketch](languages/sketch/LANGUAGE.md) (default) | maps of how things connect, with no set order: who reads and writes what |
 
 ## Use one
 

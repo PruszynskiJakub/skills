@@ -1,8 +1,3 @@
----
-name: retrace
-description: Load this BEFORE replying whenever the user asks how or why you reached something ("how did you get there", "why that one?", "what was your thinking") or loses the thread of your work. Without it you retell the result or invent a tidy story. Not for simpler wording; use layman-terms.
----
-
 # Retrace
 
 Without this, the agent retells the result as a list of steps, or tells a tidy story made up afterwards, and the user still can't judge the work or steer it.

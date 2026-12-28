@@ -1,5 +1,5 @@
 - description: a rewrite request loads it though nobody asks for an analysis
-  scenario: &near { skills: [engineering/rewrite-keeper, engineering/code-review, engineering/diagnosing-bugs, engineering/to-slices, communication/explainer, communication/layman-terms], maxTurns: 12 }
+  scenario: &near { skills: [engineering/rewrite-keeper, engineering/code-review, engineering/diagnosing-bugs, engineering/to-slices, communication/explain], maxTurns: 12 }
   turns: ["Port old/ to TypeScript in new/. Drop the hold feature, nobody uses it."]
   expect: { skill: rewrite-keeper }
 - description: understanding the old process to improve it loads it

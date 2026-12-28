@@ -1,18 +1,8 @@
----
-name: show-me
-description: Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts.
-disable-model-invocation: true
-metadata:
-  credits:
-    skill: show-me
-    author: Dex Horthy
-    organisation: Humanlayer
-    url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
----
+# Sketch
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
+Adapted from Dex Horthy's show-me (Humanlayer). A sketch sits in the reply, next to the short text it supports. Pick the smallest view that makes the point; keep only the calls, files, props, states and boundaries the current question needs. You may use one kind or several, rarely all.
 
-If `AGENTS.md` lists member repos (a hub), first work out which repo the topic lives in and use that repo's paths. When the topic crosses repos, label each repo in the view (a top-level node in a tree, a participant in a sequence diagram) so boundaries stay visible.
+A sketch is text: trees, pseudocode, diffs. No Mermaid or other chart syntax: it renders in someone else's style, or not at all in a terminal. When the point needs boxes and arrows, it is a drawing, and a drawing is a page in the user's visual language ([page.md](page.md)): build it if they asked for a diagram, otherwise offer it in one line.
 
 - Show logic or an algorithm as pseudocode:
 
@@ -50,18 +40,6 @@ src/
 ├── commands/       # parses user actions
 ├── sessions/       # owns session state
 └── transport/      # sends API requests
-```
-
-- Show component interaction, control flow, or data flow with Mermaid:
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI
-    participant Daemon
-    User->>UI: choose command
-    UI->>Daemon: send expanded prompt
-    Daemon-->>UI: stream result
 ```
 
 - Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
@@ -123,14 +101,3 @@ function expandSkill(command: string): string {
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Then open it for the user:
-
-```
-Bash(open path/to/show-me-{description}.html)
-```
-
-### guidance
-
-Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question or the options to resolve the current discussion point.
-
-You may use one of these, you may use several, it is unlikely you will use all of them. Use your judgement and don't overwhelm the user.

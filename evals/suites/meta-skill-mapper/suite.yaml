@@ -5,7 +5,7 @@ models: [claude-sonnet-5-6]
 # Fixture: `plan-trip` writes trip.md and `pack-bags` reads it. `keep-costs` writes costs.md, which
 # nothing reads. `tell-joke` touches nothing. `pack-bags` only points at keep-costs ("Not for ...").
 defaults:
-  skills: [meta/skill-mapper, meta/skill-shaper, communication/visual-language, communication/explainer]
+  skills: [meta/skill-mapper, meta/skill-shaper, communication/visual-language, communication/explain]
   tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
   permissionMode: acceptEdits
   files:

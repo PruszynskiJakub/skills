@@ -92,16 +92,22 @@
         {"to":"pr","does":"writes","what":"states the cause that proved right","quote":"is stated in the commit / PR message"}
       ],
       "calls": [] },
-    "explainer": { "seen": "8cc03b2eba60",
+    "explain": { "seen": "eb2502e2f00a",
       "jobs": [
-        {"job":"understand","about":"a system or change","quote":"the reader still rebuilds the model alone"},
-        {"job":"lookup","about":"the parts of a system","quote":"**Evidence, not memory.**"}
+        {"job":"understand","about":"where someone's understanding broke","quote":"Understanding breaks in one place, and explaining everything else again buries it."},
+        {"job":"lookup","about":"what is explained","quote":"**Evidence, not memory.**"}
       ],
       "ties": [
-        {"to":"drawn-page","does":"writes","what":"draws it","quote":"`explainer-<topic>.html`"}
+        {"to":"conversation","does":"reads","what":"finds what they didn't follow","quote":"Read the user's words and the last answer they didn't follow."},
+        {"to":"conversation","does":"writes","what":"answers in the form that fills the gap","quote":"Before writing, name what is missing."},
+        {"to":"agents-md","does":"reads","what":"labels each repo","quote":"In a hub (`AGENTS.md` lists member repos)"},
+        {"to":"drawn-page","does":"writes","what":"draws one when asked","quote":"`explain-<topic>.html`","in":"references/page.md"},
+        {"to":"look","does":"reads","what":"takes the user's look, only on request","quote":"Use the user's own visual language only when they ask for their style","in":"references/page.md"}
       ],
       "calls": [
-        {"to":"layman-terms","quote":"use layman-terms"}
+        {"to":"prove-wrong","quote":"Not for \"are you sure?\"; use prove-wrong."},
+        {"to":"rewrite-keeper","quote":"compared with a new one: rewrite-keeper"},
+        {"to":"pr-keeper","quote":"Writing for reviewers of a change: pr-keeper."}
       ] },
     "grill-me": { "seen": "3761d0dda687",
       "jobs": [
@@ -148,16 +154,6 @@
         {"to":"report","quote":"through the `report` skill"},
         {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
         {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
-      ] },
-    "layman-terms": { "seen": "de04f6e1209e",
-      "jobs": [
-        {"job":"understand","about":"an answer","quote":"never talked down to"}
-      ],
-      "ties": [
-        {"to":"conversation","does":"writes","what":"answers in plain words","quote":"The mode lasts for the conversation"}
-      ],
-      "calls": [
-        {"to":"explainer","quote":"use explainer"}
       ] },
     "pr-keeper": { "seen": "3324725cc8c7",
       "jobs": [
@@ -209,42 +205,6 @@
       ],
       "calls": [
         {"to":"visual-language","quote":"the precedents of the `visual-language` skill"}
-      ] },
-    "start-project": { "seen": "cd0131bebcb0",
-      "jobs": [
-        {"job":"delegate","about":"a project being started","quote":"A project is ready when its first task can be started, done and handed over"},
-        {"job":"agree","about":"how the project works","quote":"Ask first, write second","in":"references/agents-file.md"}
-      ],
-      "ties": [
-        {"to":"agents-md","does":"writes","what":"writes it from the interview","quote":"`AGENTS.md` is the source of truth; everything else points at it","in":"references/agents-file.md"},
-        {"to":"agents-md","does":"reads","what":"looks before asking","quote":"any `AGENTS.md` / `CLAUDE.md` / `.agents/` / `.claude/`"},
-        {"to":"glossary","does":"writes","what":"creates it from the user's terms","quote":"create it from the terms the user gave","in":"references/agents-file.md"},
-        {"to":"adrs","does":"writes","what":"creates the folder","quote":"One line pointing at `docs/adr/`; create it","in":"references/agents-file.md"},
-        {"to":"standards","does":"reads","what":"points at them","quote":"Where conventions already live","in":"references/solo.md"},
-        {"to":"known-failures","does":"writes","what":"creates it if wanted","quote":"A known-failures file, only if the user wants one","in":"references/solo.md"},
-        {"to":"time-settings","does":"writes","what":"adds a hub member's Folders line","quote":"add one `Folders` line per billed member","in":"references/client.md"}
-      ],
-      "calls": [
-        {"to":"skill-shaper","quote":"Write starter skills with `skill-shaper`","in":"references/agents-file.md"},
-        {"to":"remember","quote":"if the `remember` skill is installed","in":"references/agents-file.md"},
-        {"to":"project-enclave","quote":"set up an enclave with `project-enclave`","in":"references/client.md"},
-        {"to":"ui-lab-setup","quote":"Checking UI work in a real browser"},
-        {"to":"setup-productivity","quote":"run `/setup-productivity`","in":"references/client.md"},
-        {"to":"setup-finance","quote":"`setup-productivity`, `setup-finance` (per person, once)"},
-        {"to":"to-spec","quote":"`to-spec`, once the tracker is recorded"},
-        {"to":"report","quote":"propose its time entry with the `report` skill","in":"references/client.md"},
-        {"to":"invoice","quote":"the `invoice` skill's read-only `customers` command","in":"references/client.md"}
-      ] },
-    "retrace": { "seen": "6c4666460122",
-      "jobs": [
-        {"job":"understand","about":"how the agent got there","quote":"the user still can't judge the work or steer it"}
-      ],
-      "ties": [
-        {"to":"conversation","does":"reads","what":"every step must be in it","quote":"must match something in this conversation"},
-        {"to":"conversation","does":"writes","what":"tells the path","quote":"Open with the one observation or judgement"}
-      ],
-      "calls": [
-        {"to":"layman-terms","quote":"use layman-terms"}
       ] },
     "report": { "seen": "ed6e30ed7836",
       "jobs": [
@@ -299,16 +259,6 @@
       "calls": [
         {"to":"report","quote":"| `report` | `## Time tracking` |"}
       ] },
-    "show-me": { "seen": "2684502e52a9",
-      "jobs": [
-        {"job":"understand","about":"the topic at hand","quote":"Help the user understand the current topic of conversation"}
-      ],
-      "ties": [
-        {"to":"conversation","does":"reads","what":"draws its topic","quote":"the current topic of conversation visually"},
-        {"to":"agents-md","does":"reads","what":"labels each repo","quote":"If `AGENTS.md` lists member repos (a hub)"},
-        {"to":"drawn-page","does":"writes","what":"writes one when Mermaid is not enough","quote":"write one focused HTML file"}
-      ],
-      "calls": [] },
     "skill-lifter": { "seen": "5ccebf98f90c",
       "jobs": [
         {"job":"grow","about":"a set of skills","quote":"A skill is a frozen answer about some thing."},
@@ -358,6 +308,31 @@
       "calls": [
         {"to":"grilling","quote":"with the `grilling` skill"},
         {"to":"grill-me","quote":"(what `/grill-me` runs)"}
+      ] },
+    "start-project": { "seen": "cd0131bebcb0",
+      "jobs": [
+        {"job":"delegate","about":"a project being started","quote":"A project is ready when its first task can be started, done and handed over"},
+        {"job":"agree","about":"how the project works","quote":"Ask first, write second","in":"references/agents-file.md"}
+      ],
+      "ties": [
+        {"to":"agents-md","does":"writes","what":"writes it from the interview","quote":"`AGENTS.md` is the source of truth; everything else points at it","in":"references/agents-file.md"},
+        {"to":"agents-md","does":"reads","what":"looks before asking","quote":"any `AGENTS.md` / `CLAUDE.md` / `.agents/` / `.claude/`"},
+        {"to":"glossary","does":"writes","what":"creates it from the user's terms","quote":"create it from the terms the user gave","in":"references/agents-file.md"},
+        {"to":"adrs","does":"writes","what":"creates the folder","quote":"One line pointing at `docs/adr/`; create it","in":"references/agents-file.md"},
+        {"to":"standards","does":"reads","what":"points at them","quote":"Where conventions already live","in":"references/solo.md"},
+        {"to":"known-failures","does":"writes","what":"creates it if wanted","quote":"A known-failures file, only if the user wants one","in":"references/solo.md"},
+        {"to":"time-settings","does":"writes","what":"adds a hub member's Folders line","quote":"add one `Folders` line per billed member","in":"references/client.md"}
+      ],
+      "calls": [
+        {"to":"skill-shaper","quote":"Write starter skills with `skill-shaper`","in":"references/agents-file.md"},
+        {"to":"remember","quote":"if the `remember` skill is installed","in":"references/agents-file.md"},
+        {"to":"project-enclave","quote":"set up an enclave with `project-enclave`","in":"references/client.md"},
+        {"to":"ui-lab-setup","quote":"Checking UI work in a real browser"},
+        {"to":"setup-productivity","quote":"run `/setup-productivity`","in":"references/client.md"},
+        {"to":"setup-finance","quote":"`setup-productivity`, `setup-finance` (per person, once)"},
+        {"to":"to-spec","quote":"`to-spec`, once the tracker is recorded"},
+        {"to":"report","quote":"propose its time entry with the `report` skill","in":"references/client.md"},
+        {"to":"invoice","quote":"the `invoice` skill's read-only `customers` command","in":"references/client.md"}
       ] },
     "to-slices": { "seen": "00c6bb8cbd4b",
       "jobs": [
@@ -416,7 +391,7 @@
         {"to":"ui-lab","quote":"is the `ui-lab` skill"},
         {"to":"project-enclave","quote":"(a `project-enclave`"}
       ] },
-    "visual-language": { "seen": "1ab89e05097a",
+    "visual-language": { "seen": "0f6fa485d1d7",
       "jobs": [
         {"job":"remember","about":"the user's taste","quote":"an agent invents a new look for every page"}
       ],
@@ -425,7 +400,7 @@
         {"to":"look","does":"writes","what":"records the user's taste","quote":"propose the smallest edit to `LANGUAGE.md`"}
       ],
       "calls": [
-        {"to":"explainer","quote":"use explainer"}
+        {"to":"explain","quote":"use explain"}
       ] }
   },
   "absent": {
@@ -434,14 +409,14 @@
     "grilling": "Named by skill-shaper, which asks in one message without it. The grill-me here is self-contained and does not run it."
   },
   "missing": [
-    {"from":"look","to":"explainer","title":"The shared look never reaches the explainer","why":"Pages would share one look. Today explainer never names the shared look and says to pick a distinct one each time, so it contradicts visual-language when both load; show-me never names it either. rewrite-keeper and the map already draw with it. Share the marks, not the map builder."},
     {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"Where a project has a lab, the verifier could run the approved expectations for the UI criteria they cover and check the rest itself. Today implement-spec doesn't know they exist."},
     {"from":"rewrite-page","to":"to-spec","title":"Rewrite decisions stop at the page","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads only ADRs, so a decision survives only if remember turned it into one; the page itself, and what it marks as undecided, is lost. Only settled answers count: open items and recommended options are not decisions."},
     {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."},
     {"from":"prove-wrong","to":"skill-lifter","title":"The doubter is written out three times","why":"skill-mapper (\"have the findings attacked\"), skill-lifter (\"a doubter\") and rewrite-keeper each spell out the same rule: a fresh subagent, without your reasoning, tries to break the claims. Only rewrite-keeper hands it to prove-wrong. Pointing the other two at it gives one method and one set of verdicts; today mapper says falls/bends and prove-wrong says Wrong/Weaker/Holds/Unchecked."}
   ],
   "declined": [
+    {"from":"look","to":"explain","title":"Every page in the shared look","why":"Tried in the explain lift, 2026-12-27: with the sketch language as every page's default, everything came out as a floating Obsidian-style graph, messy for flows and step-throughs. The user: their visual language is very limited. Pages pick a look that suits the subject; the shared look only when asked."},
     {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
   ],
-  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:explainer":[469,243],"s:grill-me":[383,-161],"s:layman-terms":[427,-59],"s:retrace":[184,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:start-project":[-154,-26],"s:show-me":[39,-100],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:report":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73],"a:job-list":[-520,520],"s:background-jobs":[-420,600],"s:skill-lifter":[640,-80]}
+  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:grill-me":[383,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:start-project":[-154,-26],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:invoice":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:report":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73],"a:job-list":[-520,520],"s:background-jobs":[-420,600],"s:skill-lifter":[640,-80],"s:explain":[469,243]}
 }

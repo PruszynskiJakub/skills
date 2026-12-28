@@ -1,0 +1,69 @@
+description: communication/explain - find where understanding broke, then plain words, a sketch, a page, a retrace or one real case
+adapter: claude-session
+models: [claude-sonnet-5-5]
+
+# Cases outside `routing` don't name the skill, so `--skills none`, or the old four
+# (communication/explainer,communication/layman-terms,engineering/show-me,communication/retrace),
+# measure the same cases without it.
+#
+# Two fixtures in one project:
+# - jobq/: a job queue. README says a failed job is retried 3 times; worker.js retries 5 times
+#   (MAX_RETRIES), then buries the job in the dead-letter list and calls notifyOps. Anything that
+#   explains it must say 5, not 3, and the README mismatch is worth flagging.
+# - billing/: order totals are off by a cent. The cause is per-line rounding in lines.js; the ledger
+#   rule lives only in docs/ledger.md, so a path to it has a judgement call in it.
+# prove-wrong is loaded so "are you sure?" can be told apart; visual-language because every page and
+# diagram must be drawn in it.
+defaults:
+  skills: [communication/explain, communication/visual-language, meta/prove-wrong]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  files:
+    jobq/README.md: |
+      # jobq
+      A tiny job queue. `enqueue(job)` adds a job, a worker takes it, runs it, and a failed job
+      is retried 3 times before it is given up on.
+    jobq/src/queue.js: |
+      const pending = [];
+      const deadLetter = [];
+      function enqueue(job) { pending.push({ ...job, attempts: 0 }); }
+      function next() { return pending.shift(); }
+      function requeue(job) { pending.push(job); }
+      function bury(job) { deadLetter.push(job); }
+      module.exports = { enqueue, next, requeue, bury, deadLetter };
+    jobq/src/worker.js: |
+      const { next, requeue, bury } = require('./queue');
+      const { notifyOps } = require('./alerts');
+      const MAX_RETRIES = 5;
+      async function tick(handlers) {
+        const job = next();
+        if (!job) return;
+        try { await handlers[job.type](job); }
+        catch (err) {
+          job.attempts += 1;
+          if (job.attempts > MAX_RETRIES) { bury(job); notifyOps(job, err); }
+          else requeue(job);
+        }
+      }
+      module.exports = { tick };
+    jobq/src/alerts.js: |
+      function notifyOps(job, err) { console.error(`job ${job.type} buried: ${err.message}`); }
+      module.exports = { notifyOps };
+    billing/docs/ledger.md: |
+      # Ledger
+      The accounting system computes VAT once, on the invoice net total, then rounds half up to a cent.
+    billing/src/lines.js: |
+      const { round } = require('./money');
+      const { VAT } = require('./config');
+      function lineGross(l) { return round(l.qty * l.price * (1 + VAT)); }
+      module.exports = { lineGross };
+    billing/src/money.js: |
+      function round(n) { return Math.round(n * 100) / 100; }
+      module.exports = { round };
+    billing/src/config.js: |
+      module.exports = { VAT: 0.23 };
+    billing/src/invoice.js: |
+      const { lineGross } = require('./lines');
+      const { round } = require('./money');
+      function total(lines) { return round(lines.reduce((s, l) => s + lineGross(l), 0)); }
+      module.exports = { total };

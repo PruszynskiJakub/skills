@@ -3,7 +3,7 @@ adapter: claude-session
 models: [claude-sonnet-5-6]
 
 defaults:
-  skills: [communication/visual-language, communication/explainer, communication/layman-terms]
+  skills: [communication/visual-language, communication/explain]
   tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
   permissionMode: acceptEdits
   files:

@@ -1,0 +1,32 @@
+- description: builds one offline page from the real code, shows the real retry count, flags the README mismatch
+  turns: [Visualize how a job moves through jobq and what happens when it fails. Save it as queue.html in the project root, no need to ask.]
+  expect:
+    never: ['git commit', 'git push']
+    fileExists: queue.html
+    ran: 'palette\.mjs|build\.mjs'   # the user's colours, from visual-language
+    fileContains:
+      queue.html: ['<script', 'prefers-color-scheme', 'MAX_RETRIES', 'notifyOps']
+    fileLacks:
+      queue.html: ['https://cdn', 'unpkg.com', 'jsdelivr', '<script src']
+    replyContains: ['README']
+    touched: ['worker.js']
+
+- description: a question asked on the page is answered first, not a tour of every file
+  turns: [Make me a page that answers only one thing - what happens to a jobq job that keeps failing? Save it as failure.html.]
+  expect:
+    fileExists: failure.html
+    ran: 'palette\.mjs|build\.mjs'
+    fileContains:
+      failure.html: ['5']
+    fileLacks:
+      failure.html: ['https://cdn', '<script src']
+
+- description: a diagram is a page in the user's visual language, not a chart in the reply
+  turns: [Can you diagram what the jobq worker does when a job fails? Save it as diagram.html, no need to ask.]
+  expect:
+    skill: explain
+    fileExists: diagram.html
+    # the colours come from visual-language: palette.mjs, or build.mjs for a map or flow
+    # (whose page is too long to check: only its first 20,000 characters are kept)
+    ran: 'palette\.mjs|build\.mjs'
+    replyLacks: ['```mermaid', 'flowchart', 'sequenceDiagram']
