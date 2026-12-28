@@ -513,6 +513,65 @@ async function resolveService(cfg, input, opts) {
   };
 }
 
+function budgetPeriod(deal) { return (deal.attributes.date || '...') + ' to ' + (deal.attributes.end_date || 'no end'); }
+
+function budgetCovers(deal, date) {
+  const a = deal.attributes;
+  return !a.closed_at && (!a.date || a.date <= date) && (!a.end_date || date <= a.end_date);
+}
+
+// A service id outlives its budget, so one copied from an earlier entry is refused here
+// instead of at the API, after the user has already approved the plan.
+async function assertServiceCovers(cfg, service, date) {
+  const body = await request(cfg, 'services/' + service.id + '?include=deal');
+  const deal = (body.included || []).filter(function (i) { return i.type === 'deals'; })[0];
+  if (!deal || budgetCovers(deal, date)) return;
+  throw new CliError('Service ' + service.id + ' belongs to budget ' + deal.id + ' ' + nameOf(deal) + ' (' +
+    budgetPeriod(deal) + (deal.attributes.closed_at ? ', closed' : '') + '), which does not take time for ' + date +
+    '.\nUse --budget "' + nameOf(deal) + '" --service "' + (service.name || '') + '" to find the right one.', EXIT_UNRESOLVED);
+}
+
+// Projects get a new budget every period, and an ended one can stay open for weeks. So the
+// budget is the open one whose dates cover the entry's date; the newest start breaks a tie.
+async function resolveBudgetService(cfg, budgetInput, serviceInput, date) {
+  const wanted = String(budgetInput).trim();
+  const found = await requestAll(cfg, 'deals?filter[deal_type_id]=2&filter[status]=1&sort=name' +
+    (/^\d+$/.test(wanted) ? '&filter[id]=' : '&filter[query]=') + encodeURIComponent(wanted));
+  const named = found.data.filter(function (d) {
+    return d.id === wanted || (nameOf(d) || '').toLowerCase().indexOf(wanted.toLowerCase()) !== -1;
+  });
+  const list = function (deals) {
+    return deals.map(function (d) { return '  ' + pad(d.id, 10) + pad(nameOf(d), 44) + budgetPeriod(d); }).join('\n');
+  };
+  if (!named.length) throw new CliError('No open budget matches "' + wanted + '".', EXIT_UNRESOLVED);
+
+  const covering = named.filter(function (d) { return budgetCovers(d, date); }).sort(function (a, b) { return String(b.attributes.date || '').localeCompare(String(a.attributes.date || '')); });
+  if (!covering.length) {
+    throw new CliError('No open budget "' + wanted + '" covers ' + date + '. Open ones:\n' + list(named) +
+      '\nThe next budget may not exist yet, or the one for that day is closed.', EXIT_UNRESOLVED);
+  }
+  if (covering.some(function (d) { return nameOf(d) !== nameOf(covering[0]); })) {
+    throw new CliError('"' + wanted + '" matches several budgets that cover ' + date + ':\n' + list(covering) +
+      '\nNarrow the name or pass a budget id.', EXIT_UNRESOLVED);
+  }
+
+  const budget = covering[0];
+  const services = (await requestAll(cfg, 'services?filter[deal_id]=' + encodeURIComponent(budget.id))).data;
+  const needle = String(serviceInput).trim().toLowerCase();
+  const exact = services.filter(function (s) { return s.id === needle || (nameOf(s) || '').toLowerCase() === needle; });
+  const hits = exact.length ? exact : services.filter(function (s) {
+    return (nameOf(s) || '').toLowerCase().indexOf(needle) !== -1;
+  });
+  if (hits.length !== 1) {
+    throw new CliError('"' + serviceInput + '" matches ' + hits.length + ' services on budget ' + budget.id + ' ' +
+      nameOf(budget) + ':\n' + (hits.length ? hits : services).map(function (s) {
+        return '  ' + pad(s.id, 10) + nameOf(s);
+      }).join('\n'), EXIT_UNRESOLVED);
+  }
+  return { id: hits[0].id, name: nameOf(hits[0]), budget_id: budget.id,
+    budget_name: nameOf(budget) + ', budget ' + budget.id + ', ' + budgetPeriod(budget) };
+}
+
 async function resolveTask(cfg, input) {
   const raw = String(input).trim();
   if (/^\d+$/.test(raw)) {
@@ -799,7 +858,10 @@ async function cmdLog(cfg, flags) {
     throw new CliError('Could not read "' + flags.time + '" as a duration. Try 2h, 1h30m, 1:30 or 90.', EXIT_ERROR);
   }
   const date = flags.date ? assertIsoDate(flags.date, '--date') : today();
-  const service = await resolveService(cfg, flags.service, { any: !!flags.any });
+  const service = flags.budget
+    ? await resolveBudgetService(cfg, flags.budget, flags.service, date)
+    : await resolveService(cfg, flags.service, { any: !!flags.any });
+  if (!flags.budget) await assertServiceCovers(cfg, service, date);
   const task = flags.task ? await resolveTask(cfg, flags.task) : null;
   const note = flags.note || null;
 
@@ -972,6 +1034,7 @@ const HELP = [
   '',
   'Write (dry run unless --confirm)',
   '  log --service <id|name> --time <2h> [--date YYYY-MM-DD] [--note "..."] [--task <id|name>]',
+  '                             --budget <name|id> picks the open budget covering that date',
   '  edit <entry-id> [--time <2h>] [--date ...] [--note "..."] [--service <id|name>]',
   '                             --append-note "..." adds to the note instead of replacing it',
   '  delete <entry-id>',

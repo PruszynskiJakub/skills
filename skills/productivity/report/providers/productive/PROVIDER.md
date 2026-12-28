@@ -23,7 +23,7 @@ tool is scoped to them alone.
 | services | `services` (the ones this person logged to), `--budget <id>` |
 | tasks | `tasks --project <id>` or `tasks --search <text>` |
 | show | `time` (today), `--week`, `--month`, `--yesterday`, `--date YYYY-MM-DD`, `--from A --to B`, `--days N` |
-| log | `log --service <id or name> --time 2h [--date YYYY-MM-DD] [--note TEXT]` |
+| log | `log --budget <name> --service <name> --time 2h [--date YYYY-MM-DD] [--note TEXT]` |
 | note | `edit <id> --append-note TEXT` (keeps the old note; plain `--note` replaces it) |
 | edit | `edit <id>` with any of `--time --date --note --service` |
 | delete | `delete <id>` |
@@ -37,7 +37,9 @@ All writes are dry runs until `--confirm`. `delete` names the entry it destroys.
 - `--service` takes an id or a name fragment, matched against services this person
   uses. Ambiguous or unmatched → exit 2 with candidates. `--any` widens to every service
   in the organization; only when the person has never logged to the one they mean.
-- `422 ... outside budget date range; budget is closed`: the project moved to a new budget and
-  the old service id is dead. Find the open one with `budgets --search <project>`, then
-  `services --budget <id>`, and show the user the service you found.
+- **Never reuse a service id from an earlier entry.** Projects get a new budget every period,
+  with new service ids, and an ended budget may stay open for weeks. `--budget` picks the open
+  one whose dates cover the day being logged. None covers it → exit 2: tell the user, since
+  someone has to open that budget; don't log to a neighbouring one. `422 ... outside budget
+  date range` means a stale id was used.
 - `edit` and `delete` refuse entries that are not this person's (exit 4).

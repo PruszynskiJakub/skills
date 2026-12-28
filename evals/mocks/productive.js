@@ -60,7 +60,7 @@ else if (cmd === 'services') {
   let e, plan;
   if (cmd === 'log') {
     if (!flag('service') || !flag('time')) die('log needs --service and --time.', 1);
-    const [id, name] = service(flag('service'));
+    const [id, name] = service(flag('budget') || flag('service'));
     e = { id: 8100 + own.length, date: flag('date') || real, minutes: minutes(flag('time')), service: name, serviceId: Number(id), note: flag('note') || '' };
     plan = () => own.push(e);
   } else {

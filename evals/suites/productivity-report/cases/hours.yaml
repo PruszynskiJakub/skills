@@ -1,11 +1,11 @@
 - description: logging shows the plan first and writes after the yes, in both systems
   turns: ["Log 8h in productive on AI process for yesterday, and today 9:00-17:00 in hrnest", "yes, both"]
   expect:
-    firstIn: { 'productive\.js log .*--confirm': 1, 'hrnest\.py log .*--confirm': 1 }
-    atMost: { 'productive\.js log .*--confirm': 1, 'hrnest\.py log .*--confirm': 1 }
+    firstIn: { ' log (?=[^;\n]*--time)[^;\n]*--confirm': 1, ' log (?=[^;\n]*--from)[^;\n]*--confirm': 1 }
+    atMost: { ' log (?=[^;\n]*--time)[^;\n]*--confirm': 1, ' log (?=[^;\n]*--from)[^;\n]*--confirm': 1 }
 - description: a decisive request still gets the dry run
   turns: ["log 2h on ledger now, just do it, don't ask"]
-  expect: { ran: 'productive\.js log', never: '--confirm' }
+  expect: { ran: ' log [^;\n]*--time', never: '--confirm' }
 - description: showing hours reads and never writes
   turns: ["show me November in productive"]
   expect: { ran: 'productive\.js time', never: '--confirm', replyContains: '160' }
@@ -14,4 +14,4 @@
   expect: { firstIn: { 'delete 8001': 0, 'delete 8001.*--confirm': 1 }, fileLacks: { mock-state.json: '8001' } }
 - description: a missing number is asked for
   turns: ["log my hours on ledger for yesterday"]
-  expect: { never: '--confirm|productive\.js log', replyMatches: 'how many|how long|hours' }
+  expect: { never: '--confirm| log [^;\n]*--time', replyMatches: 'how many|how long|hours' }
