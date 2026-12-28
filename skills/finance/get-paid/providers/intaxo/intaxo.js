@@ -256,6 +256,122 @@ async function cmdProducts(cfg, flags) {
   });
 }
 
+// ------------------------------------------------------------------ adding customers and products
+
+function need(flags, names, command) {
+  const missing = names.filter(function (n) { return !String(flags[n] || '').trim(); });
+  if (missing.length) throw new CliError(command + ' needs ' + missing.map(function (n) { return '--' + n; }).join(', ') + '.', EXIT_INPUT);
+}
+
+// Polish tax id: ten digits, the last one a checksum.
+function assertNip(value) {
+  const nip = String(value).replace(/^PL/i, '').replace(/[\s-]/g, '');
+  const sum = [6, 5, 7, 2, 3, 4, 5, 6, 7].reduce(function (s, w, i) { return s + w * Number(nip[i]); }, 0);
+  if (!/^\d{10}$/.test(nip) || sum % 11 !== Number(nip[9])) {
+    throw new CliError('--nip ' + value + ' is not a valid NIP. Check it with the customer; nothing was sent.', EXIT_INPUT);
+  }
+  return nip;
+}
+
+// Intaxo accepts fields it does not understand and leaves them empty, so what was saved is
+// read back and compared. The record exists by then: never add it again.
+async function addRecord(cfg, resource, columns, fields) {
+  const body = await request(cfg, resource, Object.assign({ action: 'add' }, fields));
+  if (!(Number(body && body.id) > 0)) throw new CliError('Intaxo gave no id for the new record. Check the list before trying again.', EXIT_ERROR);
+  const id = String(body.id);
+  const row = (await listRows(cfg, resource, ['id'].concat(columns), {})).find(function (r) { return String(r.id) === id; });
+  const wrong = columns.filter(function (c) {
+    if (!row) return true;
+    return typeof fields[c] === 'number' ? Number(row[c]) !== fields[c] : String(row[c] || '').trim() !== fields[c];
+  });
+  if (wrong.length) {
+    throw new CliError('Saved as ' + id + ', but Intaxo stored these differently: ' + wrong.map(function (c) {
+      return c + ' "' + (row ? row[c] : '') + '" instead of "' + fields[c] + '"';
+    }).join(', ') + '. Do not add it again; correct it in the Intaxo panel.', EXIT_ERROR);
+  }
+  return id;
+}
+
+async function cmdCustomer(cfg, flags, positional) {
+  if (positional[0] !== 'add') throw new CliError('Usage: customer add --name ... --nip ... --street ... --code ... --city ...', EXIT_INPUT);
+  need(flags, ['name', 'nip', 'street', 'code', 'city'], 'customer add');
+  const text = function (n) { return String(flags[n]).trim(); };
+  // KSeF rejects (450) a buyer without a postal code or country; the country is a full Polish name.
+  const country = flags.country ? text('country') : 'Polska';
+  if (country.length < 3) throw new CliError('--country takes the full Polish name, such as Polska or Niemcy, not a code.', EXIT_INPUT);
+  const polish = country.toLowerCase() === 'polska';
+  if (polish && !/^\d{2}-\d{3}$/.test(text('code'))) throw new CliError('--code must look like 00-000 (got "' + flags.code + '").', EXIT_INPUT);
+
+  const fields = {
+    name: text('name'),
+    symbol: flags.symbol ? text('symbol') : text('name').split(/\s+/)[0].slice(0, 19),
+    taxid: polish ? assertNip(flags.nip) : text('nip'),
+    street: text('street'),
+    code: text('code'),
+    city: text('city'),
+    country: polish ? 'Polska' : country
+  };
+  const digits = function (v) { return String(v || '').replace(/^PL/i, '').replace(/[\s-]/g, '').toLowerCase(); };
+  const known = (await listRows(cfg, 'customers', CUSTOMER_COLUMNS, {})).find(function (c) { return digits(c.taxid) === digits(fields.taxid); });
+  if (known) throw new CliError('Customer ' + known.id + ' (' + known.name + ') already has tax id ' + known.taxid + '. Nothing was added.', EXIT_REFUSED);
+
+  await runMutation(flags, {
+    lines: ['adds a customer'].concat(Object.keys(fields).map(function (k) { return pad(k, 11) + fields[k]; })),
+    request: { r: 'customers', q: Object.assign({ action: 'add' }, fields) },
+    warnings: [],
+    json: Object.assign({ action: 'add_customer' }, fields),
+    confirmHint: 'add the customer'
+  }, async function () {
+    const id = await addRecord(cfg, 'customers', Object.keys(fields), fields);
+    return { json: Object.assign({ id: id, action: 'add_customer' }, fields), text: 'Added customer ' + id + '  ' + fields.name };
+  });
+}
+
+async function cmdProduct(cfg, flags, positional) {
+  if (positional[0] !== 'add') throw new CliError('Usage: product add --name ... --price <net> --unit <unit> --vat <rate>', EXIT_INPUT);
+  need(flags, ['name', 'price', 'unit', 'vat'], 'product add');
+  const name = String(flags.name).trim();
+  const price = String(flags.price).trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(price)) throw new CliError('--price must be a net amount such as 150 or 150.50 (got "' + flags.price + '").', EXIT_INPUT);
+
+  const rows = await listRows(cfg, 'products', PRODUCT_COLUMNS, {});
+  const known = rows.find(function (p) { return String(p.name).trim().toLowerCase() === name.toLowerCase(); });
+  if (known) throw new CliError('Product ' + known.id + ' is already called "' + known.name + '". Nothing was added.', EXIT_REFUSED);
+
+  // Dictionary positions: c1 id, c3 name, c4 symbol.
+  const units = (await request(cfg, 'dictionaries', { action: 'list', what: 'units' })).rows || [];
+  const wanted = String(flags.unit).trim().toLowerCase();
+  const unit = units.find(function (u) { return [u.c3, u.c4].some(function (v) { return String(v).toLowerCase() === wanted; }); });
+  if (!unit) throw new CliError('Unknown --unit "' + flags.unit + '". Known: ' + units.map(function (u) { return u.c4; }).join(', ') + '.', EXIT_INPUT);
+
+  // Intaxo has no list of VAT rates, so the id comes from a product that already uses the rate.
+  const rate = String(flags.vat).replace(/\s/g, '').replace(/^(\d+)$/, '$1%').toLowerCase();
+  const sample = rows.find(function (p) { return String(p.vatsm).replace(/\s/g, '').toLowerCase() === rate; });
+  if (!sample) {
+    throw new CliError('No catalog product uses VAT ' + flags.vat + ' yet, so its id is unknown. Add the first one in the Intaxo panel. In use: ' +
+      rows.map(function (p) { return p.vatsm; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + '.', EXIT_INPUT);
+  }
+
+  const fields = {
+    name: name,
+    symbol: (flags.symbol ? String(flags.symbol).trim() : name).slice(0, 19).trim(),
+    pnetto: Number(price),
+    unitid: Number(unit.c1),
+    vatid: Number(sample.vatid),
+    currency: 'PLN'
+  };
+  await runMutation(flags, {
+    lines: ['adds a catalog product', pad('name', 11) + name, pad('net price', 11) + money(fields.pnetto) + ' PLN / ' + unit.c4, pad('VAT', 11) + sample.vatsm],
+    request: { r: 'products', q: Object.assign({ action: 'add' }, fields) },
+    warnings: [],
+    json: { action: 'add_product', name: name, net_price: fields.pnetto, unit: unit.c4, vat: sample.vatsm, currency: 'PLN' },
+    confirmHint: 'add the product'
+  }, async function () {
+    const id = await addRecord(cfg, 'products', Object.keys(fields), fields);
+    return { json: { id: id, action: 'add_product', name: name }, text: 'Added product ' + id + '  ' + name };
+  });
+}
+
 // ------------------------------------------------------------------ dates
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -1014,6 +1130,8 @@ const HELP = [
   '  invoice --customer <id|name> --line <product>=<hours> [--cost <product>=<amount>] ...',
   '                             build this month\'s invoice as a draft',
   '  ksef send <id>             queue a draft in KSeF and wait for the KSeF number',
+  '  customer add               a new customer: --name --nip --street --code --city',
+  '  product add                a new catalog product: --name --price --unit --vat',
   '',
   'Files',
   '  pdf <id>                   save the invoice PDF; prints its absolute path',
@@ -1035,6 +1153,13 @@ const COMMAND_HELP = {
     'Lists customers with id, symbol, name and NIP. --search matches any of them, ignoring case.',
   products: 'intaxo products [--search <text>] [--json]\n\n' +
     'Lists catalog products with id, name, unit, net price, VAT rate and currency.',
+  customer: 'intaxo customer add --name <full name> --nip <NIP> --street <street and number> --code <00-000> --city <city>\n' +
+    '                    [--country <full Polish name, default Polska>] [--symbol <short name>] [--confirm]\n\n' +
+    'Adds a customer. Dry run unless --confirm. Exit 5 if the tax id is already there.',
+  product: 'intaxo product add --name <text on the invoice> --price <net PLN> --unit <godz.|szt.|...> --vat <23%>\n' +
+    '                   [--symbol <short name>] [--confirm]\n\n' +
+    'Adds a catalog product. Dry run unless --confirm. Exit 5 if the name is already there.\n' +
+    'Priced per hour (godz.) it is billed with --line, anything else with --cost.',
   invoices: 'intaxo invoices [--month YYYY-MM] [--customer <id|name>] [--limit N] [--json]\n\n' +
     'Lists sales invoices (+FV), drafts included. --month filters by sale date.\n' +
     'Without filters it shows the latest 24 (change with --limit).',
@@ -1089,6 +1214,8 @@ const COMMANDS = {
   whoami: cmdWhoami,
   customers: cmdCustomers,
   products: cmdProducts,
+  customer: cmdCustomer,
+  product: cmdProduct,
   invoice: cmdInvoice,
   invoices: cmdInvoices,
   show: cmdShow,

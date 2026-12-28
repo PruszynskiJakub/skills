@@ -76,7 +76,10 @@ which; do not fall back to an estimate.
 ## The workflow
 
 1. **Read first.** Resolve the customer and products with the provider's read commands.
-   Never infer the customer; a name fragment must match exactly one.
+   Never infer the customer; a name fragment must match exactly one. If the customer or product
+   isn't there, say so and offer to add it, where the provider can: ask for its details, or
+   take them from a document the user names, and never fill one in from memory. Adding is a
+   write of its own: dry run, end your turn, confirm after the reply, and only then the draft.
 2. **Draft.** Run the provider's draft command as a **dry run**, show the user the
    output (customer, month, lines, totals), then **end your turn** and wait. Add the
    confirm flag only in a later turn, after the user replies to that dry run. An
@@ -109,6 +112,7 @@ Every provider file maps these operations to commands, and uses these exit codes
 | draft (dry run / confirm, `--replace` for an existing draft) | yes |
 | clear + status (tax-authority submission) | only where the law requires it |
 | pdf | yes |
+| add customer, add product (dry run / confirm) | no; without it, the user adds them in the provider's panel |
 
 `0` ok · `1` API error or rejection · `2` bad input, or a name matched zero or several
 things · `3` missing credentials · `5` refused by the invoice's state · `6` queued, no

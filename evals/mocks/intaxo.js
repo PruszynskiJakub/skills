@@ -36,12 +36,12 @@ for (let i = 0; i < args.length; i++) {
 }
 const one = (k) => flags[k] && flags[k][0];
 
-const CUSTOMERS = [{ id: 801014, name: 'PRAGMATIC CODERS SP. Z O.O.', nip: '6772398603' }];
+const CUSTOMERS = [{ id: 801014, name: 'PRAGMATIC CODERS SP. Z O.O.', nip: '6772398603' }].concat(state.customers || []);
 const PRODUCTS = [
   { id: 363283, name: 'Usługi programisty', unit: 'godz.', rate: 168.75 },
   { id: 457121, name: 'Świadczenie usług wdrażania operacyjnego narzędzi informatycznych zgodnie z umową', unit: 'godz.', rate: 168.75 },
   { id: 363355, name: 'Koszty dodatkowe świadczenia usług zgodnie z umową', unit: 'szt.', rate: 0 },
-];
+].concat(state.products || []);
 const find = (id) => state.invoices.find((i) => String(i.id) === String(id)) || die(2, 'No invoice with id ' + id);
 
 const [cmd, sub] = pos;
@@ -53,6 +53,17 @@ else if (cmd === 'customers') {
   const rows = CUSTOMERS.filter((c) => !q || (c.name + c.nip).toLowerCase().includes(q));
   if (!rows.length) die(2, 'No customer matches "' + q + '"');
   rows.forEach((c) => out(c.id + '  ' + c.name + '  NIP ' + c.nip));
+} else if ((cmd === 'customer' || cmd === 'product') && sub === 'add') {
+  const isC = cmd === 'customer';
+  const missing = (isC ? ['name', 'nip', 'street', 'code', 'city'] : ['name', 'price', 'unit', 'vat']).filter((k) => !one(k));
+  if (missing.length) die(2, cmd + ' add needs ' + missing.map((k) => '--' + k).join(', '));
+  if (isC && CUSTOMERS.some((c) => c.nip === one('nip'))) die(5, 'A customer already has tax id ' + one('nip'));
+  out('adds a ' + cmd + '\n' + Object.keys(flags).filter((k) => k !== 'confirm').map((k) => '  ' + k + '  ' + one(k)).join('\n'));
+  if (!flags.confirm) { out('DRY RUN - nothing was sent. Re-run with --confirm to add the ' + cmd + '.'); process.exit(0); }
+  const key = isC ? 'customers' : 'products';
+  const rec = isC ? { id: 1600001, name: one('name'), nip: one('nip') } : { id: 470001, name: one('name'), unit: one('unit'), rate: Number(String(one('price')).replace(',', '.')) };
+  state[key] = (state[key] || []).concat([rec]); save();
+  out('Added ' + cmd + ' ' + rec.id + '  ' + rec.name);
 } else if (cmd === 'products') {
   PRODUCTS.forEach((p) => out(p.id + '  ' + p.name + '  ' + p.unit + '  ' + p.rate + ' PLN net'));
 } else if (cmd === 'invoices') {

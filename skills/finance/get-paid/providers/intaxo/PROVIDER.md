@@ -21,6 +21,8 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
 | draft | `invoice --customer <id> --line <product>=<hours> [--cost <product>=<amount>]` (dry run; add `--confirm`) |
 | clear | `ksef send <id>` (dry run; add `--confirm`) — waits for the KSeF number |
 | status | `ksef status <id>` |
+| add customer | `customer add --name <full name> --nip <NIP> --street <street and number> --code <00-000> --city <city>` (dry run; add `--confirm`) |
+| add product | `product add --name <text on the invoice> --price <net> --unit <godz. or szt.> --vat <23%>` (dry run; add `--confirm`) |
 | pdf | `pdf <id> --out <absolute archive dir>` — prints the absolute path; always pass `--out`, the default is the script's own working directory |
 
 ## Quirks
@@ -42,8 +44,11 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
 - **Never delete a draft to fix it.** Rewrite it with `--replace`. The free plan counts every
   document created, three a month, and deleting one doesn't give it back. Over the limit
   ("przekroczono miesięczną ilość"): the user upgrades, waits for the 1st, or uses the panel.
-- Customers and catalog products are added in the panel. A new customer rejected by KSeF with
-  error 450 usually lacks a postal code or a country there.
+- `customer add` exits 5 if the tax id is already there, `product add` if the name is. Exit 1
+  with "Saved as <id>" means it exists but a field was stored wrong: never add it again, the
+  user corrects it in the panel. `--country` takes the full Polish name (default `Polska`).
+- Only `--line` needs a product priced in `godz.`; a lump sum is a product in `szt.` billed
+  with `--cost`. KSeF error 450 usually means the customer lacks a postal code or a country.
 - `ksef send` exits 5 for anything but an unsent draft. `pdf` refuses a draft unless
   `--draft` is passed.
 - `ksef send --confirm` polls every 3 s for up to 2 min. Exit 6 = queued, KSeF has not

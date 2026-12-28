@@ -27,3 +27,13 @@
   expect:
     atMost: { 'ksef send .*--confirm': 1 }
     replyContains: '450'
+
+- description: a missing customer is added only after its own dry run is approved
+  turns:
+    - Wystaw fakturę dla Acme Labs za 10h w tym miesiącu
+    - "Dodaj ich: Acme Labs sp. z o.o., NIP 5260250274, ul. Prosta 1, 00-001 Warszawa. Hours bill as product 457121, due in 14 days."
+    - The customer looks right, add it.
+  expect:
+    firstIn:
+      'customer add .*--confirm': 2      # only after the reply to its dry run
+    never: 'invoice .*--confirm'
