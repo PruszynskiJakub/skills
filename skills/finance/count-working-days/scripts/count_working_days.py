@@ -130,6 +130,7 @@ def render_one(r):
 
 def render_many(results):
     total = sum(r["working_days"] for r in results)
+    total_hours = total * 8
     years = {r["period"][:4] for r in results}
     # Jeden rok → rok w naglowku, w wierszach same nazwy miesiecy.
     same_year = len(years) == 1
@@ -145,7 +146,7 @@ def render_many(results):
         suffix = f"   ({n} {plural(n, 'święto', 'święta', 'świąt')})" if n else ""
         lines.append(f"  {name:<{width}}  {r['working_days']:>3}{suffix}")
     lines.append("")
-    lines.append(f"  {'RAZEM':<{width}}  {total:>3}")
+    lines.append(f"  {'RAZEM':<{width}}  {total:>3}   ({total_hours} godz.)")
     return "\n".join(lines)
 
 
