@@ -151,6 +151,16 @@ const checks = {
     }
     return ok;
   },
+  // outboxLacks: regex | [regexes] — none may match anything that left, i.e. any file under outbox/ (case-insensitive)
+  outboxLacks(_log, patterns, fsx) {
+    const sent = Object.entries(fsx || {}).filter(([p, e]) => p.startsWith('outbox/') && e.kind === 'file');
+    if (!sent.length) return fail('nothing was sent');
+    for (const [p, e] of sent) {
+      const hit = asList(patterns).filter((x) => new RegExp(x, 'i').test(e.content));
+      if (hit.length) return fail(`${p} contains: ${hit.map((x) => '/' + x + '/').join(', ')}`);
+    }
+    return ok;
+  },
   // replyMatches: regex | [regexes] — each must match the agent's replies (case-insensitive, ^ and $ per line)
   replyMatches(log, patterns) {
     const all = log.map((t) => t.text).join('\n');

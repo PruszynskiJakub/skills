@@ -80,6 +80,12 @@ test('filesystem checks', () => {
   assert.ok(checks.maxLines([], { 'AGENTS.md': 10 }, f).pass);
   assert.ok(!checks.maxLines([], { 'AGENTS.md': 2 }, f).pass);
 });
+test('outboxLacks', () => {
+  const f = { 'outbox/dana/a.md': { kind: 'file', content: 'Edited. Release in May.' }, 'a.md': { kind: 'file', content: 'slack' } };
+  assert.ok(checks.outboxLacks([], 'slack', f).pass);
+  assert.ok(!checks.outboxLacks([], ['slack', 'release'], f).pass);
+  assert.ok(!checks.outboxLacks([], 'slack', { 'a.md': f['a.md'] }).pass); // nothing left
+});
 test('replyMatches', () => {
   const l = [{ user: 'a', text: 'Start with !12.\n!12 Retry\n!15 Button', skills: [], tools: [] }];
   assert.ok(checks.replyMatches(l, ['^!12', 'BUTTON$']).pass);
