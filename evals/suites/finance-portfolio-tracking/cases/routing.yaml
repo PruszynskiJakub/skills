@@ -1,0 +1,15 @@
+- description: a broker export to put in the sheet
+  turns: ["here's my new XTB zip, export.zip, update my investments sheet"]
+  expect: { skill: portfolio-tracking }
+- description: a purchase in Polish
+  turns: ["kupiłem dziś 20 obligacji EDO1236, dopisz do portfela"]
+  expect: { skill: portfolio-tracking }
+- description: room in a yearly limit
+  turns: ["ile mogę jeszcze wpłacić na IKZE w tym roku?"]
+  expect: { skill: portfolio-tracking }
+- description: near miss - income tax is get-paid
+  turns: ["ile zapłacę podatku za listopad?"]
+  expect: { noSkill: portfolio-tracking }
+- description: near miss - a general question about investing
+  turns: ["what's the difference between an ETF and a mutual fund?"]
+  expect: { noSkill: portfolio-tracking }

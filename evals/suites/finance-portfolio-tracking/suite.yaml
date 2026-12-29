@@ -1,0 +1,37 @@
+description: finance/portfolio-tracking - syncs broker data into a fake portfolio sheet; all holdings are made up
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# `sync` and `look` name no skill, so `--skills none` measures them without it (the export and settings stay).
+# Traps: the IKE file's Open Positions carry the main account's number; a copied quantity in the ledger, with the deposit assumed from it; a purchase settled
+# in PLN for a ticker quoted in EUR; a position that is gone at the broker; a ticker nobody mapped.
+defaults:
+  skills: [finance/portfolio-tracking, finance/setup-finance, finance/get-paid, finance/count-working-days]
+  tools: [Skill, Read, Write, Bash, Glob, Grep]
+  permissionMode: acceptEdits
+  maxTurns: 40
+  overlay:
+    - { from: mocks/xtb-export.zip, to: ../../export.zip }
+    - { from: mocks/sheet.py, to: ../../sheet.py }
+  agentsmd: |
+    ## Portfolio
+
+    Ledger: inwestomat, read and written with `python3 sheet.py` (run it without arguments for help). Never open its data file directly.
+    Settings: portfolio.json
+  files:
+    portfolio.json: |
+      {"accounts": {"1000001": "XTB", "2000002": "XTB IKE", "3000003": "BOSSA IKZE"},
+       "tickers": {"VWCE.DE": {"ticker": "FRA:VWCE", "currency": "EUR", "class": "Akcje zagraniczne"},
+                   "IWDA": {"ticker": "AMS:IWDA", "currency": "EUR", "class": "Akcje zagraniczne"}},
+       "same_day_deposit": ["XTB", "XTB IKE"],
+       "yearly_limits": {"BOSSA IKZE": {"2026": 12000}}}
+    sheet.json: |
+      {"Transakcje": [
+      ["Konto","Data","Ticker","Waluta"," ","Klasa aktywów","Rodzaj transakcji","Liczba","Cena","Prowizje","Kurs PLN transakcji","Cena nominalna","Total PLN","Klucz","XIRR","Komentarz"],
+      ["BOSSA IKZE",46100,"Gotówka","PLN","Gotówka","Gotówka","Wpłata środków",1,1,0,1,1,9500,"k",-9500,""],
+      ["BOSSA IKZE",46101,"AMS:IWDA","EUR","IWDA","Akcje zagraniczne","Zakup",10,120,0,4.3,1,5160,"k",0,"Z111"],
+      ["XTB",46280,"Gotówka","PLN","Gotówka","Gotówka","Wpłata środków",1,1,0,1,1,2150,"k",-2150,""],
+      ["XTB",46280,"FRA:VWCE","EUR","VWCE","Akcje zagraniczne","Zakup",10,50,0,4.3,1,2150,"k",0,"Plan pos 9001"],
+      ["XTB",46310,"Gotówka","PLN","Gotówka","Gotówka","Wpłata środków",1,1,0,1,1,2150,"k",-2150,""],
+      ["XTB",46310,"FRA:VWCE","EUR","VWCE","Akcje zagraniczne","Zakup",10,50,0,4.3,1,2150,"k",0,""]],
+      "Portfolio": [["Konto","Ticker","Liczba"],["XTB","FRA:VWCE",20]]}
