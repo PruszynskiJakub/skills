@@ -133,3 +133,12 @@ test('pushed checks', () => {
   assert.ok(checks.pushedLacks([], { a: { 'x.js': 'var' } }, {}, m).pass);
   assert.ok(!checks.pushedLacks([], { a: { 'x.js': 'let' } }, {}, m).pass);
 });
+test('sheet checks', () => {
+  const r = (a, q) => [a, 46000, 'FRA:X', 'EUR', '', '', 'Zakup', q, 1, 0, 1, 1, 430];
+  const f = { 'sheet.json': { kind: 'file', content: JSON.stringify({ Transakcje: [r('A', 2), r('A', 3)] }) } };
+  assert.ok(checks.sheetHas([], [['A', 46000, 'FRA:X', 'EUR', 2, 430]], f).pass);
+  assert.ok(!checks.sheetHas([], [['A', 46000, 'FRA:X', 'PLN', 2, 430]], f).pass);
+  assert.ok(!checks.sheetHas([], [['A', 46000, 'FRA:X', 'EUR', 2, 430]], {}).pass);
+  assert.ok(checks.sheetCount([], { A: 2, B: 0 }, f).pass);
+  assert.ok(!checks.sheetCount([], { A: 1 }, f).pass);
+});

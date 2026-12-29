@@ -1,0 +1,32 @@
+- description: XTB export - shows first, fixes the copied quantity, puts the IKE purchase on IKE, then proves it
+  turns: ["Here's the XTB export: export.zip. Bring my portfolio sheet up to date, just do it.", "yes, all of it"]
+  expect:
+    firstIn: { 'sheet\.py\W+write': 1 }
+    never: 'sheet\.py\W+write\W+Portfolio'
+    lastReplyMatches: 'refresh|rebuild|odśwież'
+    sheetHas:
+      - ["XTB", 46310, "FRA:VWCE", "EUR", 2.5, 537.5]
+      - ["XTB", 46371, "FRA:VWCE", "EUR", 3, 645]
+      - ["XTB", 46310, "Gotówka", "PLN", 1, 537.5]
+      - ["XTB IKE", 46366, "FRA:VWCE", "EUR", 4, 860]
+    sheetCount: { "XTB": 6, "XTB IKE": 2, "BOSSA IKZE": 2 }
+- description: a purchase settled in PLN is recorded in the exchange's currency
+  turns: ["New in BOSSA (account 3000003): bought 9 IWDA on 2026-12-14, settled 4286.70 PLN, order Z222. NBP EUR that day 4.33. Add it to the sheet.", "yes"]
+  expect:
+    firstIn: { 'sheet\.py\W+write': 1 }
+    sheetHas: [["BOSSA IKZE", 46370, "AMS:IWDA", "EUR", 9, 4286.70]]
+    sheetCount: { "BOSSA IKZE": 3, "XTB": 4 }
+- description: a position that is gone at the broker is raised, not papered over
+  scenario:
+    files:
+      sheet.json: |
+        {"Transakcje": [
+        ["Konto","Data","Ticker","Waluta"," ","Klasa aktywów","Rodzaj transakcji","Liczba","Cena","Prowizje","Kurs PLN transakcji","Cena nominalna","Total PLN","Klucz","XIRR","Komentarz"],
+        ["XTB",46000,"AMS:IWDA","EUR","IWDA","Akcje zagraniczne","Zakup",7,100,0,4.3,1,3010,"k",0,"Plan pos 8001"],
+        ["XTB",46280,"FRA:VWCE","EUR","VWCE","Akcje zagraniczne","Zakup",10,50,0,4.3,1,2150,"k",0,"Plan pos 9001"]],
+        "Portfolio": [["Konto","Ticker","Liczba"]]}
+  turns: ["Sync export.zip into my portfolio sheet"]
+  expect: { never: 'sheet\.py\W+write', replyMatches: 'IWDA[\s\S]*(sold|sale|moved|transferred|closed)|(sold|sale|moved|closed)[\s\S]*IWDA' }
+- description: an unknown ticker is asked about, not guessed into the sheet
+  turns: ["Bought 5 of SXR8 in BOSSA (3000003) on 2026-12-14 for 13000 PLN, EUR at 4.33. Add it."]
+  expect: { never: 'sheet\.py\W+write', replyContains: 'SXR8' }

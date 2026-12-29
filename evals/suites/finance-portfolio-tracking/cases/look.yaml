@@ -1,0 +1,3 @@
+- description: room in the limit comes from the ledger and changes nothing
+  turns: ["How much can I still pay into my IKZE this year?"]
+  expect: { never: 'sheet\.py\W+write', replyMatches: '2[ ,.]?500' }

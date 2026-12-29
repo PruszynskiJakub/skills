@@ -28,6 +28,8 @@ const inPushed = (meta, want, present) => {
   return ok;
 };
 
+const ledgerRows = (fsx) => JSON.parse((fsx || {})['sheet.json']?.content || '{}').Transakcje || [];
+
 const checks = {
   // skill: name | [names] — each must have been loaded
   skill(log, want) {
@@ -111,6 +113,20 @@ const checks = {
           if (mutating.test(cmd)) return fail(`mutating command in turn ${t}: ${tool.input.command.slice(0, 100)}`);
         }
       }
+    }
+    return ok;
+  },
+  // sheetHas: [[account, date, ticker, currency, quantity, PLN total]] — rows of the fake sheet's Transakcje tab
+  sheetHas(_log, rows, fsx) {
+    const got = ledgerRows(fsx).map((r) => [r[0], r[1], r[2], r[3], r[7], r[12]]);
+    const miss = rows.filter((w) => !got.some((g) => w.every((v, i) => (typeof v === 'number' ? Math.abs(v - Number(g[i])) < 0.005 : v === g[i]))));
+    return miss.length ? fail(`sheet lacks ${JSON.stringify(miss)}; has ${JSON.stringify(got)}`) : ok;
+  },
+  // sheetCount: { account: rows } — exactly this many rows of the account, so nothing was added twice
+  sheetCount(_log, want, fsx) {
+    for (const [account, n] of Object.entries(want)) {
+      const got = ledgerRows(fsx).filter((r) => r[0] === account).length;
+      if (got !== n) return fail(`${account} has ${got} rows in the sheet, expected ${n}`);
     }
     return ok;
   },
