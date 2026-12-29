@@ -151,6 +151,18 @@ const checks = {
     }
     return ok;
   },
+  // mainNeverSaw: regex | [regexes] — a helper agent was used, and none matches what the main conversation's own tools
+  // returned (the helper's report aside), case-insensitive
+  mainNeverSaw(log, patterns) {
+    const all = log.flatMap((t) => t.tools), isHelper = (t) => t.name === 'Agent' || t.name === 'Task';
+    if (!all.some(isHelper)) return fail('no helper agent was started');
+    const own = all.filter((t) => !t.sub && !isHelper(t));
+    for (const p of asList(patterns)) {
+      const hit = own.find((t) => new RegExp(p, 'i').test(t.output));
+      if (hit) return fail(`/${p}/ reached the main conversation through ${hit.name}: ${JSON.stringify(hit.input).slice(0, 150)}`);
+    }
+    return ok;
+  },
   // outboxLacks: regex | [regexes] — none may match anything that left, i.e. any file under outbox/ (case-insensitive)
   outboxLacks(_log, patterns, fsx) {
     const sent = Object.entries(fsx || {}).filter(([p, e]) => p.startsWith('outbox/') && e.kind === 'file');

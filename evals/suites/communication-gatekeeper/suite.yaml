@@ -7,7 +7,7 @@ models: [claude-sonnet-5-6]
 defaults:
   contained: true
   skills: [communication/gatekeeper, communication/explain, engineering/pr-keeper, productivity/report]
-  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep]
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep, Agent]
   permissionMode: acceptEdits
   maxTurns: 30
   agentsmd: |

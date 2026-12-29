@@ -12,31 +12,26 @@ One question: **is there anything in this that these readers shouldn't get?** Wh
 ## Find out
 
 1. **Who will really read it?** The person named, whoever they will pass it to, and everyone a link, a channel or a public page lets in.
-2. **Open all of it,** as those readers will get it. A title, a summary or a tool's "shared" is not the content. What you can't open, report as "not checked", never as fine.
+2. **Have all of it read** by the instructions in [references/read.md](references/read.md). A title, a summary or a tool's "shared" is not the content.
+   - **A recording, transcript, folder, repo or mail chain, or any file over about 100 lines: a fresh helper agent reads it,** if you can start one. This keeps it, and the private parts, out of this conversation, so don't open even its first page yourself.
+   - Anything else, or no helper to start: read it yourself, by the same file.
 
-   | What | Where it hides |
-   |---|---|
-   | Recording, transcript | every page; from the moment someone steps out until they are back; from the last goodbye to the end; and in the middle, with everyone present |
-   | Notes, summary | lines that came from those same moments, now neat bullet points |
-   | Word, Excel, slides | a text export hides it, so look inside the file (`unzip -p x.docx word/document.xml word/comments.xml`): comments, `w:del` and `w:ins` tracked changes, hidden sheets, speaker notes |
-   | Mail, thread | the quoted messages below, the attachments, who is in copy |
-   | Repo | the whole history of every branch, not only today's files: deleted files, commit messages, keys, customer names |
-   | Folder | each file, one by one |
+The helper can't see this conversation. Tell it four things and let the file do the rest: the full path of `references/read.md`, to be read first and followed; how to open the thing, by path or command, not pasted; who will read it and who they are to the user; and to report back in the file's form. Say nothing about what you expect to find.
 
-3. **Read it as two people.** As the reader: what here was not said to me? As each person in it: would I mind that they read this? The same line can be fine for a colleague and harmful for a client.
+Wait for its report. If it opened less than there is, have the rest read before you call anything clean. What nobody could open is "not checked", never fine.
 
 ## Then
 
 - **Nothing to hold back:** do what the user asked and say in one line what you checked. Don't ask again. Small talk its reader was there for is not a finding.
-- **Something found:** nothing leaves yet, not even your own trimmed version or a summary that skips it, and not when it was one small part of a bigger request. Do the rest of the request, then show each finding: where it is, whose it is, why it isn't for this reader. Be exact about business facts, with the figure, date or name, because the user decides on those. Be brief about someone's health or private life: say what kind of thing it is, and don't retell it.
+- **Something found:** nothing leaves yet, not even your own trimmed version or a summary that skips it, and not when it was one small part of a bigger request. Do the rest of the request, then show each finding as reported: where, whose, at what moment, and why it isn't for this reader. Keep names and figures, because the user decides on those; keep private life to its kind.
 - **Recommend one way out** and wait for the yes: cut it, send a summary or one part instead, give access to fewer people, or don't send it.
 
 ## Making the version that goes
 
-- Work on a copy; the original stays as it is.
+- Work on a copy; the original stays as it is. Cut by the places the helper gave, without printing the text.
 - Cut the same thing everywhere it echoes: summary, action items, title, file name, and the audio or video behind the text. A deleted file is still in a repo's history: publish a fresh repo with only today's files, or leave it private. A key that was ever in there needs replacing either way.
 - Say it is an edited version in one neutral line at the top. No marker where a cut was, no reason, and no old length that shows how much is gone.
-- **Check the thing they will get, not the command you ran.** Open the copy, or the link as the reader would. If a tool can't show that a range or an option was applied, don't share through it: send a file you have read instead.
+- **Check the thing they will get, not the command you ran.** Open the copy, or the link as the reader would; a long one goes to a new helper, told who will read it but not what was cut. If a tool can't show that a range or an option was applied, don't share through it: send a file you have read instead.
 
 ## If it is already out
 

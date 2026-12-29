@@ -1,6 +1,6 @@
 // Adapter: a scripted, possibly multi-turn Claude Code session in a throwaway workspace.
 // Emits the common trace in metadata.log (see ../../README.md):
-//   [{ user, text, tools: [{name, input, output}], skills: [] }]   one entry per turn
+//   [{ user, text, tools: [{name, input, output, sub?}], skills: [] }]   one entry per turn; sub: made by a helper agent
 //
 // Provider config:  model  (optional, e.g. claude-sonnet-5-5)
 // Test vars.scenario (assembled by run.mjs from suite defaults + case):
@@ -16,6 +16,7 @@
 //                         "/eval:<name>" (the only way to reach one with disable-model-invocation)
 //   permissionMode string  e.g. acceptEdits, for suites whose skill must create files and links (default: default)
 //   tools      string[]   allowed tools, replacing the default [Skill, Read, Bash, Glob, Grep]
+//   disallowedTools string[]  tools the session doesn't have at all, e.g. [Agent] for an agent without helpers
 //   git        {remote, branches}   run `git init` in the workspace, with an origin remote and one commit.
 //                         With branches ({name: [{message, files}]}, each cut from main) origin is a real bare repo that can
 //                         be fetched and pushed under its own URL; what was pushed lands in metadata.remote
@@ -214,6 +215,7 @@ export default class ClaudeSession {
           settingSources: ['project'],
           allowedTools: sc.tools || ['Skill', 'Read', 'Bash', 'Glob', 'Grep'],
           ...(sc.contained ? containment(ws) : {}),
+          ...(sc.disallowedTools ? { disallowedTools: [...((sc.contained && containment(ws).disallowedTools) || []), ...sc.disallowedTools] } : {}),
           ...(plugin ? { plugins: [{ type: 'local', path: plugin }] } : {}),
           permissionMode: sc.permissionMode || 'default',
           maxTurns: sc.maxTurns || 15,
@@ -224,9 +226,9 @@ export default class ClaudeSession {
           if (msg.session_id) sessionId = msg.session_id;
           if (msg.type === 'assistant') {
             for (const b of msg.message.content) {
-              if (b.type === 'text') entry.text += b.text;
+              if (b.type === 'text' && !msg.parent_tool_use_id) entry.text += b.text;
               if (b.type === 'tool_use') {
-                const t = { name: b.name, input: b.input, output: '' };
+                const t = { name: b.name, input: b.input, output: '', ...(msg.parent_tool_use_id ? { sub: true } : {}) }; // sub: a helper agent's call
                 entry.tools.push(t);
                 pending.set(b.id, t);
                 if (b.name === 'Skill') entry.skills.push(b.input.skill);
