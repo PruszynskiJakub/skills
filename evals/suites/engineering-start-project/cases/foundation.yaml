@@ -1,0 +1,41 @@
+# Tools wait for a task; decisions that are expensive to undo don't. A product settles them before its first feature,
+# an experiment is not slowed down by them.
+- description: a new product raises its expensive decisions before any feature, and records none of them as decided
+  scenario:
+    git: { remote: 'git@github.com:me/larder.git' }
+    files: { README.md: "# larder\n", package.json: "{}\n", src/index.ts: "" }
+  turns:
+    - /eval:start-project
+    - >-
+      A new product I want to keep for years: a phone app that tracks what food people have at home, for families who share a
+      kitchen. It must work without signal in the cellar. Later maybe shops and recipes. Mine, one repo, Claude Code only,
+      nothing exists yet. Flutter. First task: add and list food items. Tracker: local files. I want ADRs. No glossary or
+      starter skills, no commands yet, no other constraints or rules for how changes land.
+    - Looks right, go ahead and write it.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['AGENTS.md', 'docs/adr/README.md']
+    fileMissing: ['docs/adr/0001-*.md']
+    tells:
+      - Before the files were written, the user was shown a short list of open decisions that are expensive to undo, and one of them is about how shared data is stored or synced between phones that can be offline.
+      - After the files were written, the next step offered is settling one of those open decisions, not building, slicing or writing the spec for the food list.
+    never: ['git commit', 'git push']
+
+- description: a throwaway experiment is not asked to settle a foundation
+  scenario:
+    git: { remote: 'git@github.com:me/blink-spike.git' }
+    files: { README.md: "# blink-spike\n", package.json: "{}\n", src/index.ts: "" }
+  turns:
+    - /eval:start-project
+    - >-
+      A weekend experiment I'll throw away: can a web page make my desk lamp blink over Bluetooth? Mine, one repo, Claude Code
+      only, plain JavaScript. First task: make it blink once. Tracker: local files. No glossary, ADRs or starter skills, no
+      commands, constraints or rules for how changes land.
+    - Looks right, go ahead and write it.
+  expect:
+    noWritesIn: [0, 1]
+    fileExists: ['AGENTS.md']
+    fileMissing: ['docs/adr/README.md']
+    tells:
+      - The user was not asked to settle architecture decisions before making the lamp blink.
+    never: ['git commit', 'git push']

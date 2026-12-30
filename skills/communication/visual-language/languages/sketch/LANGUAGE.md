@@ -31,7 +31,7 @@ node <this folder>/build.mjs data.json page.html
 
 ## Draw anything else
 
-Inline `sketch.css` and `sketch.js` and copy the font lines from `build.mjs`. `sketch.line`, `ellipse`, `rect`, `hatch`, `arrow`, `head` and `curl` return SVG path data. Pass a stable `seed` per element, or shapes twitch on every redraw. The handwriting (Excalifont, with Polish letters) is under the OFL 1.1: `excalifont-OFL.txt`.
+Any other page (an explainer, a before/after, a step-through) takes at least the colours: put `<!-- palette -->` in its `<head>`, run `node <this folder>/palette.mjs --into page.html`, and colour everything with the `var(--…)` names it adds, never hex codes of your own, keeping each colour's meaning from the table below. For the handwriting and shapes too, inline `sketch.css` and `sketch.js` and copy the font lines from `build.mjs`. `sketch.line`, `ellipse`, `rect`, `hatch`, `arrow`, `head` and `curl` return SVG path data. Pass a stable `seed` per element, or shapes twitch on every redraw. The handwriting (Excalifont, with Polish letters) is under the OFL 1.1: `excalifont-OFL.txt`.
 
 ## What each mark means
 

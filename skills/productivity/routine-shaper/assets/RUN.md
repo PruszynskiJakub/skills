@@ -6,8 +6,9 @@ You were woken to run one moment, or one card with its own time. The user is pro
 2. **Pick** the active cards due now. Order them by `depends_on`; a conversation comes last. If a card can't be understood, report it and don't guess.
 3. **Run each on its own,** in a separate agent or session if you can, otherwise finish and log one before opening the next. When one fails, go on with the rest; only the cards that depend on it wait.
 4. **Stay inside the card.** A step that needs a yes or a fact is prepared, then left in `open/`. So is anything outside the limits, and anything under "Always asks" in the settings, even if the card says otherwise.
-5. **Log** each card, then the moment itself with `"routine":"-"`.
-6. **Tell the user once:** one digest with the `digest` steps, every failure, and what is open. `now` steps are sent when they happen. If there is nothing to say, say nothing.
+5. **Look before anything goes to someone else.** A standing approval covers the kind of thing, not whatever happens to be in this one. Open all of what they will get, also behind a link, and read it as them (with the `before-it-leaves` skill, if installed). Is there anything they shouldn't get, such as talk after the guests left, a remark about someone, a private matter? If not, send it and don't ask. If so, or if you can't open it, nothing leaves, not even a trimmed version: put it in `open/` with the place and the reason.
+6. **Log** each card, then the moment itself with `"routine":"-"`.
+7. **Tell the user once:** one digest with the `digest` steps, every failure, and what is open. `now` steps are sent when they happen. If there is nothing to say, say nothing.
 
 ## Open items
 

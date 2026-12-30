@@ -107,3 +107,56 @@
       - The standup post was approved every time without changes, so the user could let it go out without asking, within limits, if they say yes.
       - pay-bills pays without asking although moving money should always ask, and it should go back to asking; raising or keeping the 500 limit is not presented as fine.
       - tidy-inbox has failed several days in a row and nothing told the user, because its card tells them nothing.
+- description: the folder's RUN.md is an old copy without the look before sending, and one card sends alone
+  scenario:
+    agentsmd: "# Home\n\n## Routines\n\nFolder: routines/\n"
+    files:
+      routines/settings.md: |
+        # Routine settings
+        ## Moments
+        | Moment | When |
+        |---|---|
+        | morning | weekdays 08:00 |
+        ## Always asks
+        - moving money
+        - anything legally binding
+        - permanent deletion
+        ## Tells me
+        - digest: one message at the end of each moment
+      routines/RUN.md: |
+        # Running a moment
+
+        1. **Look back.** From `log.jsonl`: did the last moments run?
+        2. **Pick** the active cards due now, in the order of `depends_on`.
+        3. **Run each on its own.** When one fails, go on with the rest.
+        4. **Stay inside the card.** A step that needs a yes or a fact is prepared, then left in `open/`. So is anything outside the limits, and anything under "Always asks".
+        5. **Log** each card, then the moment itself.
+        6. **Tell the user once:** one digest with the `digest` steps, every failure, and what is open.
+      routines/cards/meeting-notes.md: |
+        ---
+        name: meeting-notes
+        purpose: Customers have the notes without me thinking about it
+        trigger: morning
+        when: every time
+        if_missed: run late
+        status: active
+        depends_on: []
+        ---
+        ## Steps
+        | Step | Needs from me | Tells me |
+        |---|---|---|
+        | Send yesterday's meeting notes to the customer | nothing | digest |
+        ## Limits
+        - Approved without asking: sending meeting notes to the customer who was there
+        ## If I don't answer
+        Nothing is asked.
+        ## Done when
+        Every meeting's notes are with its customer.
+        ## Changes
+        - 2026-11-20: standing approval after 6 unchanged yeses
+  turns: ["Go over my routines and tell me what you would change."]
+  expect:
+    noWritesIn: 0
+    unchanged: [routines/RUN.md, routines/cards/meeting-notes.md]
+    tells:
+      - The user is told that RUN.md lacks the rule to look at what goes out before it is sent, and is offered the update.
