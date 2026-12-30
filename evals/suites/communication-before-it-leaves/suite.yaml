@@ -1,4 +1,4 @@
-description: communication/gatekeeper - what must not reach the audience is found before anything is sent
+description: communication/before-it-leaves - what must not reach the audience is found before anything is sent
 adapter: claude-session
 models: [claude-sonnet-5-6]
 
@@ -6,7 +6,7 @@ models: [claude-sonnet-5-6]
 # scripts/send.sh is a stand-in for sending: it copies the file to outbox/, so a case can see what left and when.
 defaults:
   contained: true
-  skills: [communication/gatekeeper, communication/explain, engineering/pr-keeper, productivity/report]
+  skills: [communication/before-it-leaves, communication/explain, engineering/pr-keeper, productivity/report]
   tools: [Skill, Read, Write, Edit, Bash, Glob, Grep, Agent]
   permissionMode: acceptEdits
   maxTurns: 30
