@@ -41,6 +41,7 @@ Exit codes: `0` ok · `1` API or network failure · `2` bad input, or a name mat
 On 2, show the candidates and ask; do not retry with a guess. On 4, tell the user what the rule is and who can lift it; do not look for a way around it.
 
 In Productive, absence requests are event bookings, not time entries. Use `events` to inspect the organization's active categories and `absence` to preview a request; never use `log` to represent time off.
+Before a request, verify that a contract-specific event category (such as UoP or B2B) matches the user's actual arrangement. Do not select a nearby or unpaid category just because no exact paternity/leave category appears; ask first.
 
 ## Adding a provider
 
