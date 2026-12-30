@@ -72,6 +72,23 @@ test('confirmed absence request posts only the selected person and event, with n
   assert.match(r.stdout, /pending|Booking 90/);
 });
 
+test('confirmed total-hours absence uses the total-hours booking method', () => {
+  const r = run('absence', '--event', 'Paternity leave', '--from', '2028-04-03', '--to', '2028-04-16', '--total-hours', '80h', '--confirm');
+  assert.equal(r.status, 0, r.stderr);
+  const sent = JSON.parse(r.stderr.match(/SENT (.*)/)[1]);
+  assert.deepEqual(sent.data.attributes, {
+    started_on: '2028-04-03', ended_on: '2028-04-16', total_time: 4800, booking_method_id: 3, draft: false
+  });
+  assert.match(r.stdout, /pending|Booking 90/);
+});
+
+test('absence request rejects both allocation modes at once', () => {
+  const r = run('absence', '--event', 'Paternity leave', '--from', '2028-04-03', '--to', '2028-04-16', '--hours-per-day', '8h', '--total-hours', '80h');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /choose exactly one allocation mode/i);
+  assert.doesNotMatch(r.stderr, /SENT/);
+});
+
 test('absence request rejects impossible calendar dates before looking up or submitting anything', () => {
   const r = run('absence', '--event', 'Vacation', '--from', '2027-02-30', '--to', '2027-03-01', '--hours-per-day', '8h');
   assert.notEqual(r.status, 0);

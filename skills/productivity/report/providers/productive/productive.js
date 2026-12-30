@@ -918,16 +918,26 @@ function activeAbsenceBooking(booking) {
 }
 
 async function cmdAbsence(cfg, flags) {
+  const hasPerDay = !!flags['hours-per-day'];
+  const hasTotalHours = !!flags['total-hours'];
+  if (hasPerDay === hasTotalHours) {
+    throw new CliError('absence requires you to choose exactly one allocation mode: --hours-per-day <duration> or --total-hours <duration>.', EXIT_ERROR);
+  }
   if (!flags.event) throw new CliError('absence needs --event <exact category name or id>. Run "events" to list categories.', EXIT_ERROR);
   if (!flags.from || !flags.to) throw new CliError('absence needs both --from and --to in YYYY-MM-DD format.', EXIT_ERROR);
-  if (!flags['hours-per-day']) throw new CliError('absence needs --hours-per-day (for example 8h).', EXIT_ERROR);
   const from = assertIsoDate(flags.from, '--from');
   const to = assertIsoDate(flags.to, '--to');
   if (to < from) throw new CliError('--to cannot be earlier than --from.', EXIT_ERROR);
-  const minutes = parseDuration(flags['hours-per-day']);
-  if (minutes === null || minutes <= 0 || minutes > 1440) {
-    throw new CliError('--hours-per-day must be a positive duration no greater than 24h.', EXIT_ERROR);
+  const dateRangeDays = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
+  const amount = hasPerDay ? flags['hours-per-day'] : flags['total-hours'];
+  const minutes = parseDuration(amount);
+  const maxMinutes = 1440 * (hasPerDay ? 1 : dateRangeDays);
+  if (minutes === null || minutes <= 0 || minutes > maxMinutes) {
+    throw new CliError((hasPerDay ? '--hours-per-day' : '--total-hours') +
+      ' must be a positive duration no greater than ' + humanMinutes(maxMinutes) +
+      (hasPerDay ? ' per day.' : ' across the date range.'), EXIT_ERROR);
   }
+  const bookingMethodId = hasPerDay ? 1 : 3;
 
   const event = resolveEvent(await activeEvents(cfg), flags.event);
   const bookingPath = 'bookings?filter[person_id]=' + encodeURIComponent(cfg.personId) +
@@ -955,10 +965,11 @@ async function cmdAbsence(cfg, flags) {
   const attributes = {
     started_on: from,
     ended_on: to,
-    time: minutes,
-    booking_method_id: 1,
+    booking_method_id: bookingMethodId,
     draft: false
   };
+  if (hasPerDay) attributes.time = minutes;
+  else attributes.total_time = minutes;
   if (note) attributes.note = note;
   const payload = {
     data: {
@@ -977,7 +988,7 @@ async function cmdAbsence(cfg, flags) {
     pad('person', 12) + cfg.personId + '  <- forced from PRODUCTIVE_PERSON_ID',
     pad('event', 12) + summary.id + '  ' + (summary.name || '(unnamed)') + ' [' + pay + ']',
     pad('date', 12) + from + ' .. ' + to,
-    pad('hours/day', 12) + minutes + ' min (' + humanMinutes(minutes) + ')'
+    pad(hasPerDay ? 'hours/day' : 'total hours', 12) + minutes + ' min (' + humanMinutes(minutes) + ')'
   ];
   if (summary.description) lines.push(pad('category', 12) + summary.description);
   if (note) lines.push(pad('note', 12) + note);
@@ -985,7 +996,8 @@ async function cmdAbsence(cfg, flags) {
   await runMutation(cfg, flags, {
     lines: lines,
     json: { action: 'request_absence', person_id: cfg.personId, event: summary,
-      from: from, to: to, minutes_per_day: minutes, note: note }
+      from: from, to: to, booking_method_id: bookingMethodId,
+      minutes_per_day: hasPerDay ? minutes : null, total_minutes: hasPerDay ? null : minutes, note: note }
   }, async function () {
     const created = await request(cfg, 'bookings', { method: 'POST', body: payload });
     const id = created.data && created.data.id;
@@ -995,7 +1007,9 @@ async function cmdAbsence(cfg, flags) {
     if (!booking || String(booking.id) !== String(id) ||
         String(relId(booking, 'person')) !== String(cfg.personId) ||
         String(relId(booking, 'event')) !== String(event.id) ||
-        booking.attributes.started_on !== from || booking.attributes.ended_on !== to) {
+        booking.attributes.started_on !== from || booking.attributes.ended_on !== to ||
+        Number(booking.attributes.booking_method_id) !== bookingMethodId ||
+        Number(hasPerDay ? booking.attributes.time : booking.attributes.total_time) !== minutes) {
       throw new CliError('Created booking ' + id + ' could not be verified against the requested person, event and dates.', EXIT_ERROR);
     }
     const a = booking.attributes || {};
@@ -1004,9 +1018,12 @@ async function cmdAbsence(cfg, flags) {
       status === 3 ? 'rejected' : status === 5 ? 'canceled' : 'status unavailable';
     return {
       json: { action: 'request_absence', id: String(id), event: summary, from: from, to: to,
-        minutes_per_day: minutes, note: note, approval_status: status || null, status: statusName },
+        booking_method_id: bookingMethodId, minutes_per_day: hasPerDay ? minutes : null,
+        total_minutes: hasPerDay ? null : minutes, note: note,
+        approval_status: status || null, status: statusName },
       text: 'Created and verified time-off request ' + id + ' (' + (summary.name || summary.id) +
-        ', ' + from + ' .. ' + to + ', ' + statusName + ').'
+        ', ' + from + ' .. ' + to + ', ' + (hasPerDay ? humanMinutes(minutes) + '/day' : humanMinutes(minutes) + ' total') +
+        ', ' + statusName + ').'
     };
   });
 }
@@ -1217,7 +1234,7 @@ const HELP = [
   '  edit <entry-id> [--time <2h>] [--date ...] [--note "..."] [--service <id|name>]',
   '                             --append-note "..." adds to the note instead of replacing it',
   '  delete <entry-id>',
-  '  absence --event <name|id> --from YYYY-MM-DD --to YYYY-MM-DD --hours-per-day 8h [--note ...]',
+  '  absence --event <name|id> --from YYYY-MM-DD --to YYYY-MM-DD (--hours-per-day 8h | --total-hours 40h) [--note ...]',
   '',
   'Options',
   '  --confirm                  actually perform a write (without it nothing is sent)',

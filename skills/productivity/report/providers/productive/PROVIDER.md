@@ -25,7 +25,7 @@ tool is scoped to them alone.
 | absence categories | `events [--search <text>] [--all]` (active time-off categories; `--all` also includes remote work) |
 | show | `time` (today), `--week`, `--month`, `--yesterday`, `--date YYYY-MM-DD`, `--from A --to B`, `--days N` |
 | log | `log --budget <name> --service <name> --time 2h [--date YYYY-MM-DD] [--note TEXT]` |
-| request time off | `absence --event <exact name or id> --from YYYY-MM-DD --to YYYY-MM-DD --hours-per-day 8h [--note TEXT]` |
+| request time off | `absence --event <exact name or id> --from YYYY-MM-DD --to YYYY-MM-DD (--hours-per-day 8h | --total-hours 40h) [--note TEXT]` |
 | note | `edit <id> --append-note TEXT` (keeps the old note; plain `--note` replaces it) |
 | edit | `edit <id>` with any of `--time --date --note --service` |
 | delete | `delete <id>` |
@@ -47,4 +47,4 @@ All writes are dry runs until `--confirm`. `delete` names the entry it destroys.
 - `edit` and `delete` refuse entries that are not this person's (exit 4).
 - Absence categories are organization-defined Productive Events. `events` lists active time-off categories; `--all` also shows remote work. `absence` only accepts an exact active time-off category name or ID, never remote work. If none or several match, choose from the displayed candidates rather than guessing or creating a category.
 - Event names may encode contract-specific eligibility (for example UoP versus B2B). Confirm that the selected category matches the user's contract; an exact name match alone is not enough. If no suitable category exists, stop and ask instead of substituting one.
-- `absence` requires a date range, an exact category, and hours per day; it has no hours-per-day default. It refuses overlapping active absence bookings and reports them; review the existing booking instead of submitting a duplicate.
+- `absence` requires a date range, an exact category, and exactly one allocation: `--hours-per-day` uses Productive's per-day booking method; `--total-hours` uses its total-hours method. It refuses overlapping active absence bookings and reports them; review the existing booking instead of submitting a duplicate.
