@@ -11,7 +11,7 @@ Use a grilling or interview skill if one is available, otherwise your own questi
 3. **Which agents?** Claude Code, others (Codex, Cursor), or several. Decides the links below.
 4. **Business only:** team or product, owner, review and merge rules, areas an agent must never touch.
 5. **Issue tracker:** where specs and slices live (GitHub Issues, Linear, other), and the label that marks work an agent may take (default `ready-for-agent`). In a hub, this is the hub's tracker. If the user is unsure, use local files under `.scratch/`, even when the remote is on GitHub; record a hosted tracker only when the user names it.
-6. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills.
+6. **Optional, default none:** `GLOSSARY.md`, `docs/adr/`, starter skills. For a product, recommend `docs/adr/`.
 
 If an answer is unclear, ask once more. Do not guess the pattern.
 
