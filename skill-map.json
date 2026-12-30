@@ -109,6 +109,25 @@
         {"to":"rewrite-keeper","quote":"compared with a new one: rewrite-keeper"},
         {"to":"pr-keeper","quote":"Writing for reviewers of a change: pr-keeper."}
       ] },
+    "get-paid": { "seen": "92977d17efbf",
+      "jobs": [
+        {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
+        {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
+      ],
+      "ties": [
+        {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
+        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `report` skill"},
+        {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
+        {"to":"cost-sheet","does":"writes","what":"fills the inputs, checks the rest","quote":"the script\ndecides the limits, the places, the totals"},
+        {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
+        {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
+        {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
+      ],
+      "calls": [
+        {"to":"report","quote":"through the `report` skill"},
+        {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
+        {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
+      ] },
     "grill-me": { "seen": "3761d0dda687",
       "jobs": [
         {"job":"agree","about":"a plan","quote":"until we reach a shared understanding"}
@@ -136,24 +155,6 @@
         {"to":"pr-keeper","quote":"rewrite its body with `pr-keeper`"},
         {"to":"to-slices","quote":"No slices yet: to-slices first"},
         {"to":"background-jobs","quote":"with `background-jobs` if it is installed"}
-      ] },
-    "get-paid": { "seen": "95b5ace64957",
-      "jobs": [
-        {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
-        {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
-      ],
-      "ties": [
-        {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
-        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `report` skill"},
-        {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
-        {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
-        {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
-        {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
-      ],
-      "calls": [
-        {"to":"report","quote":"through the `report` skill"},
-        {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
-        {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
       ] },
     "pr-keeper": { "seen": "3324725cc8c7",
       "jobs": [
@@ -239,7 +240,7 @@
       "calls": [
         {"to":"prove-wrong","quote":"with the `prove-wrong` skill if it is installed"}
       ] },
-    "setup-finance": { "seen": "be444f52199c",
+    "setup-finance": { "seen": "1a05457a3427",
       "jobs": [
         {"job":"work","about":"provider settings","quote":"each skill knows where to go"}
       ],

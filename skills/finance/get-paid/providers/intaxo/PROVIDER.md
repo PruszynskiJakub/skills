@@ -31,6 +31,9 @@ invoice, cost and tax record. No sandbox. Exit 3 = one is missing.
 - `--line` hours must be a positive multiple of 0.5 (`7.5` or `7,5`); the CLI never
   rounds. A product in `szt.` is refused (exit 2) — do not work around with `--cost`.
 - `--cost <product>=<amount>` adds one unit at a net amount (extra costs).
+- With `GET_PAID_COSTS` set, the draft takes the extra costs from the user's costs script. For a
+  customer it covers, a typed `--cost` is refused (exit 2), and the draft stops (exit 5) when the
+  costs are incomplete, or the hours or the net total differ.
 - Number and currency come from Intaxo; payment term from the customer's previous
   sales invoice. `--due-date YYYY-MM-DD` overrides it and is required for a first invoice:
   ask the user what was agreed.

@@ -51,6 +51,28 @@ system can tell you, and never invent a number.
 - **Customer:** the one the request names, else the customer of the previous invoice,
   shown for confirmation. Never infer between several.
 
+## Extra costs
+
+When `GET_PAID_COSTS` is set, or the `## Invoicing` section names a `Costs script`, extra costs
+come only from the user's own script, run through `scripts/costs.mjs <command>` next to this file.
+The `setup-finance` skill made it from the user's rules. You read the documents; the script
+decides the limits, the places, the totals and the files. Never do any of that another way.
+
+1. **Read.** `scan --month <billed month> --into <empty folder>` fetches the month's documents.
+   Read every one, looking at the page itself when its text is garbled, and write what it says
+   to the list the script's `--help` describes. Exactly as printed: no markup, limit or conversion
+   of your own. A document you can't place is a question for the user.
+2. **Show.** `fill` is a dry run. Show all of it, with its warnings. Say what a yes covers,
+   including any original that gets removed, then end your turn.
+3. **Write.** After the reply: the same `fill` with `--confirm`, then `bundle --confirm` if the
+   script has it.
+4. **Draft.** The provider's draft runs `check` itself. If its file doesn't say so, run `check`
+   and use its total only on exit 0.
+
+**Exit 5** means something is missing or disagrees; **files changed** means the script isn't the
+one the user accepted. Either way nothing may be billed: show the lines and stop. A rule that no
+longer fits goes back to `setup-finance`, never into the script during an invoice.
+
 ## Earnings questions
 
 Comparisons, forecasts and take-home questions are read-only: never run a draft command
