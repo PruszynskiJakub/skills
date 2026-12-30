@@ -1,9 +1,9 @@
 ---
-name: gatekeeper
+name: before-it-leaves
 description: Load this BEFORE you send, share, forward, post or publish a file, link, recording, notes or thread, or make a repo public, even when the user just says "send it" and it looks routine, and when asked if something is safe to share or it already went out. Finds what those readers shouldn't get. Not for PRs; use pr-keeper.
 ---
 
-# Gatekeeper
+# Before it leaves
 
 Left alone, an agent sends what it was pointed at without opening it, or decides by itself what to cut and sends that. **"Send it" is a yes to what the user remembers being in there, not to what is in there.** Things collect more than anyone remembers: a recorder keeps listening after the goodbyes, a repo keeps every deleted file, a mail keeps the whole chain below it. And nothing sent can be taken back.
 
