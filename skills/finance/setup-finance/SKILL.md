@@ -14,7 +14,7 @@ each skill knows where to go. Keep everything else in the file untouched.
 
 | Skill | Section | Fields |
 |---|---|---|
-| `get-paid` | `## Invoicing` | `Provider`, `Archive` (where saved PDFs go, e.g. a Drive folder, or "current directory"; the only thing the provider cannot tell you), `Rules` (optional, per customer: project to product, where extra costs are listed, steps after sending, a yearly revenue limit; or the path of a private file that holds them) |
+| `get-paid` | `## Invoicing` | `Provider`, `Archive` (where saved PDFs go, e.g. a Drive folder, or "current directory"; the only thing the provider cannot tell you), `Rules` (optional, per customer: project to product, where extra costs are listed, steps after sending, a yearly revenue limit; or the path of a private file that holds them), `Costs script` (optional: path of the user's private script, when extra costs follow rules; see below) |
 
 | `get-paid` (take-home and tax questions) | `## Taxes` | `Regime` (e.g. liniowy 19%, skala, ryczałt <rate>), `VAT` (payer or exempt), `ZUS` (which contributions, and the monthly amounts if fixed), `Health` (how the health contribution is calculated) |
 
@@ -35,6 +35,14 @@ Tell the user which skills are listed and let them skip any. Then, for each:
    provider: skip steps 1–3 and ask for its fields directly. Record only what the user
    states, with the rates they give; never fill a rate in from memory, because they change
    every year. Skipping it is fine; the `get-paid` skill then asks when a tax question comes up.
+
+## Extra costs with rules
+
+If the user's invoice carries extra costs with limits, purchase documents or a sheet, offer to build
+their costs script. Follow [references/costs-script.md](references/costs-script.md): collect the
+rules, write the script, prove it on closed months, and seal it after the user accepts it.
+
+## What the sections look like
 
 ```markdown
 ## Invoicing

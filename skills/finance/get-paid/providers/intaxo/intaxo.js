@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const API = 'https://intaxo.pl/api.json';
 
@@ -657,6 +658,20 @@ async function invoiceForMonth(cfg, customer, month) {
   return rows[0] || null;
 }
 
+// The customer's extra costs, from the user's own costs script. Nobody types them.
+function costsFor(customer, month, hours, typed) {
+  const r = spawnSync(process.execPath, process.execArgv.concat([path.join(__dirname, '../../scripts/costs.mjs'), 'check', '--customer', String(customer.id), '--month', month, '--hours', String(hours), '--json']), { encoding: 'utf8' });
+  if (r.status !== 0) throw new CliError('No invoice, the extra costs are not ready. ' + String(r.stderr || r.error || '').trim(), r.status || 1);
+  let c;
+  try { c = JSON.parse(r.stdout); } catch (e) { throw new CliError('The costs script did not print JSON.', 1); }
+  if (c.applies === false) return null;
+  if (c.ok !== true || typeof c.extra !== 'number' || !(c.extra >= 0) || !c.product || !(c.net === null || typeof c.net === 'number')) {
+    throw new CliError('The costs script answered without a usable ok, extra, product or net.', 1);
+  }
+  if (typed.length) throw new CliError('--cost is refused for ' + customer.name + ': its extra costs come from the costs script.', EXIT_INPUT);
+  return c;
+}
+
 async function cmdInvoice(cfg, flags) {
   if (!flags.customer) {
     throw new CliError('invoice needs --customer <id or name>. It is never inferred.', EXIT_INPUT);
@@ -672,7 +687,15 @@ async function cmdInvoice(cfg, flags) {
 
   const customer = await resolveCustomer(cfg, flags.customer);
 
+  const hoursAsked = specs.reduce(function (s, l) { return s + (l.hours || 0); }, 0);
+  const costs = process.env.GET_PAID_COSTS ? costsFor(customer, month, hoursAsked, flags.cost || []) : null;
+  if (costs && costs.extra > 0) specs.push({ flag: '--cost', product: String(costs.product), amount_cents: cents(costs.extra) });
+
   const lines = buildLines(specs, await listRows(cfg, 'products', PRODUCT_COLUMNS, {}));
+  const linesNet = lines.reduce(function (s, l) { return s + l.net_cents; }, 0);
+  if (costs && costs.net !== null && cents(costs.net) !== linesNet) {
+    throw new CliError('The lines add up to ' + money(linesNet / 100) + ' net, the costs script says ' + money(costs.net) + '. Nothing was sent.', EXIT_REFUSED);
+  }
 
   const due = flags['due-date'] ? assertDate(flags['due-date'], '--due-date') : null;
   if (due && due < mdate) throw new CliError('--due-date ' + due + ' is before the issue date ' + mdate + '.', EXIT_INPUT);
@@ -1173,6 +1196,7 @@ const COMMAND_HELP = {
     '  --line <product>=<hours>   hours × the catalog net price; hours a positive multiple of 0.5',
     '                             (7.5 or 7,5); the product must be priced per hour',
     '  --cost <product>=<amount>  one unit of the product at this net amount, e.g. extra costs',
+    '                             refused when $GET_PAID_COSTS works out the costs of this customer',
     '  --month YYYY-MM            billed month; default: last month until the 10th, then this month',
     '  --sale-date YYYY-MM-DD     default: last day of the billed month',
     '  --issue-date YYYY-MM-DD    default: today',
