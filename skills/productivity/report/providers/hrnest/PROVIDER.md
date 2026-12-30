@@ -26,7 +26,7 @@ few KB, ignores itself in git). A different directory means one more login.
 | show | `show` (this month), `show 2026-09` |
 | log | `log --from 08:00 --to 16:00 [--break MIN] [--note TEXT]` |
 | note | `note --text TEXT` (today's entry; keeps the hours, the break and the old comment) |
-| request | `request [--from YYYY-MM-DD --to YYYY-MM-DD \| --month YYYY-MM] [--type TYPE]` |
+| request | `request [--from YYYY-MM-DD --to YYYY-MM-DD \| --month YYYY-MM] [--type TYPE] [--comment TEXT]` |
 | edit, delete | not supported |
 
 `log`, `note` and `request` are dry runs until `--confirm`. `show` prints no comments; use `show --json`.
@@ -49,6 +49,7 @@ few KB, ignores itself in git). A different directory means one more login.
 - A submitted request can't be withdrawn from here; the user does it in the panel.
 - Request types: `zdalna` / `PracaZdalna` ("Praca z domu"), `okazjonalna`, `urlop` /
   `wypoczynkowy`, `nazadanie` ("Urlop na żądanie"), `okolicznosciowy`, `opieka`,
-  `delegacja`. `request-remote` is an alias for `--type PracaZdalna`.
+  `delegacja`, `wychowawczy` ("Urlop wychowawczy").
+  `request-remote` is an alias for `--type PracaZdalna`.
 - Exit 4 = day closed. Exit 5 = session dead and re-login failed; check the panel is
   reachable before retrying.
