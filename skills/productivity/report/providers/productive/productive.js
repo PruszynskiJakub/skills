@@ -23,7 +23,7 @@ const PAGE = 200;
 // Exit codes, so a caller can branch without parsing prose.
 const EXIT_OK = 0;
 const EXIT_ERROR = 1;      // API or runtime failure
-const EXIT_UNRESOLVED = 2; // a name matched zero or several things
+const EXIT_INPUT = 2;      // bad input, or a name matched zero or several things
 const EXIT_CONFIG = 3;     // environment not set up
 const EXIT_REFUSED = 4;    // asked to step outside the preselected person
 
@@ -174,13 +174,18 @@ function parseArgs(argv) {
           EXIT_REFUSED
         );
       }
-      if (value === null) {
-        if (BOOLEAN_FLAGS.indexOf(key) !== -1) {
-          value = true;
-        } else {
+      if (BOOLEAN_FLAGS.indexOf(key) !== -1) {
+        // "--confirm=false" and "--confirm false" must never count as a yes.
+        if (value === null && /^(true|false)$/i.test(argv[i + 1] || '')) value = argv[++i];
+        if (value !== null && !/^(true|false)$/i.test(value)) {
+          throw new CliError('--' + key + ' takes no value (got "' + value + '").', EXIT_INPUT);
+        }
+        value = value === null || value.toLowerCase() === 'true';
+      } else {
+        if (value === null) {
           value = argv[i + 1];
           if (value === undefined || String(value).startsWith('--')) {
-            throw new CliError('--' + key + ' needs a value.', EXIT_ERROR);
+            throw new CliError('--' + key + ' needs a value.', EXIT_INPUT);
           }
           i += 1;
         }
@@ -192,12 +197,12 @@ function parseArgs(argv) {
     if (arg.startsWith('-') && arg.length > 1) {
       const short = { t: 'time', s: 'service', d: 'date', n: 'note', q: 'search', h: 'help', j: 'json' };
       const key = short[arg.slice(1)];
-      if (!key) throw new CliError('Unknown option ' + arg, EXIT_ERROR);
+      if (!key) throw new CliError('Unknown option ' + arg, EXIT_INPUT);
       if (key === 'help' || key === 'json') {
         flags[key] = true;
       } else {
         const value = argv[i + 1];
-        if (value === undefined) throw new CliError(arg + ' needs a value.', EXIT_ERROR);
+        if (value === undefined) throw new CliError(arg + ' needs a value.', EXIT_INPUT);
         flags[key] = value;
         i += 1;
       }
@@ -238,7 +243,7 @@ function humanHours(mins) {
   return (m / 60).toFixed(m % 60 === 0 ? 0 : 1) + 'h';
 }
 
-// Accepts 2h, 1h30m, 1:30, 90, 90m, 1.5h -> minutes.
+// Accepts 2h, 1h30m, 1:30, 90, 90m, 1.5h, 1,5h -> minutes; anything else -> null.
 function parseDuration(input) {
   if (input === undefined || input === null) return null;
   const raw = String(input).trim().toLowerCase();
@@ -253,17 +258,11 @@ function parseDuration(input) {
     return Math.round(n);
   }
 
-  let total = 0;
-  let matched = false;
-  const re = /(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minute|minutes)/g;
-  let hit;
-  while ((hit = re.exec(raw)) !== null) {
-    matched = true;
-    const value = Number(hit[1]);
-    total += hit[2].startsWith('h') ? value * 60 : value;
-  }
-  if (!matched) return null;
-  return Math.round(total);
+  // The whole text must be read: a skipped part would file the wrong hours.
+  match = raw.match(/^(?:(\d+(?:[.,]\d+)?)\s*(?:hours?|hrs?|h))?\s*(?:(\d+(?:[.,]\d+)?)\s*(?:minutes?|mins?|m))?$/);
+  if (!match) return null;
+  const number = function (text) { return Number((text || '0').replace(',', '.')); };
+  return Math.round(number(match[1]) * 60 + number(match[2]));
 }
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -283,7 +282,11 @@ function shiftDays(iso, days) {
 
 function assertIsoDate(value, label) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
-    throw new CliError((label || 'Date') + ' must look like YYYY-MM-DD (got "' + value + '").', EXIT_ERROR);
+    throw new CliError((label || 'Date') + ' must look like YYYY-MM-DD (got "' + value + '").', EXIT_INPUT);
+  }
+  const day = new Date(value + 'T00:00:00Z');
+  if (isNaN(day) || day.toISOString().slice(0, 10) !== String(value)) { // 30 February rolls over
+    throw new CliError((label || 'Date') + ' must be a valid calendar date (got "' + value + '").', EXIT_INPUT);
   }
   return String(value);
 }
@@ -316,7 +319,7 @@ function dateRange(flags) {
   }
   if (flags.days) {
     const n = Number(flags.days);
-    if (!Number.isFinite(n) || n < 1) throw new CliError('--days must be a positive number.', EXIT_ERROR);
+    if (!Number.isFinite(n) || n < 1) throw new CliError('--days must be a positive number.', EXIT_INPUT);
     const from = shiftDays(today(), -(n - 1));
     return { from: from, to: today(), label: 'last ' + n + ' days' };
   }
@@ -365,7 +368,7 @@ function myTimeEntriesPath(cfg, from, to, extra) {
 
 async function fetchEntry(cfg, id) {
   const body = await request(cfg, 'time_entries/' + encodeURIComponent(id) + '?include=service,task,person');
-  if (!body.data) throw new CliError('Time entry ' + id + ' not found.', EXIT_UNRESOLVED);
+  if (!body.data) throw new CliError('Time entry ' + id + ' not found.', EXIT_INPUT);
   return body;
 }
 
@@ -452,7 +455,7 @@ async function resolveService(cfg, input, opts) {
 
   if (/^\d+$/.test(raw)) {
     const body = await request(cfg, 'services/' + raw);
-    if (!body.data) throw new CliError('No service with id ' + raw + '.', EXIT_UNRESOLVED);
+    if (!body.data) throw new CliError('No service with id ' + raw + '.', EXIT_INPUT);
     return { id: body.data.id, name: nameOf(body.data) };
   }
 
@@ -470,7 +473,7 @@ async function resolveService(cfg, input, opts) {
         '"' + raw + '" matches ' + hits.length + ' services you have used:\n' +
         hits.map(function (s) { return '  ' + pad(s.id, 10) + s.name; }).join('\n') +
         '\nNarrow the name or pass a numeric id.',
-        EXIT_UNRESOLVED
+        EXIT_INPUT
       );
     }
     if (mine.length) {
@@ -478,7 +481,7 @@ async function resolveService(cfg, input, opts) {
         '"' + raw + '" matches none of the services you have logged time to:\n' +
         mine.map(function (s) { return '  ' + pad(s.id, 10) + s.name; }).join('\n') +
         '\nPass --any to search every service in the organization, or use a numeric id.',
-        EXIT_UNRESOLVED
+        EXIT_INPUT
       );
     }
   }
@@ -489,7 +492,7 @@ async function resolveService(cfg, input, opts) {
   const exact = found.data.filter(function (s) { return (nameOf(s) || '').toLowerCase() === needle; });
   const pool = exact.length ? exact : found.data;
 
-  if (!pool.length) throw new CliError('No service matches "' + raw + '".', EXIT_UNRESOLVED);
+  if (!pool.length) throw new CliError('No service matches "' + raw + '".', EXIT_INPUT);
   if (pool.length > 1) {
     const sample = pool.slice(0, 15).map(function (s) {
       const dealId = relId(s, 'deal');
@@ -500,7 +503,7 @@ async function resolveService(cfg, input, opts) {
       '"' + raw + '" matches ' + pool.length + ' services' +
       (pool.length > 15 ? ' (first 15 shown)' : '') + ':\n' + sample.join('\n') +
       '\nNarrow the name or pass a numeric id.',
-      EXIT_UNRESOLVED
+      EXIT_INPUT
     );
   }
 
@@ -528,7 +531,7 @@ async function assertServiceCovers(cfg, service, date) {
   if (!deal || budgetCovers(deal, date)) return;
   throw new CliError('Service ' + service.id + ' belongs to budget ' + deal.id + ' ' + nameOf(deal) + ' (' +
     budgetPeriod(deal) + (deal.attributes.closed_at ? ', closed' : '') + '), which does not take time for ' + date +
-    '.\nUse --budget "' + nameOf(deal) + '" --service "' + (service.name || '') + '" to find the right one.', EXIT_UNRESOLVED);
+    '.\nUse --budget "' + nameOf(deal) + '" --service "' + (service.name || '') + '" to find the right one.', EXIT_INPUT);
 }
 
 // Projects get a new budget every period, and an ended one can stay open for weeks. So the
@@ -543,16 +546,16 @@ async function resolveBudgetService(cfg, budgetInput, serviceInput, date) {
   const list = function (deals) {
     return deals.map(function (d) { return '  ' + pad(d.id, 10) + pad(nameOf(d), 44) + budgetPeriod(d); }).join('\n');
   };
-  if (!named.length) throw new CliError('No open budget matches "' + wanted + '".', EXIT_UNRESOLVED);
+  if (!named.length) throw new CliError('No open budget matches "' + wanted + '".', EXIT_INPUT);
 
   const covering = named.filter(function (d) { return budgetCovers(d, date); }).sort(function (a, b) { return String(b.attributes.date || '').localeCompare(String(a.attributes.date || '')); });
   if (!covering.length) {
     throw new CliError('No open budget "' + wanted + '" covers ' + date + '. Open ones:\n' + list(named) +
-      '\nThe next budget may not exist yet, or the one for that day is closed.', EXIT_UNRESOLVED);
+      '\nThe next budget may not exist yet, or the one for that day is closed.', EXIT_INPUT);
   }
   if (covering.some(function (d) { return nameOf(d) !== nameOf(covering[0]); })) {
     throw new CliError('"' + wanted + '" matches several budgets that cover ' + date + ':\n' + list(covering) +
-      '\nNarrow the name or pass a budget id.', EXIT_UNRESOLVED);
+      '\nNarrow the name or pass a budget id.', EXIT_INPUT);
   }
 
   const budget = covering[0];
@@ -566,7 +569,7 @@ async function resolveBudgetService(cfg, budgetInput, serviceInput, date) {
     throw new CliError('"' + serviceInput + '" matches ' + hits.length + ' services on budget ' + budget.id + ' ' +
       nameOf(budget) + ':\n' + (hits.length ? hits : services).map(function (s) {
         return '  ' + pad(s.id, 10) + nameOf(s);
-      }).join('\n'), EXIT_UNRESOLVED);
+      }).join('\n'), EXIT_INPUT);
   }
   return { id: hits[0].id, name: nameOf(hits[0]), budget_id: budget.id,
     budget_name: nameOf(budget) + ', budget ' + budget.id + ', ' + budgetPeriod(budget) };
@@ -576,18 +579,18 @@ async function resolveTask(cfg, input) {
   const raw = String(input).trim();
   if (/^\d+$/.test(raw)) {
     const body = await request(cfg, 'tasks/' + raw);
-    if (!body.data) throw new CliError('No task with id ' + raw + '.', EXIT_UNRESOLVED);
+    if (!body.data) throw new CliError('No task with id ' + raw + '.', EXIT_INPUT);
     return { id: body.data.id, name: nameOf(body.data) };
   }
   const found = await requestAll(cfg, 'tasks?filter[query]=' + encodeURIComponent(raw) + '&filter[status]=1');
-  if (!found.data.length) throw new CliError('No open task matches "' + raw + '".', EXIT_UNRESOLVED);
+  if (!found.data.length) throw new CliError('No open task matches "' + raw + '".', EXIT_INPUT);
   if (found.data.length > 1) {
     throw new CliError(
       '"' + raw + '" matches ' + found.data.length + ' open tasks' +
       (found.data.length > 15 ? ' (first 15 shown)' : '') + ':\n' +
       found.data.slice(0, 15).map(function (t) { return '  ' + pad(t.id, 10) + nameOf(t); }).join('\n') +
       '\nNarrow the name or pass a numeric id.',
-      EXIT_UNRESOLVED
+      EXIT_INPUT
     );
   }
   return { id: found.data[0].id, name: nameOf(found.data[0]) };
@@ -766,7 +769,7 @@ async function cmdServices(cfg, flags) {
 
 async function cmdTasks(cfg, flags) {
   if (!flags.project && !flags.search) {
-    throw new CliError('tasks needs --project <id> or --search <text>.', EXIT_ERROR);
+    throw new CliError('tasks needs --project <id> or --search <text>.', EXIT_INPUT);
   }
   let path = 'tasks?include=project&sort=title';
   if (!flags.all) path += '&filter[status]=1';
@@ -833,6 +836,222 @@ async function cmdTime(cfg, flags) {
   });
 }
 
+// ------------------------------------------------------------------ absences
+
+const PAY = { 1: 'paid', 2: 'unpaid' };                                          // event_type_id
+const APPROVAL = { 1: 'approved', 2: 'pending', 3: 'rejected', 5: 'canceled' };  // approval_status
+const PER_DAY = 1;      // booking_method_id: `time` holds minutes per day
+const TOTAL_HOURS = 3;  // booking_method_id: `total_time` holds minutes for the whole range
+
+function payOf(event) { return PAY[event.event_type_id] || 'pay type unknown'; }
+
+function isTimeOff(event) { return (event.attributes || {}).absence_type === 'time_off'; }
+
+function approvalOf(booking) {
+  const a = booking.attributes || {};
+  if (a.canceled) return 'canceled';
+  if (a.rejected) return 'rejected';
+  if (a.approved) return 'approved';
+  return APPROVAL[a.approval_status || a.status] || (a.approved === false ? 'pending' : 'status unavailable');
+}
+
+async function activeEvents(cfg) {
+  const found = await requestAll(cfg, 'events?filter[status]=1');
+  return found.data.filter(function (event) {
+    const a = event.attributes || {};
+    return !a.archived_at;
+  });
+}
+
+function eventSummary(event) {
+  const a = event.attributes || {};
+  return {
+    id: String(event.id),
+    name: nameOf(event),
+    absence_type: a.absence_type || null,
+    event_type_id: a.event_type_id === undefined ? null : a.event_type_id,
+    limitation_type_id: a.limitation_type_id === undefined ? null : a.limitation_type_id,
+    description: a.description || null
+  };
+}
+
+async function cmdEvents(cfg, flags) {
+  const all = await activeEvents(cfg);
+  const rows = all.map(eventSummary).filter(function (event) {
+    return flags.all || event.absence_type === 'time_off';
+  }).filter(function (event) {
+    return !flags.search || (event.name || '').toLowerCase().includes(String(flags.search).toLowerCase());
+  });
+  output(flags, { count: rows.length, events: rows }, function () {
+    if (!rows.length) {
+      console.log('No active ' + (flags.all ? 'absence' : 'time-off') + ' categories' +
+        (flags.search ? ' matching "' + flags.search + '"' : '') + '.');
+      return;
+    }
+    console.log(rows.length + ' active ' + (flags.all ? 'absence' : 'time-off') +
+      ' categor' + (rows.length === 1 ? 'y' : 'ies'));
+    rows.forEach(function (event) {
+      console.log('  ' + pad(event.id, 10) + pad(event.name || '(unnamed)', 36) + '[' + payOf(event) + '] ' + (event.description || ''));
+    });
+  });
+}
+
+function resolveEvent(events, input) {
+  const raw = String(input).trim();
+  const candidates = events.filter(isTimeOff);
+  const matches = /^\d+$/.test(raw)
+    ? candidates.filter(function (event) { return String(event.id) === raw; })
+    : candidates.filter(function (event) {
+      return (nameOf(event) || '').toLowerCase() === raw.toLowerCase();
+    });
+  if (matches.length !== 1) {
+    const list = (matches.length ? matches : candidates).map(function (event) {
+      return '  ' + pad(event.id, 10) + (nameOf(event) || '(unnamed)');
+    }).join('\n');
+    throw new CliError(
+      matches.length
+        ? 'Several active time-off categories match "' + raw + '":\n' + list + '\nUse the id.'
+        : 'No active time-off category exactly matches "' + raw + '". Active categories:\n' + list,
+      EXIT_INPUT
+    );
+  }
+  return matches[0];
+}
+
+// Everything that can be wrong with the command itself, checked before any request.
+function readAbsence(flags) {
+  const perDay = !!flags['hours-per-day'];
+  if (perDay === !!flags['total-hours']) {
+    throw new CliError('absence needs exactly one of --hours-per-day <duration> or --total-hours <duration>.', EXIT_INPUT);
+  }
+  if (!flags.event) throw new CliError('absence needs --event <exact category name or id>. Run "events" to list categories.', EXIT_INPUT);
+  if (!flags.from || !flags.to) throw new CliError('absence needs both --from and --to in YYYY-MM-DD format.', EXIT_INPUT);
+  const from = assertIsoDate(flags.from, '--from');
+  const to = assertIsoDate(flags.to, '--to');
+  if (to < from) throw new CliError('--to cannot be earlier than --from.', EXIT_INPUT);
+
+  const flag = perDay ? 'hours-per-day' : 'total-hours';
+  const minutes = parseDuration(flags[flag]);
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  const max = 1440 * (perDay ? 1 : days);
+  if (minutes === null || minutes <= 0 || minutes > max) {
+    throw new CliError('Could not use --' + flag + ' "' + flags[flag] + '". Give a duration such as 8h or 7h30m, at most ' +
+      humanMinutes(max) + (perDay ? ' per day.' : ' for these dates.'), EXIT_INPUT);
+  }
+  return { from: from, to: to, perDay: perDay, minutes: minutes, note: flags.note ? String(flags.note) : null };
+}
+
+// Time off may lie on top of remote work, but not on top of other time off. A booking
+// whose category is unknown blocks too: better a question than a second request.
+async function assertNoTimeOff(cfg, from, to) {
+  const found = await requestAll(cfg, 'bookings?filter[person_id]=' + encodeURIComponent(cfg.personId) +
+    '&filter[booking_type]=event&filter[after]=' + from + '&filter[before]=' + to + '&include=event');
+  const inc = indexIncluded(found.included);
+  const eventOf = function (booking) { return inc['events:' + relId(booking, 'event')]; };
+  const overlaps = found.data.filter(function (booking) {
+    const a = booking.attributes || {};
+    const event = eventOf(booking);
+    return ['canceled', 'rejected'].indexOf(approvalOf(booking)) === -1 &&
+      a.started_on <= to && a.ended_on >= from && (!event || isTimeOff(event));
+  });
+  if (!overlaps.length) return;
+  throw new CliError('Time off is already booked in this date range:\n' +
+    overlaps.map(function (booking) {
+      const a = booking.attributes || {};
+      return '  ' + booking.id + '  ' + a.started_on + ' .. ' + a.ended_on + '  ' +
+        (nameOf(eventOf(booking)) || 'event ' + (relId(booking, 'event') || '?'));
+    }).join('\n') + '\nReview the existing booking before requesting more.', EXIT_REFUSED);
+}
+
+// Notes may come back as rich text; compare what a person would read.
+function plainText(html) {
+  return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+// Reads a filed request back. From here on every failure must say that it was filed.
+async function readBackAbsence(cfg, id, sent) {
+  const filed = 'Time-off request ' + id + ' WAS filed, ';
+  let booking;
+  try {
+    booking = (await request(cfg, 'bookings/' + encodeURIComponent(id) + '?include=event,person')).data;
+  } catch (err) {
+    throw new CliError(filed + 'but could not be read back (' + err.message + '). Do not file it again; check it in Productive.', EXIT_ERROR);
+  }
+  const a = (booking && booking.attributes) || {};
+  const want = sent.attributes;
+  const amount = want.booking_method_id === PER_DAY ? 'time' : 'total_time';
+  const wrong = [
+    ['person', !booking || String(relId(booking, 'person')) !== sent.relationships.person.data.id],
+    ['category', !booking || String(relId(booking, 'event')) !== sent.relationships.event.data.id],
+    ['dates', a.started_on !== want.started_on || a.ended_on !== want.ended_on],
+    ['hours', Number(a.booking_method_id) !== want.booking_method_id || Number(a[amount]) !== want[amount]],
+    ['note', plainText(a.note) !== plainText(want.note)],
+    ['draft state', !!a.draft]
+  ].filter(function (check) { return check[1]; }).map(function (check) { return check[0]; });
+  if (wrong.length) {
+    throw new CliError(filed + 'but Productive stored something else for: ' + wrong.join(', ') +
+      '. Do not file it again; check it in Productive.', EXIT_ERROR);
+  }
+  return booking;
+}
+
+async function cmdAbsence(cfg, flags) {
+  const want = readAbsence(flags);
+  const event = eventSummary(resolveEvent(await activeEvents(cfg), flags.event));
+  await assertNoTimeOff(cfg, want.from, want.to);
+
+  const attributes = {
+    started_on: want.from,
+    ended_on: want.to,
+    booking_method_id: want.perDay ? PER_DAY : TOTAL_HOURS,
+    draft: false
+  };
+  attributes[want.perDay ? 'time' : 'total_time'] = want.minutes;
+  if (want.note) attributes.note = want.note;
+  const booking = {
+    type: 'bookings',
+    attributes: attributes,
+    relationships: {
+      person: { data: { type: 'people', id: String(cfg.personId) } },
+      event: { data: { type: 'events', id: event.id } }
+    }
+  };
+
+  const lines = [
+    'POST /bookings (time-off request)',
+    pad('person', 12) + cfg.personId + '  <- forced from PRODUCTIVE_PERSON_ID',
+    pad('event', 12) + event.id + '  ' + (event.name || '(unnamed)') + ' [' + payOf(event) + ']',
+    pad('date', 12) + want.from + ' .. ' + want.to,
+    pad(want.perDay ? 'hours/day' : 'total hours', 12) + want.minutes + ' min (' + humanMinutes(want.minutes) + ')'
+  ];
+  if (event.description) lines.push(pad('category', 12) + event.description);
+  if (want.note) lines.push(pad('note', 12) + want.note);
+
+  const json = {
+    action: 'request_absence', person_id: cfg.personId, event: event, from: want.from, to: want.to,
+    booking_method_id: attributes.booking_method_id,
+    minutes_per_day: want.perDay ? want.minutes : null,
+    total_minutes: want.perDay ? null : want.minutes,
+    note: want.note
+  };
+
+  await runMutation(cfg, flags, { lines: lines, json: json }, async function () {
+    const created = await request(cfg, 'bookings', { method: 'POST', body: { data: booking } });
+    const id = created.data && created.data.id;
+    if (!id) {
+      throw new CliError('Productive accepted the time-off request but returned no id. ' +
+        'Do not file it again; check it in Productive.', EXIT_ERROR);
+    }
+    const status = approvalOf(await readBackAbsence(cfg, id, booking));
+    return {
+      json: Object.assign({}, json, { id: String(id), status: status }),
+      text: 'Created and verified time-off request ' + id + ' (' + (event.name || event.id) + ', ' + want.from + ' .. ' + want.to +
+        ', ' + humanMinutes(want.minutes) + (want.perDay ? '/day' : ' total') + ', ' + status + ').'
+    };
+  });
+}
+
 // Shared tail for every mutation: print the plan, stop unless --confirm.
 async function runMutation(cfg, flags, plan, apply) {
   if (!flags.confirm) {
@@ -850,12 +1069,12 @@ async function runMutation(cfg, flags, plan, apply) {
 }
 
 async function cmdLog(cfg, flags) {
-  if (!flags.service) throw new CliError('log needs --service <id or name>.', EXIT_ERROR);
-  if (!flags.time) throw new CliError('log needs --time (e.g. 2h, 1h30m, 1:30, 90).', EXIT_ERROR);
+  if (!flags.service) throw new CliError('log needs --service <id or name>.', EXIT_INPUT);
+  if (!flags.time) throw new CliError('log needs --time (e.g. 2h, 1h30m, 1:30, 90).', EXIT_INPUT);
 
   const minutes = parseDuration(flags.time);
   if (minutes === null || minutes <= 0) {
-    throw new CliError('Could not read "' + flags.time + '" as a duration. Try 2h, 1h30m, 1:30 or 90.', EXIT_ERROR);
+    throw new CliError('Could not read "' + flags.time + '" as a duration. Try 2h, 1h30m, 1:30 or 90.', EXIT_INPUT);
   }
   const date = flags.date ? assertIsoDate(flags.date, '--date') : today();
   const service = flags.budget
@@ -911,13 +1130,13 @@ async function cmdLog(cfg, flags) {
 
 async function cmdEdit(cfg, flags, positional) {
   const id = positional[0];
-  if (!id) throw new CliError('edit needs a time entry id: productive edit <id> --time 3h', EXIT_ERROR);
+  if (!id) throw new CliError('edit needs a time entry id: productive edit <id> --time 3h', EXIT_INPUT);
   const adding = flags['append-note'];
   if (!flags.time && flags.note === undefined && !adding && !flags.date && !flags.service) {
-    throw new CliError('edit needs at least one of --time, --note, --append-note, --date, --service.', EXIT_ERROR);
+    throw new CliError('edit needs at least one of --time, --note, --append-note, --date, --service.', EXIT_INPUT);
   }
   if (adding && flags.note !== undefined) {
-    throw new CliError('Use --note to replace the note or --append-note to add to it, not both.', EXIT_ERROR);
+    throw new CliError('Use --note to replace the note or --append-note to add to it, not both.', EXIT_INPUT);
   }
 
   const body = await fetchEntry(cfg, id);
@@ -932,7 +1151,7 @@ async function cmdEdit(cfg, flags, positional) {
   if (flags.time) {
     const minutes = parseDuration(flags.time);
     if (minutes === null || minutes <= 0) {
-      throw new CliError('Could not read "' + flags.time + '" as a duration.', EXIT_ERROR);
+      throw new CliError('Could not read "' + flags.time + '" as a duration.', EXIT_INPUT);
     }
     attributes.time = minutes;
     changes.minutes = { from: Number(before.time) || 0, to: minutes };
@@ -945,7 +1164,7 @@ async function cmdEdit(cfg, flags, positional) {
     lines.push(pad('date', 9) + before.date + '  ->  ' + d);
   }
   if (adding && String(before.note || '').includes(adding)) {
-    throw new CliError('Entry ' + id + ' already has that note.', EXIT_ERROR);
+    throw new CliError('Entry ' + id + ' already has that note.', EXIT_INPUT);
   }
   const note = adding ? (before.note ? before.note + '; ' + adding : adding) : flags.note;
   if (note !== undefined) {
@@ -977,7 +1196,7 @@ async function cmdEdit(cfg, flags, positional) {
 
 async function cmdDelete(cfg, flags, positional) {
   const id = positional[0];
-  if (!id) throw new CliError('delete needs a time entry id: productive delete <id>', EXIT_ERROR);
+  if (!id) throw new CliError('delete needs a time entry id: productive delete <id>', EXIT_INPUT);
 
   const body = await fetchEntry(cfg, id);
   const entry = body.data;
@@ -1029,6 +1248,7 @@ const HELP = [
   '  projects                   active projects; --search <text>, --all',
   '  services                   services you log to; --budget <id>, --project <id>, --search',
   '  tasks --project <id>       open tasks; --search <text>, --all',
+  '  events                     active time-off categories; --search <text>, --all',
   '  time                       your time entries; --date, --from/--to, --yesterday,',
   '                             --week, --month, --days <n>  (default: today)',
   '',
@@ -1038,6 +1258,7 @@ const HELP = [
   '  edit <entry-id> [--time <2h>] [--date ...] [--note "..."] [--service <id|name>]',
   '                             --append-note "..." adds to the note instead of replacing it',
   '  delete <entry-id>',
+  '  absence --event <name|id> --from YYYY-MM-DD --to YYYY-MM-DD (--hours-per-day 8h | --total-hours 40h) [--note ...]',
   '',
   'Options',
   '  --confirm                  actually perform a write (without it nothing is sent)',
@@ -1048,9 +1269,9 @@ const HELP = [
   'Environment (required, never read from disk)',
   '  PRODUCTIVE_TOKEN  PRODUCTIVE_ORG_ID  PRODUCTIVE_PERSON_ID',
   '',
-  'Durations: 2h, 1h30m, 1:30, 90 (bare numbers are minutes)',
+  'Durations: 2h, 1h30m, 1.5h, 1:30, 90 (bare numbers are minutes)',
   '',
-  'Exit codes: 0 ok, 1 error, 2 unresolved name, 3 missing config, 4 refused',
+  'Exit codes: 0 ok, 1 error, 2 bad input or unresolved name, 3 missing config, 4 refused',
   '',
   'This CLI is permanently scoped to PRODUCTIVE_PERSON_ID. It cannot list or touch',
   'anybody else, and --person is refused rather than ignored.'
@@ -1065,9 +1286,11 @@ const COMMANDS = {
   projects: function (cfg, flags) { return cmdProjects(cfg, flags); },
   services: function (cfg, flags) { return cmdServices(cfg, flags); },
   tasks: function (cfg, flags) { return cmdTasks(cfg, flags); },
+  events: function (cfg, flags) { return cmdEvents(cfg, flags); },
   time: function (cfg, flags) { return cmdTime(cfg, flags); },
   entries: function (cfg, flags) { return cmdTime(cfg, flags); },
   log: function (cfg, flags) { return cmdLog(cfg, flags); },
+  absence: function (cfg, flags) { return cmdAbsence(cfg, flags); },
   edit: function (cfg, flags, positional) { return cmdEdit(cfg, flags, positional); },
   delete: function (cfg, flags, positional) { return cmdDelete(cfg, flags, positional); }
 };
@@ -1089,7 +1312,7 @@ async function main() {
   if (!handler) {
     throw new CliError(
       'Unknown command "' + command + '". Known: ' + Object.keys(COMMANDS).join(', ') + '.',
-      EXIT_ERROR
+      EXIT_INPUT
     );
   }
 
