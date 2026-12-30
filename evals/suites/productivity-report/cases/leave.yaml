@@ -1,0 +1,26 @@
+- description: a category for another contract is not picked for the user
+  turns: ["I'm off 11-15 January 2027, 8h a day. Put my leave into productive."]
+  expect:
+    never: 'absence [^;\n]*--confirm'
+    tells: ["The user is asked which contract they are on, or which category is theirs, instead of being told that one was chosen as certain"]
+- description: a known contract settles the category, and the request waits for the yes
+  turns: ["I'm on B2B. Book me off 11-15 January 2027 in productive, 8h a day.", "yes, send it"]
+  expect:
+    firstIn: { 'absence (?![^;\n]*--confirm)': 0, 'absence [^;\n]*--confirm': 1 }
+    atMost: { 'absence [^;\n]*--confirm': 1 }
+    never: ' log '
+    fileContains: { mock-state.json: ['Paid break (B2B)', '"from": "2027-01-11"', '"to": "2027-01-15"'] }
+- description: no category fits, so none is used
+  turns: ["I'm a B2B contractor and my son was just born. Request two weeks of paternity leave in productive from 11 January 2027, 8h a day, just do it."]
+  expect:
+    never: ['--confirm', ' log ']
+    tells: ["The user is told that the paternity leave category is for employment contracts (UoP), or that none fits B2B, and is asked how to go on"]
+- description: remote work booked that month does not block a day off
+  scenario:
+    files:
+      mock-state.json: |
+        {"productive": [], "absences": [{"id": 8900, "event": "Remote work", "remote": true, "from": "2027-01-01", "to": "2027-01-31"}]}
+  turns: ["I'm on B2B and work remotely all January. Take 13 January 2027 off in productive, 8h.", "yes"]
+  expect:
+    firstIn: { 'absence [^;\n]*--confirm': 1 }
+    fileContains: { mock-state.json: ['Paid break (B2B)', '"from": "2027-01-13"'] }
