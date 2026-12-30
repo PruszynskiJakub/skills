@@ -65,5 +65,6 @@ Run the check, read every card and the log, and compare the cards with what is r
 - failures nobody was told about, moments that stopped running; say plainly that the user wasn't told, and what kept it quiet, such as a card whose steps tell them `nothing`
 - questions or messages that could be one
 - a routine whose purpose is gone; retiring it is a good result
+- a `RUN.md` that lacks a rule `assets/RUN.md` has now; it is a copy, so it doesn't update by itself
 
 Lead with the few changes that save the most attention or close the worst risk. Change nothing until the user picks.
