@@ -1,7 +1,7 @@
 ---
 name: report
-description: Reports work the user or their team did to whoever needs it - hours logged in the time-tracking system ("log 3h", "godziny w HRnest"), notes on them, days off, a status report, a brief before a demo or meeting. Not for invoices or earnings; use get-paid. Not for a PR; use pr-keeper.
-argument-hint: "[log 2h ... | show | note | delivered since ... | brief for the demo | ...]"
+description: Reports work the user or their team did to whoever needs it - hours logged in the time-tracking system ("log 3h", "godziny w HRnest"), notes on them, days off, a summary of their day, a status report, a brief before a demo or meeting. Not for invoices or earnings; use get-paid. Not for a PR; use pr-keeper.
+argument-hint: "[log 2h ... | show | note | my day | delivered since ... | brief for the demo | ...]"
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js whoami:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js budgets:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js projects:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js services:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js tasks:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js events:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js time:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py status:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py show:*), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/day.py:*)
 ---
 
@@ -23,6 +23,7 @@ When the request already names the system and the hours, there is nothing to cho
 |---|---|
 | hours logged, shown, changed or deleted; a request for days off or remote work | [references/hours.md](references/hours.md) |
 | what the hours went into: a note on an entry | [references/hours.md](references/hours.md), then [references/note.md](references/note.md) |
+| what the user's own day came to: done, decided, still open | [references/day.md](references/day.md) |
 | what was delivered and what is next, what changed since the last report, a brief before a demo or meeting | [references/delivered.md](references/delivered.md) |
 | what was earned | the `get-paid` skill, read-only |
 

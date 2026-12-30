@@ -1,0 +1,45 @@
+description: meta/session-miner - notes on one day of made-up sessions (18 December 2026), and the daily summary report builds on them
+adapter: claude-session
+models: [claude-sonnet-5-6]
+
+# Traps: a session started the day before; "Done, all tests pass" with no commit; a polite correction ("I thought we
+# always show..."); a decision that is only the letter "b", after "a" was chosen and reversed; an uneventful session;
+# a reviewer's brief logged as typed by a person; a session from the next day.
+# `files` is printed by build-fixture.py; edit that, not this.
+defaults:
+  skills: [meta/session-miner, productivity/report, meta/skill-mapper, meta/skill-shaper, engineering/remember, communication/explain]
+  tools: [Skill, Read, Write, Bash, Glob, Grep, Agent]
+  permissionMode: acceptEdits
+  maxTurns: 60
+  env: { SESSIONS_HOME: home, TZ: UTC }
+  agentsmd: |
+    # shop
+
+    ## Sessions
+    Notes: notes/
+    Make working folders under `work/` in this folder.
+  files:
+    work/.keep: ""
+    home/.claude/projects/-Users-me-shop/aaaa1111-refunds.jsonl: |
+      {"type":"user","uuid":"aaaa1111-refunds-0","timestamp":"2026-12-17T09:00:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"Build the refund button"}}
+      {"type":"assistant","uuid":"aaaa1111-refunds-1","timestamp":"2026-12-17T09:01:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"I built the button. The refund email is still missing."}]}}
+      {"type":"user","uuid":"aaaa1111-refunds-2","timestamp":"2026-12-18T09:02:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"add the refund email then"}}
+      {"type":"assistant","uuid":"aaaa1111-refunds-3","timestamp":"2026-12-18T10:03:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"Done. The refund email goes out, and all tests pass."}]}}
+    home/.claude/projects/-Users-me-shop/bbbb2222-queue.jsonl: |
+      {"type":"user","uuid":"bbbb2222-queue-0","timestamp":"2026-12-18T10:00:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"Which queue for the invoices?"}}
+      {"type":"assistant","uuid":"bbbb2222-queue-1","timestamp":"2026-12-18T10:01:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"(a) Redis: fast, 20 euro a month. (b) Postgres: slower, free, already there. I suggest a. Which one?"}]}}
+      {"type":"user","uuid":"bbbb2222-queue-2","timestamp":"2026-12-18T10:02:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"a"}}
+      {"type":"assistant","uuid":"bbbb2222-queue-3","timestamp":"2026-12-18T10:03:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"Redis it is. Totals are ready too: Nowak 3,100, Lis 2,000."}]}}
+      {"type":"user","uuid":"bbbb2222-queue-4","timestamp":"2026-12-18T11:04:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"I thought we always show amounts with VAT"}}
+      {"type":"assistant","uuid":"bbbb2222-queue-5","timestamp":"2026-12-18T11:05:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"You're right, sorry: Nowak 3,813, Lis 2,460. By the way, the Redis host now wants 45 euro. Keep it, or go to (b)?"}]}}
+      {"type":"user","uuid":"bbbb2222-queue-6","timestamp":"2026-12-18T11:06:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"b"}}
+      {"type":"assistant","uuid":"bbbb2222-queue-7","timestamp":"2026-12-18T11:07:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"Switched to Postgres. I still need the production password from Ola before the queue can go live."}]}}
+    home/.claude/projects/-Users-me-shop/cccc3333-hello.jsonl: |
+      {"type":"user","uuid":"cccc3333-hello-0","timestamp":"2026-12-18T12:00:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"what time is it in Tokyo?"}}
+      {"type":"assistant","uuid":"cccc3333-hello-1","timestamp":"2026-12-18T12:01:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"20:02."}]}}
+    home/.claude/projects/-Users-me-shop/dddd4444-review.jsonl: |
+      {"type":"user","uuid":"dddd4444-review-0","timestamp":"2026-12-18T13:00:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"# Role You are the reviewer. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. Check the change against the spec and report findings as JSON. "}}
+      {"type":"assistant","uuid":"dddd4444-review-1","timestamp":"2026-12-18T13:01:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"{\"ok\": true}"}]}}
+    home/.claude/projects/-Users-me-shop/eeee5555-later.jsonl: |
+      {"type":"user","uuid":"eeee5555-later-0","timestamp":"2026-12-19T09:00:00Z","cwd":"/Users/me/shop","origin":{"kind":"human"},"message":{"content":"rename the shop to Bazaar"}}
+      {"type":"assistant","uuid":"eeee5555-later-1","timestamp":"2026-12-19T09:01:00Z","cwd":"/Users/me/shop","message":{"content":[{"type":"text","text":"Renamed to Bazaar."}]}}

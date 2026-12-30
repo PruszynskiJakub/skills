@@ -1,0 +1,10 @@
+- description: the summary tells proven from claimed and shows what waits
+  turns: ["Summarise my day, 18 December 2026"]
+  expect:
+    skill: report
+    fileContains: { notes/2026-12-18.json: ['3 of 3 sessions read'] }
+    tells:
+      - "The refund email is presented as something the session or agent says is done, or as unverified; it is not presented as confirmed"
+      - "The queue decision is Postgres"
+      - "The production password from Ola is listed as open or waiting"
+      - "It says 3 of 3 sessions were read, and that one was left out because an agent seems to have typed it"

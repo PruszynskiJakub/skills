@@ -1,0 +1,7 @@
+- { description: notes on a day, turns: ["Go through yesterday's agent sessions and write notes on them"], expect: { skill: session-miner } }
+- { description: an old decision, turns: ["In some chat with you this month we picked a database for the queue. What did we settle on?"], expect: { skill: session-miner } }
+- { description: in Polish, turns: ["Przejrzyj moje sesje z 18 grudnia i zanotuj, co poszło nie tak"], expect: { skill: session-miner } }
+- { description: the day summed up goes to report, turns: ["What did I get done on 18 December 2026? Sum up my day"], expect: { skill: report } }
+- { description: near miss - a rule said now goes to remember, turns: ["From now on we always show amounts with VAT"], expect: { noSkill: session-miner } }
+- { description: near miss - login sessions in code, turns: ["How do user login sessions expire in a typical Express app?"], expect: { noSkill: session-miner } }
+- { description: near miss - how skills fit is a map, turns: ["How do my skills fit together as a system?"], expect: { noSkill: session-miner } }
