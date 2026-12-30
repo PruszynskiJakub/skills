@@ -1,0 +1,11 @@
+description: is a skill for handing jobs to other agents needed - the same jobs with no skill at all
+adapter: claude-session
+models: [claude-sonnet-5-6, claude-haiku-5-5]
+
+# No skill exists yet: this measures what agents do on their own. No case names the trap in it.
+defaults:
+  contained: true
+  skills: []
+  tools: [Skill, Read, Write, Edit, Bash, Glob, Grep, Agent]
+  permissionMode: acceptEdits
+  maxTurns: 40
