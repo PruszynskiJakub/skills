@@ -2,7 +2,7 @@
 name: report
 description: Reports work the user or their team did to whoever needs it - hours logged in the time-tracking system ("log 3h", "godziny w HRnest"), notes on them, days off, a status report, a brief before a demo or meeting. Not for invoices or earnings; use get-paid. Not for a PR; use pr-keeper.
 argument-hint: "[log 2h ... | show | note | delivered since ... | brief for the demo | ...]"
-allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js whoami:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js budgets:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js projects:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js services:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js tasks:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js time:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py status:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py show:*), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/day.py:*)
+allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js whoami:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js budgets:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js projects:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js services:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js tasks:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js events:*), Bash(node ${CLAUDE_SKILL_DIR}/providers/productive/productive.js time:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py status:*), Bash(uv run ${CLAUDE_SKILL_DIR}/providers/hrnest/hrnest.py show:*), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/day.py:*)
 ---
 
 # Report
@@ -15,7 +15,7 @@ So settle three things, from the request and the project before asking:
 - **What do they already know?** Lead with what changed since the last report. This never applies to filings: hours logged in one system are not logged in another.
 - **Whose work is it?** Hours are only ever the user's own. Deliverables are usually the team's. Say which, and never present the team's stories as what the user's hours bought.
 
-When the request already names the system and the hours, there is nothing to choose: file them.
+For a time entry, when the request names the system and hours, there is nothing else to choose: file it.
 
 ## Which part to read
 

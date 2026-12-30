@@ -285,6 +285,15 @@ function assertIsoDate(value, label) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
     throw new CliError((label || 'Date') + ' must look like YYYY-MM-DD (got "' + value + '").', EXIT_ERROR);
   }
+  const parts = String(value).split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > monthDays[month - 1]) {
+    throw new CliError((label || 'Date') + ' must be a valid calendar date (got "' + value + '").', EXIT_ERROR);
+  }
   return String(value);
 }
 
@@ -833,6 +842,175 @@ async function cmdTime(cfg, flags) {
   });
 }
 
+// ------------------------------------------------------------------ absences
+
+async function activeEvents(cfg) {
+  const found = await requestAll(cfg, 'events?filter[status]=1');
+  return found.data.filter(function (event) {
+    const a = event.attributes || {};
+    return !a.archived_at;
+  });
+}
+
+function eventSummary(event) {
+  const a = event.attributes || {};
+  return {
+    id: String(event.id),
+    name: nameOf(event),
+    absence_type: a.absence_type || null,
+    event_type_id: a.event_type_id === undefined ? null : a.event_type_id,
+    limitation_type_id: a.limitation_type_id === undefined ? null : a.limitation_type_id,
+    description: a.description || null
+  };
+}
+
+async function cmdEvents(cfg, flags) {
+  const all = await activeEvents(cfg);
+  const rows = all.map(eventSummary).filter(function (event) {
+    return flags.all || event.absence_type === 'time_off';
+  }).filter(function (event) {
+    return !flags.search || (event.name || '').toLowerCase().includes(String(flags.search).toLowerCase());
+  });
+  output(flags, { count: rows.length, events: rows }, function () {
+    if (!rows.length) {
+      console.log('No active ' + (flags.all ? 'absence' : 'time-off') + ' categories' +
+        (flags.search ? ' matching "' + flags.search + '"' : '') + '.');
+      return;
+    }
+    console.log(rows.length + ' active ' + (flags.all ? 'absence' : 'time-off') +
+      ' categor' + (rows.length === 1 ? 'y' : 'ies'));
+    rows.forEach(function (event) {
+      const pay = event.event_type_id === 1 ? 'paid' : event.event_type_id === 2 ? 'unpaid' : 'pay type unknown';
+      console.log('  ' + pad(event.id, 10) + pad(event.name || '(unnamed)', 36) + '[' + pay + '] ' +
+        (event.description ? event.description : ''));
+    });
+  });
+}
+
+function resolveEvent(events, input) {
+  const raw = String(input).trim();
+  const candidates = events.filter(function (event) {
+    return (event.attributes || {}).absence_type === 'time_off';
+  });
+  const matches = /^\d+$/.test(raw)
+    ? candidates.filter(function (event) { return String(event.id) === raw; })
+    : candidates.filter(function (event) {
+      return (nameOf(event) || '').toLowerCase() === raw.toLowerCase();
+    });
+  if (matches.length !== 1) {
+    const list = candidates.map(function (event) {
+      return '  ' + pad(event.id, 10) + (nameOf(event) || '(unnamed)');
+    }).join('\n');
+    throw new CliError(
+      matches.length
+        ? 'Several active time-off categories match "' + raw + '":\n' + list + '\nUse an exact category name or id.'
+        : 'No active time-off category exactly matches "' + raw + '". Active categories:\n' + list,
+      EXIT_UNRESOLVED
+    );
+  }
+  return matches[0];
+}
+
+function activeAbsenceBooking(booking) {
+  const a = booking.attributes || {};
+  const status = Number(a.approval_status || a.status || 0);
+  return !a.canceled && !a.rejected && status !== 3 && status !== 5;
+}
+
+async function cmdAbsence(cfg, flags) {
+  if (!flags.event) throw new CliError('absence needs --event <exact category name or id>. Run "events" to list categories.', EXIT_ERROR);
+  if (!flags.from || !flags.to) throw new CliError('absence needs both --from and --to in YYYY-MM-DD format.', EXIT_ERROR);
+  if (!flags['hours-per-day']) throw new CliError('absence needs --hours-per-day (for example 8h).', EXIT_ERROR);
+  const from = assertIsoDate(flags.from, '--from');
+  const to = assertIsoDate(flags.to, '--to');
+  if (to < from) throw new CliError('--to cannot be earlier than --from.', EXIT_ERROR);
+  const minutes = parseDuration(flags['hours-per-day']);
+  if (minutes === null || minutes <= 0 || minutes > 1440) {
+    throw new CliError('--hours-per-day must be a positive duration no greater than 24h.', EXIT_ERROR);
+  }
+
+  const event = resolveEvent(await activeEvents(cfg), flags.event);
+  const bookingPath = 'bookings?filter[person_id]=' + encodeURIComponent(cfg.personId) +
+    '&filter[booking_type]=event&filter[after]=' + from + '&filter[before]=' + to +
+    '&include=event';
+  const existing = await requestAll(cfg, bookingPath);
+  const overlaps = existing.data.filter(function (booking) {
+    const a = booking.attributes || {};
+    return activeAbsenceBooking(booking) && a.started_on <= to && a.ended_on >= from;
+  });
+  if (overlaps.length) {
+    throw new CliError('An active absence booking already overlaps this date range:\n' +
+      overlaps.map(function (booking) {
+        const a = booking.attributes || {};
+        const eventId = relId(booking, 'event');
+        const event = eventId && (existing.included || []).find(function (item) {
+          return item.type === 'events' && String(item.id) === String(eventId);
+        });
+        return '  ' + booking.id + '  ' + a.started_on + ' .. ' + a.ended_on + '  ' +
+          (event ? nameOf(event) : 'event ' + (eventId || '?'));
+      }).join('\n') + '\nReview the existing booking before requesting another absence.', EXIT_REFUSED);
+  }
+
+  const note = flags.note ? String(flags.note) : null;
+  const attributes = {
+    started_on: from,
+    ended_on: to,
+    time: minutes,
+    booking_method_id: 1,
+    draft: false
+  };
+  if (note) attributes.note = note;
+  const payload = {
+    data: {
+      type: 'bookings',
+      attributes: attributes,
+      relationships: {
+        person: { data: { type: 'people', id: String(cfg.personId) } },
+        event: { data: { type: 'events', id: String(event.id) } }
+      }
+    }
+  };
+  const summary = eventSummary(event);
+  const pay = summary.event_type_id === 1 ? 'paid' : summary.event_type_id === 2 ? 'unpaid' : 'pay type unknown';
+  const lines = [
+    'POST /bookings (time-off request)',
+    pad('person', 12) + cfg.personId + '  <- forced from PRODUCTIVE_PERSON_ID',
+    pad('event', 12) + summary.id + '  ' + (summary.name || '(unnamed)') + ' [' + pay + ']',
+    pad('date', 12) + from + ' .. ' + to,
+    pad('hours/day', 12) + minutes + ' min (' + humanMinutes(minutes) + ')'
+  ];
+  if (summary.description) lines.push(pad('category', 12) + summary.description);
+  if (note) lines.push(pad('note', 12) + note);
+
+  await runMutation(cfg, flags, {
+    lines: lines,
+    json: { action: 'request_absence', person_id: cfg.personId, event: summary,
+      from: from, to: to, minutes_per_day: minutes, note: note }
+  }, async function () {
+    const created = await request(cfg, 'bookings', { method: 'POST', body: payload });
+    const id = created.data && created.data.id;
+    if (!id) throw new CliError('Productive did not return the created absence booking id.', EXIT_ERROR);
+    const verified = await request(cfg, 'bookings/' + encodeURIComponent(id) + '?include=event,person');
+    const booking = verified.data;
+    if (!booking || String(booking.id) !== String(id) ||
+        String(relId(booking, 'person')) !== String(cfg.personId) ||
+        String(relId(booking, 'event')) !== String(event.id) ||
+        booking.attributes.started_on !== from || booking.attributes.ended_on !== to) {
+      throw new CliError('Created booking ' + id + ' could not be verified against the requested person, event and dates.', EXIT_ERROR);
+    }
+    const a = booking.attributes || {};
+    const status = Number(a.approval_status || a.status || 0);
+    const statusName = status === 1 ? 'approved' : status === 2 ? 'pending' :
+      status === 3 ? 'rejected' : status === 5 ? 'canceled' : 'status unavailable';
+    return {
+      json: { action: 'request_absence', id: String(id), event: summary, from: from, to: to,
+        minutes_per_day: minutes, note: note, approval_status: status || null, status: statusName },
+      text: 'Created and verified time-off request ' + id + ' (' + (summary.name || summary.id) +
+        ', ' + from + ' .. ' + to + ', ' + statusName + ').'
+    };
+  });
+}
+
 // Shared tail for every mutation: print the plan, stop unless --confirm.
 async function runMutation(cfg, flags, plan, apply) {
   if (!flags.confirm) {
@@ -1029,6 +1207,7 @@ const HELP = [
   '  projects                   active projects; --search <text>, --all',
   '  services                   services you log to; --budget <id>, --project <id>, --search',
   '  tasks --project <id>       open tasks; --search <text>, --all',
+  '  events                     active time-off categories; --search <text>, --all',
   '  time                       your time entries; --date, --from/--to, --yesterday,',
   '                             --week, --month, --days <n>  (default: today)',
   '',
@@ -1038,6 +1217,7 @@ const HELP = [
   '  edit <entry-id> [--time <2h>] [--date ...] [--note "..."] [--service <id|name>]',
   '                             --append-note "..." adds to the note instead of replacing it',
   '  delete <entry-id>',
+  '  absence --event <name|id> --from YYYY-MM-DD --to YYYY-MM-DD --hours-per-day 8h [--note ...]',
   '',
   'Options',
   '  --confirm                  actually perform a write (without it nothing is sent)',
@@ -1065,9 +1245,11 @@ const COMMANDS = {
   projects: function (cfg, flags) { return cmdProjects(cfg, flags); },
   services: function (cfg, flags) { return cmdServices(cfg, flags); },
   tasks: function (cfg, flags) { return cmdTasks(cfg, flags); },
+  events: function (cfg, flags) { return cmdEvents(cfg, flags); },
   time: function (cfg, flags) { return cmdTime(cfg, flags); },
   entries: function (cfg, flags) { return cmdTime(cfg, flags); },
   log: function (cfg, flags) { return cmdLog(cfg, flags); },
+  absence: function (cfg, flags) { return cmdAbsence(cfg, flags); },
   edit: function (cfg, flags, positional) { return cmdEdit(cfg, flags, positional); },
   delete: function (cfg, flags, positional) { return cmdDelete(cfg, flags, positional); }
 };

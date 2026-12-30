@@ -34,10 +34,13 @@ Every provider maps these operations to commands, or states in `PROVIDER.md` tha
 | note (add to an entry, keeping its hours and old note) | only where the system allows it |
 | edit, delete | only where the system allows it |
 | catalog lookup (projects, services, budgets, request types) | only where logging needs a target |
+| request days off or remote work | only where the provider exposes a request operation; use its exact category and dry run |
 
 Exit codes: `0` ok · `1` API or network failure · `2` bad input, or a name matched zero or several things · `3` missing credentials · `4` refused by the system's own rule (another person's data, a closed day).
 
 On 2, show the candidates and ask; do not retry with a guess. On 4, tell the user what the rule is and who can lift it; do not look for a way around it.
+
+In Productive, absence requests are event bookings, not time entries. Use `events` to inspect the organization's active categories and `absence` to preview a request; never use `log` to represent time off.
 
 ## Adding a provider
 

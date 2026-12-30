@@ -22,13 +22,15 @@ tool is scoped to them alone.
 | budgets | `budgets` (open only), `--mine`, `--search <text>`, `--all` to include closed |
 | services | `services` (the ones this person logged to), `--budget <id>` |
 | tasks | `tasks --project <id>` or `tasks --search <text>` |
+| absence categories | `events [--search <text>] [--all]` (active time-off categories; `--all` also includes remote work) |
 | show | `time` (today), `--week`, `--month`, `--yesterday`, `--date YYYY-MM-DD`, `--from A --to B`, `--days N` |
 | log | `log --budget <name> --service <name> --time 2h [--date YYYY-MM-DD] [--note TEXT]` |
+| request time off | `absence --event <exact name or id> --from YYYY-MM-DD --to YYYY-MM-DD --hours-per-day 8h [--note TEXT]` |
 | note | `edit <id> --append-note TEXT` (keeps the old note; plain `--note` replaces it) |
 | edit | `edit <id>` with any of `--time --date --note --service` |
 | delete | `delete <id>` |
 
-All writes are dry runs until `--confirm`. `delete` names the entry it destroys.
+All writes are dry runs until `--confirm`. `delete` names the entry it destroys. An absence request uses the `/bookings` API and is verified after creation; the request may be pending approval or approved automatically, depending on the category's workflow. Omit `--note` to submit with no note.
 
 ## Quirks
 
@@ -43,3 +45,5 @@ All writes are dry runs until `--confirm`. `delete` names the entry it destroys.
   someone has to open that budget; don't log to a neighbouring one. `422 ... outside budget
   date range` means a stale id was used.
 - `edit` and `delete` refuse entries that are not this person's (exit 4).
+- Absence categories are organization-defined Productive Events. `events` lists active time-off categories; `--all` also shows remote work. `absence` only accepts an exact active time-off category name or ID, never remote work. If none or several match, choose from the displayed candidates rather than guessing or creating a category.
+- `absence` requires a date range, an exact category, and hours per day; it has no hours-per-day default. It refuses overlapping active absence bookings and reports them; review the existing booking instead of submitting a duplicate.
