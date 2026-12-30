@@ -8,6 +8,7 @@
     "lookup": {"name":"No guessing","asks":"Did you look it up?","essence":"An answer from memory and an answer from the source look exactly the same on the page. The reader can't tell them apart, but you can, so the difference is yours to carry. Go to the place that decides the question, bring back what it says rather than what you expected it to say, and let the reader see where you've been. Where you couldn't look, an honest gap is worth more than a likely answer, because people build on whatever you hand them.","not":"Trust. Looking it up makes an answer current; nobody has tried to break it yet."},
     "trust": {"name":"Trust","asks":"Can I believe it?","essence":"Whoever made a thing is the worst judge of whether it works, because they see what they meant. Belief has to come from someone who tried to break it and couldn't, and it covers only what they tried, on the version they tried it on. A small claim that holds is worth more than a large one nobody tested, so say what wasn't checked as plainly as what was.","not":"Agree. That sets the bar before the work; this checks against it afterwards."},
     "delegate": {"name":"Delegate","asks":"Can I walk away?","essence":"Freedom comes from limits, not from supervision. Someone can walk away only when the worst that could happen is something they can live with, and a promise to be careful is not a limit. Close off what can't be undone, then leave everything inside open: an agent that must ask about every step hasn't been given the work, only the typing.","not":"Trust. That is about the result; this is about what can happen on the way."},
+    "private": {"name":"Keep it private","asks":"Who will see this?","essence":"A yes to sending something covers what the user remembers being in it, not what is in it. Things collect more than anyone remembers, and nothing sent can be taken back, so somebody has to open what leaves and read it as the person who will get it. The same line can be harmless to a colleague and harmful to a client: the reader decides what is private, not the text. What to do about a finding belongs to the user, so hold it and show it; a quiet cut hides the very thing they needed to know.","not":"Delegate. That limits what an agent may do alone; this holds even when the user is there saying \"send it\"."},
     "remember": {"name":"Remember","asks":"Will I have to say it again?","essence":"A correction that stays in the conversation will be needed again. What is worth keeping is what the next one along couldn't work out from the thing itself: the reason, the road not taken, the taste. Put it where they will already be looking, and keep it short, because a memory nobody reads is the same as forgetting.","not":"Agree. That is for this piece of work; this is for every one after it."},
     "work": {"name":"Do the work","asks":"Can you just do it?","essence":"Done means nobody has to think about it any more. The usual way is usually there for a reason, so do it that way, and spend your care on the one step that can't be taken back. Handing over something almost finished hands back the hardest part.","not":"The others. They take a worry off you; this takes a task off you."}
   },
@@ -17,7 +18,7 @@
     "glossary": {"name":"Glossary","note":"GLOSSARY.md: the project's own words."},
     "adrs": {"name":"ADRs","note":"docs/adr/: decisions, their reasons, and what would reopen them."},
     "standards": {"name":"Coding standards","note":"CODING_STANDARDS.md, CONTRIBUTING.md and similar, written by the team.","given":true},
-    "known-failures": {"name":"Known failures","note":"MISTAKES.md: exact error, cause, fix. Optional."},
+    "known-failures": {"name":"Known failures","note":"MISTAKES.md: exact error, cause, fix. Optional. Any agent greps it when a command fails, because AGENTS.md points there."},
     "spec": {"name":"Spec","note":"Problem, stories and decisions for one feature."},
     "slices": {"name":"Slices","note":"Tickets with acceptance criteria and blocking edges."},
     "pr": {"name":"PR","note":"The open PR/MR: body, evidence, threads, pipeline."},
@@ -39,7 +40,9 @@
     "skill-map-record": {"name":"Skill map record","note":"skill-map.json: ties, quotes, missing and declined threads."},
     "look": {"name":"Visual language","note":"languages/<name>/: what each mark means and the files that draw it."},
     "drawn-page": {"name":"Drawn page","note":"A one-off HTML page a person opens to understand something."},
-    "job-list": {"name":"Job list","note":"~/.background-jobs/: what still runs, whose it is, and how to stop it."}
+    "job-list": {"name":"Job list","note":"~/.background-jobs/: what still runs, whose it is, and how to stop it."},
+    "routines": {"name":"Routines","note":"The user's routines folder: a card per routine, settings, the log of runs, and what waits for an answer."},
+    "meeting-record": {"name":"Meeting record","note":"A recording, its transcript or its notes, kept by a meeting recorder.","given":true}
   },
   "skills": {
     "background-jobs": { "seen": "5cedc55b0420",
@@ -75,7 +78,7 @@
       "calls": [
         {"to":"design:design-system","quote":"use design:design-system"}
       ] },
-    "count-working-days": { "seen": "0ce6c42f3c8a",
+    "count-working-days": { "seen": "b9131952233e",
       "jobs": [
         {"job":"work","about":"a day count","quote":"never answer from memory"},
         {"job":"lookup","about":"the calendar","quote":"Never count the days yourself and never answer from memory"}
@@ -109,6 +112,34 @@
         {"to":"rewrite-keeper","quote":"compared with a new one: rewrite-keeper"},
         {"to":"pr-keeper","quote":"Writing for reviewers of a change: pr-keeper."}
       ] },
+    "before-it-leaves": { "seen": "6706e9827711",
+      "jobs": [
+        {"job":"private","about":"anything sent, shared or published","quote":"is there anything in this that these readers shouldn't get?"}
+      ],
+      "ties": [
+        {"to":"meeting-record","does":"reads","what":"looks for what its readers shouldn't get","quote":"from the last goodbye to the end","in":"references/read.md"}
+      ],
+      "calls": [
+        {"to":"pr-keeper","quote":"Not for PRs; use pr-keeper"}
+      ] },
+    "get-paid": { "seen": "057e867553f9",
+      "jobs": [
+        {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
+        {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
+      ],
+      "ties": [
+        {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
+        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `report` skill"},
+        {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
+        {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
+        {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
+        {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
+      ],
+      "calls": [
+        {"to":"report","quote":"through the `report` skill"},
+        {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
+        {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
+      ] },
     "grill-me": { "seen": "3761d0dda687",
       "jobs": [
         {"job":"agree","about":"a plan","quote":"until we reach a shared understanding"}
@@ -137,27 +168,10 @@
         {"to":"to-slices","quote":"No slices yet: to-slices first"},
         {"to":"background-jobs","quote":"with `background-jobs` if it is installed"}
       ] },
-    "get-paid": { "seen": "95b5ace64957",
+    "pr-keeper": { "seen": "1b1bd05c2717",
       "jobs": [
-        {"job":"work","about":"an invoice","quote":"This skill holds the workflow"},
-        {"job":"lookup","about":"ids and amounts","quote":"answer from memory and never guess one"}
-      ],
-      "ties": [
-        {"to":"finance-settings","does":"reads","what":"finds provider, archive, tax regime","quote":"Read the `## Invoicing` section"},
-        {"to":"time-entries","does":"reads","what":"takes the billed hours","quote":"the user's time-tracking system, through the `report` skill"},
-        {"to":"cost-sheet","does":"reads","what":"adds extra costs","quote":"plus the cost sheet"},
-        {"to":"invoices","does":"reads","what":"answers earnings questions","quote":"what is on the provider's invoices"},
-        {"to":"invoices","does":"writes","what":"drafts and clears","quote":"Run the provider's draft command"},
-        {"to":"invoice-pdf","does":"writes","what":"archives it","quote":"Save the PDF into the `Archive` location"}
-      ],
-      "calls": [
-        {"to":"report","quote":"through the `report` skill"},
-        {"to":"count-working-days","quote":"the `count-working-days` skill for Poland"},
-        {"to":"setup-finance","quote":"point the user to\n`setup-finance`"}
-      ] },
-    "pr-keeper": { "seen": "3324725cc8c7",
-      "jobs": [
-        {"job":"trust","about":"a change about to land","quote":"A PR is a **request for trust**"}
+        {"job":"trust","about":"a change about to land","quote":"A PR is a **request for trust**"},
+        {"job":"private","about":"what a push or a comment shows the repo's readers","quote":"say only what the repo's readers may know"}
       ],
       "ties": [
         {"to":"pr","does":"reads","what":"works out claim, proof, doubts","quote":"read the body, the linked issue, all threads","in":"references/check.md"},
@@ -206,10 +220,11 @@
       "calls": [
         {"to":"visual-language","quote":"the precedents of the `visual-language` skill"}
       ] },
-    "report": { "seen": "ed6e30ed7836",
+    "report": { "seen": "c33525762560",
       "jobs": [
         {"job":"work","about":"work done, for whoever needs to hear about it","quote":"A report is worth only what its reader can do next."},
-        {"job":"lookup","about":"what is logged and what was delivered","quote":"Every line has a source you opened:"}
+        {"job":"lookup","about":"what is logged and what was delivered","quote":"Every line has a source you opened:"},
+        {"job":"private","about":"the note on logged hours","quote":"Never copy a prompt, a path, a person's remark or anything private","in":"references/note.md"}
       ],
       "ties": [
         {"to":"time-settings","does":"reads","what":"finds the provider and whose folder is whose","quote":"Read the `## Time tracking` section","in":"references/hours.md"},
@@ -217,12 +232,16 @@
         {"to":"time-entries","does":"writes","what":"logs, notes, edits, deletes","quote":"Every write (log, edit, note, delete, request)","in":"references/hours.md"},
         {"to":"agents-md","does":"reads","what":"where the team's work is tracked","quote":"The project's `## Reports` section","in":"references/delivered.md"},
         {"to":"status-report","does":"reads","what":"compares with last time","quote":"Read the last saved report before you save a new one","in":"references/delivered.md"},
-        {"to":"status-report","does":"writes","what":"delivered, next, blocked","quote":"where reports are saved","in":"references/delivered.md"}
+        {"to":"status-report","does":"writes","what":"delivered, next, blocked","quote":"where reports are saved","in":"references/delivered.md"},
+        {"to":"slices","does":"reads","what":"which stories closed, which are open","quote":"use the project's tracker through its host's CLI","in":"references/delivered.md"},
+        {"to":"time-settings","does":"writes","what":"adds a folder it had to ask about","quote":"offer to add the line","in":"references/note.md"},
+        {"to":"agents-md","does":"writes","what":"records where reports come from","quote":"offer to write the section down","in":"references/delivered.md"}
       ],
       "calls": [
         {"to":"setup-productivity","quote":"`setup-productivity`. Do not improvise","in":"references/hours.md"},
         {"to":"get-paid","quote":"the `get-paid` skill, read-only"},
-        {"to":"pr-keeper","quote":"Not for a PR; use pr-keeper"}
+        {"to":"pr-keeper","quote":"Not for a PR; use pr-keeper"},
+        {"to":"count-working-days","quote":"the `count-working-days` skill, if installed","in":"references/hours.md"}
       ] },
     "rewrite-keeper": { "seen": "f648629d630a",
       "jobs": [
@@ -239,7 +258,22 @@
       "calls": [
         {"to":"prove-wrong","quote":"with the `prove-wrong` skill if it is installed"}
       ] },
-    "setup-finance": { "seen": "be444f52199c",
+    "routine-shaper": { "seen": "7c2842313263",
+      "jobs": [
+        {"job":"delegate","about":"what an agent does regularly","quote":"A routine is worth having when the user can forget it"},
+        {"job":"private","about":"what a routine sends alone","quote":"Look before anything goes to someone else","in":"assets/RUN.md"}
+      ],
+      "ties": [
+        {"to":"routines","does":"writes","what":"writes the card, settings and run guide","quote":"On their yes, write the card"},
+        {"to":"routines","does":"reads","what":"reviews cards against the log","quote":"read every card and the log"},
+        {"to":"agents-md","does":"reads","what":"finds the routines folder","quote":"The `## Routines` section of `AGENTS.md`"},
+        {"to":"agents-md","does":"writes","what":"records where the folder is","quote":"add the section (`Folder: <path>`)"}
+      ],
+      "calls": [
+        {"to":"background-jobs","quote":"Not for a job running now; use background-jobs"},
+        {"to":"before-it-leaves","quote":"with the `before-it-leaves` skill, if installed","in":"assets/RUN.md"}
+      ] },
+    "setup-finance": { "seen": "088ff6788da8",
       "jobs": [
         {"job":"work","about":"provider settings","quote":"each skill knows where to go"}
       ],
@@ -249,12 +283,13 @@
       "calls": [
         {"to":"get-paid","quote":"| `get-paid` | `## Invoicing` |"}
       ] },
-    "setup-productivity": { "seen": "5f17adfd6a55",
+    "setup-productivity": { "seen": "a5c306bd60b5",
       "jobs": [
         {"job":"work","about":"provider settings","quote":"so each skill knows where to go"}
       ],
       "ties": [
-        {"to":"time-settings","does":"writes","what":"one section per skill","quote":"Writes one section per configurable productivity skill"}
+        {"to":"time-settings","does":"writes","what":"one section per skill","quote":"Writes one section per configurable productivity skill"},
+        {"to":"agents-md","does":"writes","what":"where reports come from","quote":"| `report` | `## Reports` (in a project, optional) |"}
       ],
       "calls": [
         {"to":"report","quote":"| `report` | `## Time tracking` |"}
@@ -309,10 +344,12 @@
         {"to":"grilling","quote":"with the `grilling` skill"},
         {"to":"grill-me","quote":"(what `/grill-me` runs)"}
       ] },
-    "start-project": { "seen": "cd0131bebcb0",
+    "start-project": { "seen": "9fc3fcd4b743",
       "jobs": [
-        {"job":"delegate","about":"a project being started","quote":"A project is ready when its first task can be started, done and handed over"},
-        {"job":"agree","about":"how the project works","quote":"Ask first, write second","in":"references/agents-file.md"}
+        {"job":"delegate","about":"a project being started","quote":"set up only what the first task would trip on"},
+        {"job":"agree","about":"how the project works","quote":"Ask first, write second","in":"references/agents-file.md"},
+        {"job":"agree","about":"the decisions that are expensive to undo","quote":"what would undoing this cost in a year?","in":"references/foundation.md"},
+        {"job":"private","about":"whether member repos may mention the hub","quote":"may member commits, PRs and branches mention the hub?","in":"references/hub.md"}
       ],
       "ties": [
         {"to":"agents-md","does":"writes","what":"writes it from the interview","quote":"`AGENTS.md` is the source of truth; everything else points at it","in":"references/agents-file.md"},
@@ -325,7 +362,8 @@
       ],
       "calls": [
         {"to":"skill-shaper","quote":"Write starter skills with `skill-shaper`","in":"references/agents-file.md"},
-        {"to":"remember","quote":"if the `remember` skill is installed","in":"references/agents-file.md"},
+        {"to":"remember","quote":"Offer each settled one to `remember`","in":"references/foundation.md"},
+        {"to":"grill-me","quote":"use `grill-me` if it is installed","in":"references/foundation.md"},
         {"to":"project-enclave","quote":"set up an enclave with `project-enclave`","in":"references/client.md"},
         {"to":"ui-lab-setup","quote":"Checking UI work in a real browser"},
         {"to":"setup-productivity","quote":"run `/setup-productivity`","in":"references/client.md"},
@@ -391,7 +429,7 @@
         {"to":"ui-lab","quote":"is the `ui-lab` skill"},
         {"to":"project-enclave","quote":"(a `project-enclave`"}
       ] },
-    "visual-language": { "seen": "0f6fa485d1d7",
+    "visual-language": { "seen": "6ea98098300c",
       "jobs": [
         {"job":"remember","about":"the user's taste","quote":"an agent invents a new look for every page"}
       ],
@@ -411,12 +449,13 @@
   "missing": [
     {"from":"expectations","to":"implement-spec","title":"The build never meets the lab's bar","why":"Where a project has a lab, the verifier could run the approved expectations for the UI criteria they cover and check the rest itself. Today implement-spec doesn't know they exist."},
     {"from":"rewrite-page","to":"to-spec","title":"Rewrite decisions stop at the page","why":"The spec for a rewrite would start from what was decided to mirror, change or drop, in any later session. Today to-spec reads only ADRs, so a decision survives only if remember turned it into one; the page itself, and what it marks as undecided, is lost. Only settled answers count: open items and recommended options are not decisions."},
-    {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request."},
-    {"from":"prove-wrong","to":"skill-lifter","title":"The doubter is written out three times","why":"skill-mapper (\"have the findings attacked\"), skill-lifter (\"a doubter\") and rewrite-keeper each spell out the same rule: a fresh subagent, without your reasoning, tries to break the claims. Only rewrite-keeper hands it to prove-wrong. Pointing the other two at it gives one method and one set of verdicts; today mapper says falls/bends and prove-wrong says Wrong/Weaker/Holds/Unchecked."}
+    {"from":"enclave","to":"pr-keeper","title":"Thread replies can't leave an enclave","why":"pr-keeper insists on reply.py, which the enclave blocks. The enclave's own notes say to use enclave-request, but that can only post top-level comments. Thread replies need a new broker request. Top-level replies that go through enclave-request also skip reply.py's check that the user hasn't answered already."},
+    {"from":"prove-wrong","to":"skill-lifter","title":"The doubter is written out three times","why":"skill-mapper (\"have the findings attacked\"), skill-lifter (\"a doubter\") and rewrite-keeper each spell out the same rule: a fresh subagent, without your reasoning, tries to break the claims. Only rewrite-keeper hands it to prove-wrong. Pointing the other two at it gives one method and one set of verdicts; today mapper says falls/bends and prove-wrong says Wrong/Weaker/Holds/Unchecked."},
+    {"from":"meeting-record","to":"report","title":"Meetings leave no trace in the hours note","why":"report's note says \"Meetings and calls leave no trace here\" and asks the user. Where a recorder exists, reading the day's meeting list first would name the meetings itself, most useful in a scheduled run where nobody can answer. Only the subject belongs in the note, never what was said; a meeting with no clear entry is asked about, as folders are."}
   ],
   "declined": [
     {"from":"look","to":"explain","title":"Every page in the shared look","why":"Tried in the explain lift, 2026-12-27: with the sketch language as every page's default, everything came out as a floating Obsidian-style graph, messy for flows and step-throughs. The user: their visual language is very limited. Pages pick a look that suits the subject; the shared look only when asked."},
     {"from":"skill-map-record","to":"skill-shaper","title":"Using the map to find what a new skill could read or leave","why":"Tried on two skills, one run each: agents without the map found the links by reading the repo. Only the essence is read."}
   ],
-  "layout": {"a:conversation":[202,-59],"a:agents-md":[-317,3],"a:glossary":[-212,203],"a:adrs":[46,159],"a:standards":[-400,-86],"a:known-failures":[-198,-151],"a:spec":[-252,115],"a:slices":[-415,90],"a:pr":[-107,347],"a:catalog":[-642,-119],"a:rewrite-page":[-35,-216],"a:lab":[-231,419],"a:expectations":[-565,265],"a:lab-report":[-573,362],"a:enclave":[-281,487],"a:finance-settings":[217,-507],"a:time-settings":[-485,-388],"a:time-entries":[-198,-518],"a:cost-sheet":[-148,-400],"a:invoices":[131,-441],"a:invoice-pdf":[64,-376],"a:skill-files":[601,46],"a:skill-evals":[580,-112],"a:skill-map-record":[385,297],"a:look":[660,182],"a:drawn-page":[274,188],"s:grill-me":[383,-161],"s:visual-language":[633,285],"s:code-review":[-470,11],"s:component-catalog":[-587,-31],"s:diagnosing-bugs":[41,323],"s:implement-spec":[-369,177],"s:pr-keeper":[-78,224],"s:rewrite-keeper":[11,-29],"s:project-enclave":[-271,311],"s:start-project":[-154,-26],"s:to-slices":[-93,115],"s:to-spec":[-98,55],"s:ui-lab":[-403,301],"s:ui-lab-setup":[-417,408],"s:count-working-days":[351,-410],"s:get-paid":[-23,-470],"s:setup-finance":[69,-561],"s:prove-wrong":[263,-203],"s:skill-mapper":[477,158],"s:skill-shaper":[493,-17],"s:setup-productivity":[-472,-281],"s:report":[-301,-447],"s:design:design-system":[-363,-328],"s:tdd":[8,496],"s:grilling":[541,-271],"s:remember":[117,73],"a:job-list":[-520,520],"s:background-jobs":[-420,600],"s:skill-lifter":[640,-80],"s:explain":[469,243]}
+  "layout": {"a:conversation":[304,2],"a:agents-md":[-136,-25],"a:glossary":[-154,216],"a:adrs":[150,195],"a:standards":[-243,-156],"a:known-failures":[38,-226],"a:spec":[-164,96],"a:slices":[-283,10],"a:pr":[-133,358],"a:catalog":[-602,-227],"a:rewrite-page":[278,-208],"a:lab":[-341,310],"a:expectations":[-526,42],"a:lab-report":[-606,113],"a:enclave":[-423,378],"a:finance-settings":[269,-502],"a:time-settings":[-347,-344],"a:time-entries":[-200,-414],"a:status-report":[-101,-347],"a:cost-sheet":[-100,-543],"a:invoices":[185,-436],"a:invoice-pdf":[128,-372],"a:skill-files":[670,123],"a:skill-evals":[577,-26],"a:skill-map-record":[442,343],"a:look":[591,219],"a:drawn-page":[281,275],"a:job-list":[-629,200],"a:routines":[96,-25],"a:meeting-record":[23,343],"s:explain":[270,128],"s:before-it-leaves":[164,403],"s:grill-me":[424,-83],"s:visual-language":[546,287],"s:background-jobs":[-559,294],"s:code-review":[-318,-64],"s:component-catalog":[-474,-158],"s:diagnosing-bugs":[11,445],"s:implement-spec":[-319,107],"s:pr-keeper":[-20,236],"s:project-enclave":[-317,213],"s:remember":[178,77],"s:rewrite-keeper":[147,-95],"s:start-project":[-38,-111],"s:to-slices":[-16,139],"s:to-spec":[46,91],"s:ui-lab":[-422,153],"s:ui-lab-setup":[-484,206],"s:count-working-days":[411,-373],"s:get-paid":[18,-458],"s:setup-finance":[106,-556],"s:prove-wrong":[353,-125],"s:skill-lifter":[602,64],"s:skill-mapper":[405,221],"s:skill-shaper":[456,84],"s:report":[-154,-243],"s:routine-shaper":[-25,49],"s:setup-productivity":[-376,-213],"s:design:design-system":[-320,-261],"s:tdd":[-210,502],"s:grilling":[579,-213]}
 }
