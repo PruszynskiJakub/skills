@@ -18,6 +18,8 @@ Every write (log, edit, note, delete, request) does nothing without `--confirm` 
 
 **Propose hours only for a day the user works, checked for each provider on its own.** Working for one payer says nothing about another. Look for a public holiday (the `count-working-days` skill, if installed), leave or a closed day in the provider, an entry already there, and days off in the calendars `Rules:` names. Can't check one? Say so. When the user names the day themselves, it is their call: show the dry run as usual, with what you found next to it.
 
+**A leave category is a claim about the user's contract** (UoP, B2B). Take the contract from `Rules:` or the user, never from the category list. None fits → ask; don't file the nearest.
+
 Durations, dates and times are whatever the provider's script accepts; do not convert them yourself. Never guess a missing hour count, date or service; ask.
 
 Credentials come from the environment only. If one is missing (exit 3), tell the user which and never print it.
@@ -34,14 +36,11 @@ Every provider maps these operations to commands, or states in `PROVIDER.md` tha
 | note (add to an entry, keeping its hours and old note) | only where the system allows it |
 | edit, delete | only where the system allows it |
 | catalog lookup (projects, services, budgets, request types) | only where logging needs a target |
-| request days off or remote work | only where the provider exposes a request operation; use its exact category and dry run |
+| request days off or remote work | only where the system takes requests |
 
 Exit codes: `0` ok · `1` API or network failure · `2` bad input, or a name matched zero or several things · `3` missing credentials · `4` refused by the system's own rule (another person's data, a closed day).
 
 On 2, show the candidates and ask; do not retry with a guess. On 4, tell the user what the rule is and who can lift it; do not look for a way around it.
-
-In Productive, absence requests are event bookings, not time entries. Use `events` to inspect the organization's active categories and `absence` to preview a request; never use `log` to represent time off. Use `--hours-per-day` for a per-day booking or `--total-hours` for a total-hours booking; the CLI requires exactly one.
-Before a request, verify that a contract-specific event category (such as UoP or B2B) matches the user's actual arrangement. Do not select a nearby or unpaid category just because no exact paternity/leave category appears; ask first.
 
 ## Adding a provider
 

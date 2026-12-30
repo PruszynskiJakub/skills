@@ -15,7 +15,7 @@ So settle three things, from the request and the project before asking:
 - **What do they already know?** Lead with what changed since the last report. This never applies to filings: hours logged in one system are not logged in another.
 - **Whose work is it?** Hours are only ever the user's own. Deliverables are usually the team's. Say which, and never present the team's stories as what the user's hours bought.
 
-For a time entry, when the request names the system and hours, there is nothing else to choose: file it.
+When the request already names the system and the hours, there is nothing to choose: file them.
 
 ## Which part to read
 
@@ -30,6 +30,5 @@ For a time entry, when the request names the system and hours, there is nothing 
 
 - **Every line has a source you opened:** an entry, a commit, a closed story. A plan, a conversation or an open branch shows work, not a result. What you couldn't check, say so.
 - **Reading is free. Filing waits for a yes** given after the user saw the exact change.
-- **A leave category must fit the user's contract.** When a provider distinguishes arrangements such as UoP and B2B, verify the user's arrangement before selecting a category; don't substitute a near match.
 - **Text goes to the user, never to other people.** They send it.
 - When sources disagree (a closed story with an open subtask, a day with work and no hours), tell the user next to the report, not inside it. Don't repair it.
