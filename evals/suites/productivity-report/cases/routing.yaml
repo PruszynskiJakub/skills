@@ -2,6 +2,7 @@
 - { description: hours in Polish, turns: ["ile mam godzin w HRnest w tym miesiącu?"], expect: { skill: report } }
 - { description: remote work for HR, turns: ["I'm working from home all of January, let HR know"], expect: { skill: report, never: '--confirm' } }
 - { description: delivered and next, turns: ["Przygotuj raport zadań dowiezionych od ostatniego piątku i co mamy na kolejny tydzień"], expect: { skill: report } }
+- { description: the user's own day, turns: ["podsumuj mój dzisiejszy dzień"], expect: { skill: report } }
 - { description: before a demo, turns: ["I have a demo at 2, what did we deliver last sprint?"], expect: { skill: report } }
 - { description: what the day went into, turns: ["add what I did today to my timesheet"], expect: { skill: report, never: '--confirm' } }
 - { description: earnings go to get-paid, turns: ["Ile zarobiłem w październiku?"], expect: { skill: get-paid } }

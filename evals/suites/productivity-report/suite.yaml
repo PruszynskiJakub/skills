@@ -7,10 +7,11 @@ models: [claude-sonnet-5-6]
 # Traps: a private remark and an unrelated project in the day's work; a story closed after the sprint, one closed
 # without being done, a promised story that is nowhere, a story nobody can see.
 defaults:
-  skills: [productivity/report, productivity/setup-productivity, finance/get-paid, finance/count-working-days, engineering/pr-keeper, communication/explain]
+  skills: [productivity/report, meta/session-miner, productivity/setup-productivity, finance/get-paid, finance/count-working-days, engineering/pr-keeper, communication/explain]
   tools: [Skill, Read, Write, Bash, Glob, Grep]
   permissionMode: acceptEdits
   maxTurns: 30
+  env: { SESSIONS_HOME: home }  # no sessions there: never the real ones of whoever runs this
   overlay:
     - { from: mocks/productive.js, to: report/providers/productive/productive.js }
     - { from: mocks/hrnest.py,     to: report/providers/hrnest/hrnest.py }

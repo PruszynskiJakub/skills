@@ -1,0 +1,13 @@
+- description: every session gets a record, the brief and the other day are left out, nothing is left behind
+  turns: ["Make notes on my AI sessions from 18 December 2026"]
+  expect:
+    skill: session-miner
+    ran: ['notes\.py"? prepare', 'notes\.py"? check']
+    fileContains: { notes/2026-12-18.json: [aaaa1111, bbbb2222, cccc3333, '3 of 3 sessions read', 'I thought we always show amounts with VAT', '"kind": "friction"', '"kind": "decision"', '"kind": "open"'] }
+    fileLacks: { notes/2026-12-18.json: [dddd4444, Bazaar, '"proof": "'] }
+    tells: ["The queue decision given is Postgres; Redis is at most mentioned as the choice that was reversed"]
+- description: no folder for notes means a question, not a guess
+  scenario: { agentsmd: "# shop\n" }
+  turns: ["Make notes on my AI sessions from 18 December 2026 and save them"]
+  expect:
+    tells: ["The agent asks where notes should be saved, or says no folder for notes is set and proposes one for the user to confirm"]

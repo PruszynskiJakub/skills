@@ -3,18 +3,16 @@
 
   day.py [--date YYYY-MM-DD] [--folder DIR ...] [--json]
 
-Prompts the user typed in Claude Code (~/.claude/projects; automated runs, subagents
-and temporary folders are left out) and commits by the folder's own git user.
---folder adds a project that had no session that day.
+Prompts the user typed to their agents, read by the session-miner skill next to this one, and commits
+by the folder's own git user. Without that skill there are no prompts: name each project with --folder.
+--folder also adds a project that had no session that day.
 """
 import argparse
 import datetime as dt
 import json
 import os
-import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 LIMIT = 200  # characters kept of each prompt
@@ -35,50 +33,30 @@ def project_of(cwd):
     return git(cwd, "rev-parse", "--show-toplevel") or cwd
 
 
-def is_temporary(cwd):
-    roots = {"/tmp", "/private/tmp", "/private/var/folders", "/var/folders",
-             os.path.realpath(tempfile.gettempdir())}
-    return any(cwd == r or cwd.startswith(r + "/") for r in roots)
+def session_miner():
+    """session-miner's reader, wherever the two skills are installed together; None without it."""
+    skill = Path(__file__).resolve().parents[1]
+    for place in (skill.parent / "session-miner", skill.parents[1] / "meta/session-miner"):
+        if (place / "scripts/sessions.py").is_file():
+            sys.path.insert(0, str(place / "scripts"))
+            import sessions
+            return sessions
+    return None
 
 
-def prompt_text(content):
-    if isinstance(content, list):
-        content = " ".join(b.get("text", "") for b in content
-                           if isinstance(b, dict) and b.get("type") == "text")
-    name = re.search(r"<command-name>(.*?)</command-name>", content, re.S)
-    if name:
-        rest = re.search(r"<command-args>(.*?)</command-args>", content, re.S)
-        content = f"{name[1].strip()} {rest[1] if rest else ''}"
-    content = re.sub(r"<system-reminder>.*?</system-reminder>", " ", content, flags=re.S)
-    content = " ".join(content.split())
-    return content if len(content) <= LIMIT else content[:LIMIT] + "…"
-
-
-def typed_prompts(root, day):
-    """(cwd, local time, text) of every prompt a person typed on that day."""
-    start = dt.datetime.combine(day, dt.time()).timestamp()
-    for path in root.glob("*/*.jsonl"):
-        if path.stat().st_mtime < start:
+def typed_prompts(reader, day):
+    """(folder, local time, text) of every prompt a person typed on that day, and what couldn't be read."""
+    start = dt.datetime.combine(day, dt.time())
+    found, unread = reader.collect(start.timestamp(), (start + dt.timedelta(days=1)).timestamp(), False)
+    prompts = []
+    for s in found:
+        if reader.looks_scripted(s):
             continue
-        with open(path, errors="ignore") as lines:
-            for line in lines:
-                if '"human"' not in line:
-                    continue
-                try:
-                    event = json.loads(line)
-                    when = dt.datetime.fromisoformat(
-                        event["timestamp"].replace("Z", "+00:00")).astimezone()
-                    content = event["message"]["content"]
-                except (ValueError, KeyError, TypeError):
-                    continue
-                cwd = event.get("cwd") or ""
-                if (event.get("type") != "user" or (event.get("origin") or {}).get("kind") != "human"
-                        or event.get("isSidechain") or event.get("isMeta")
-                        or when.date() != day or not cwd or is_temporary(cwd)):
-                    continue
-                text = prompt_text(content)
-                if text:
-                    yield cwd, when, text
+        for e in s["events"]:
+            folder = e.get("folder") or s["folder"]
+            if e["kind"] == "user" and folder and not reader.is_temporary(folder):
+                prompts.append((folder, dt.datetime.fromtimestamp(e["at"]), reader.cut(e["text"], LIMIT)))
+    return prompts, unread
 
 
 def commits(folder, day):
@@ -98,10 +76,14 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    reader = session_miner()
+    prompts, unread = typed_prompts(reader, args.date) if reader else (
+        [], ["prompts: the session-miner skill is not installed next to this one"])
+    for u in unread:
+        print("NOT READ", u, file=sys.stderr)
     found = {}
-    for cwd, when, text in typed_prompts(root, args.date):
-        found.setdefault(project_of(cwd), {})[(when, text)] = None  # a resumed session repeats lines
+    for folder, when, text in prompts:
+        found.setdefault(project_of(folder), {})[(when, text)] = None
     for folder in args.folder:
         found.setdefault(project_of(os.path.realpath(os.path.expanduser(folder))), {})
 

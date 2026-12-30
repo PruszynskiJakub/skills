@@ -39,7 +39,9 @@
     "skill-map-record": {"name":"Skill map record","note":"skill-map.json: ties, quotes, missing and declined threads."},
     "look": {"name":"Visual language","note":"languages/<name>/: what each mark means and the files that draw it."},
     "drawn-page": {"name":"Drawn page","note":"A one-off HTML page a person opens to understand something."},
-    "job-list": {"name":"Job list","note":"~/.background-jobs/: what still runs, whose it is, and how to stop it."}
+    "job-list": {"name":"Job list","note":"~/.background-jobs/: what still runs, whose it is, and how to stop it."},
+    "sessions": {"name":"Past sessions","note":"What the agents' own logs keep of every conversation, for a month or so.","given":true},
+    "session-notes": {"name":"Session notes","note":"One file per day in a private folder: results, decisions, open ends, friction and ideas, each with its quote."}
   },
   "skills": {
     "background-jobs": { "seen": "5cedc55b0420",
@@ -207,7 +209,7 @@
       "calls": [
         {"to":"visual-language","quote":"the precedents of the `visual-language` skill"}
       ] },
-    "report": { "seen": "ed6e30ed7836",
+    "report": { "seen": "961cc43fa825",
       "jobs": [
         {"job":"work","about":"work done, for whoever needs to hear about it","quote":"A report is worth only what its reader can do next."},
         {"job":"lookup","about":"what is logged and what was delivered","quote":"Every line has a source you opened:"}
@@ -218,12 +220,14 @@
         {"to":"time-entries","does":"writes","what":"logs, notes, edits, deletes","quote":"Every write (log, edit, note, delete, request)","in":"references/hours.md"},
         {"to":"agents-md","does":"reads","what":"where the team's work is tracked","quote":"The project's `## Reports` section","in":"references/delivered.md"},
         {"to":"status-report","does":"reads","what":"compares with last time","quote":"Read the last saved report before you save a new one","in":"references/delivered.md"},
-        {"to":"status-report","does":"writes","what":"delivered, next, blocked","quote":"where reports are saved","in":"references/delivered.md"}
+        {"to":"status-report","does":"writes","what":"delivered, next, blocked","quote":"where reports are saved","in":"references/delivered.md"},
+        {"to":"session-notes","does":"reads","what":"sums up the user's day from them","quote":"write its notes on that day","in":"references/day.md"}
       ],
       "calls": [
         {"to":"setup-productivity","quote":"`setup-productivity`. Do not improvise","in":"references/hours.md"},
         {"to":"get-paid","quote":"the `get-paid` skill, read-only"},
-        {"to":"pr-keeper","quote":"Not for a PR; use pr-keeper"}
+        {"to":"pr-keeper","quote":"Not for a PR; use pr-keeper"},
+        {"to":"session-miner","quote":"Have the `session-miner` skill write its notes","in":"references/day.md"}
       ] },
     "rewrite-keeper": { "seen": "f648629d630a",
       "jobs": [
@@ -239,6 +243,20 @@
       ],
       "calls": [
         {"to":"prove-wrong","quote":"with the `prove-wrong` skill if it is installed"}
+      ] },
+    "session-miner": { "seen": "76ce2268a149",
+      "jobs": [
+        {"job":"lookup","about":"what past conversations said","quote":"A session is evidence, not testimony"},
+        {"job":"remember","about":"what a day's sessions leave behind","quote":"A note is one thing worth knowing later"}
+      ],
+      "ties": [
+        {"to":"sessions","does":"reads","what":"cuts one day out of them","quote":"They read Claude Code, Codex and Hermes on this machine"},
+        {"to":"session-notes","does":"writes","what":"saves the checked notes","quote":"It saves only when nothing is wrong"},
+        {"to":"session-notes","does":"reads","what":"answers from them when they cover the days","quote":"If saved notes cover those days"},
+        {"to":"agents-md","does":"reads","what":"where notes go, which machines to read","quote":"A `## Sessions` section in the user's global memory file"}
+      ],
+      "calls": [
+        {"to":"report","quote":"Not for a summary of the day; use report"}
       ] },
     "setup-finance": { "seen": "1a05457a3427",
       "jobs": [
