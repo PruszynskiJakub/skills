@@ -1014,8 +1014,10 @@ async function cmdAbsence(cfg, flags) {
     }
     const a = booking.attributes || {};
     const status = Number(a.approval_status || a.status || 0);
-    const statusName = status === 1 ? 'approved' : status === 2 ? 'pending' :
-      status === 3 ? 'rejected' : status === 5 ? 'canceled' : 'status unavailable';
+    const statusName = a.canceled === true || status === 5 ? 'canceled' :
+      a.rejected === true || status === 3 ? 'rejected' :
+      a.approved === true || status === 1 ? 'approved' :
+      a.approved === false || status === 2 ? 'pending' : 'status unavailable';
     return {
       json: { action: 'request_absence', id: String(id), event: summary, from: from, to: to,
         booking_method_id: bookingMethodId, minutes_per_day: hasPerDay ? minutes : null,

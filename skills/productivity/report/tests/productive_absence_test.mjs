@@ -18,7 +18,7 @@ const fake = 'data:text/javascript,' + encodeURIComponent(`
     }
     if (url.includes('/bookings/90') && (o.method || 'GET') === 'GET') {
       return new Response(JSON.stringify({ data: { id: '90', type: 'bookings',
-        attributes: { ...sent.data.attributes, approval_status: 2 }, relationships: sent.data.relationships } }),
+        attributes: { ...sent.data.attributes, approved: process.env.PRODUCTIVE_TEST_APPROVED === 'true', rejected: false, canceled: false }, relationships: sent.data.relationships } }),
         { status: 200, headers: { 'content-type': 'application/json' } });
     }
     if (url.includes('/bookings') && (o.method || 'GET') === 'GET') {
@@ -37,8 +37,9 @@ const fake = 'data:text/javascript,' + encodeURIComponent(`
     throw new Error('unexpected request ' + url + ' ' + (o.method || 'GET'));
   };
 `);
-const run = (...args) => spawnSync('node', ['--import', fake, cli, ...args], { encoding: 'utf8',
-  env: { ...process.env, PRODUCTIVE_TOKEN: 'x', PRODUCTIVE_ORG_ID: '1', PRODUCTIVE_PERSON_ID: '9' } });
+const runWithEnv = (extraEnv, ...args) => spawnSync('node', ['--import', fake, cli, ...args], { encoding: 'utf8',
+  env: { ...process.env, ...extraEnv, PRODUCTIVE_TOKEN: 'x', PRODUCTIVE_ORG_ID: '1', PRODUCTIVE_PERSON_ID: '9' } });
+const run = (...args) => runWithEnv({}, ...args);
 
 test('events lists only active time-off categories by default', () => {
   const r = run('events');
@@ -70,6 +71,12 @@ test('confirmed absence request posts only the selected person and event, with n
   assert.deepEqual(sent.data.relationships.event.data, { type: 'events', id: '11' });
   assert.deepEqual(sent.data.relationships.person.data, { type: 'people', id: '9' });
   assert.match(r.stdout, /pending|Booking 90/);
+});
+
+test('reports the API approved flag after a confirmed request', () => {
+  const r = runWithEnv({ PRODUCTIVE_TEST_APPROVED: 'true' }, 'absence', '--event', '11', '--from', '2028-04-03', '--to', '2028-04-16', '--hours-per-day', '8h', '--confirm');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /approved/);
 });
 
 test('confirmed total-hours absence uses the total-hours booking method', () => {
